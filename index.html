@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Defter — ERTÜRK BİLGİSAYAR</title>
+  <style>
+    /* ============================================================
+       1. TEMA DEĞİŞKENLERİ (6 TEMA) VE DENGELİ TİPOGRAFİ (14px)
+       ============================================================ */
+    :root {
+      --bg-page: #F5EFE6;
+      --bg-card: #FFFDF9;
+      --bg-soft: #EDE4D5;
+      --bg-dark: #2B1F17;
+      --bg-dark-2: #3E2D22;
+      --header-text: #FFF8EE;
+      --text-main: #241912;
+      --text-muted: #6E5D50;
+      --border: #DECBB4;
+      --border-dark: #543E2F;
+      --gold: #D4A14E;
+      --gold-soft: #F7E8CC;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+      --blue: #1D4ED8;
+      --blue-bg: #DBEAFE;
+      --radius: 0.85rem;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-head: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body[data-theme="dark"] {
+      --bg-page: #111315; --bg-card: #1A1D20; --bg-soft: #25292E;
+      --bg-dark: #090A0C; --bg-dark-2: #181B1F; --header-text: #F8FAFC;
+      --text-main: #F1F5F9; --text-muted: #94A3B8; --border: #2F353C;
+      --border-dark: #3F4752; --gold: #EAB308; --gold-soft: #362C0D;
+      --green: #4ADE80; --green-bg: #143324; --red: #F87171; --red-bg: #3F1515;
+      --blue: #60A5FA; --blue-bg: #172554;
+    }
+    body[data-theme="emerald"] {
+      --bg-page: #F0FDF4; --bg-card: #FFFFFF; --bg-soft: #DCFCE7;
+      --bg-dark: #064E3B; --bg-dark-2: #047857; --header-text: #ECFDF5;
+      --text-main: #0F291E; --text-muted: #3F6B59; --border: #A7F3D0;
+      --border-dark: #059669; --gold: #34D399; --gold-soft: #D1FAE5;
+    }
+    body[data-theme="navy"] {
+      --bg-page: #EFF6FF; --bg-card: #FFFFFF; --bg-soft: #DBEAFE;
+      --bg-dark: #0F2544; --bg-dark-2: #1D3E6E; --header-text: #F0F9FF;
+      --text-main: #0F172A; --text-muted: #475569; --border: #BFDBFE;
+      --border-dark: #1E40AF; --gold: #38BDF8; --gold-soft: #E0F2FE;
+    }
+    body[data-theme="bordo"] {
+      --bg-page: #FDF2F4; --bg-card: #FFFFFF; --bg-soft: #FCE7EB;
+      --bg-dark: #4C0519; --bg-dark-2: #881337; --header-text: #FFF1F2;
+      --text-main: #2A0A12; --text-muted: #7A4452; --border: #FECDD3;
+      --border-dark: #9F1239; --gold: #F59E0B; --gold-soft: #FEF3C7;
+    }
+    body[data-theme="anthracite"] {
+      --bg-page: #F1F5F9; --bg-card: #FFFFFF; --bg-soft: #E2E8F0;
+      --bg-dark: #1E293B; --bg-dark-2: #334155; --header-text: #F8FAFC;
+      --text-main: #0F172A; --text-muted: #475569; --border: #CBD5E1;
+      --border-dark: #475569; --gold: #F59E0B; --gold-soft: #FEF3C7;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { font-size: 14px; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: var(--bg-page); color: var(--text-main);
+      font-family: var(--font-sans); font-size: 1rem; line-height: 1.38;
+      overflow-x: hidden;
+    }
+    #app { max-width: 520px; margin: 0 auto; min-height: 100vh; padding-bottom: 3.5rem; position: relative; }
+
+    /* Yardımcı Sınıflar */
+    .f-head { font-family: var(--font-head); }
+    .f-mono { font-family: var(--font-mono); }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-muted { color: var(--text-muted); }
+    .row { display: flex; align-items: center; gap: 0.4rem; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+    .col { display: flex; flex-direction: column; gap: 0.5rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.48rem; }
+    .page-pad { padding: 0.65rem; }
+    .mt-1 { margin-top: 0.35rem; }
+
+    /* Üst Bar */
+    .hdr {
+      background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-dark-2) 100%);
+      color: var(--header-text); padding: 0.55rem 0.7rem;
+      border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 30;
+    }
+    .hdr-btn {
+      background: rgba(255,255,255,0.12); color: var(--header-text);
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 0.6rem;
+      min-width: 2.35rem; height: 2.35rem; padding: 0 0.42rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.95rem; cursor: pointer; font-weight: 700;
+    }
+    .hdr-btn:active { transform: scale(0.95); }
+    .comp-btn {
+      background: transparent; border: none; color: var(--header-text);
+      text-align: left; padding: 0; cursor: pointer; display: flex; align-items: center; gap: 0.45rem;
+    }
+
+    /* Kartlar ve Formlar */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 0.68rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .lbl {
+      display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+      margin-bottom: 0.22rem; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .inp, .sel {
+      width: 100%; background: var(--bg-page); color: var(--text-main);
+      border: 1.5px solid var(--border); border-radius: 0.6rem;
+      padding: 0.48rem 0.65rem; font-size: 0.9rem; font-family: inherit; outline: none;
+    }
+    .inp:focus, .sel:focus { border-color: var(--gold); }
+    .inp-sm { padding: 0.38rem 0.55rem; font-size: 0.84rem; }
+
+    /* Butonlar */
+    .btn {
+      border: none; border-radius: 0.6rem; padding: 0.55rem 0.75rem;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+      font-family: inherit; transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 0.4rem 0.58rem; font-size: 0.78rem; }
+    .btn-xs { padding: 0.28rem 0.46rem; font-size: 0.72rem; border-radius: 0.45rem; }
+    .btn-dark { background: var(--bg-dark); color: var(--header-text); }
+    .btn-gold { background: var(--gold); color: #1A120B; }
+    .btn-green { background: var(--green); color: #FFFFFF; }
+    .btn-red { background: var(--red); color: #FFFFFF; }
+    .btn-soft { background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 0.14rem 0.45rem;
+      border-radius: 99px; font-size: 0.68rem; font-weight: 700;
+      background: var(--bg-soft); color: var(--text-main);
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-gold { background: var(--gold-soft); color: #7C4D00; }
+
+    /* Para Birimi Sekmeleri & Hızlı İşlem Çubuğu */
+    .cur-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem;
+      background: var(--bg-soft); padding: 0.26rem; border-radius: 0.75rem;
+      border: 1px solid var(--border);
+    }
+    .cur-tab {
+      border: none; border-radius: 0.55rem; padding: 0.46rem; font-weight: 800;
+      font-size: 0.84rem; cursor: pointer; background: transparent; color: var(--text-muted);
+    }
+    .cur-tab.active {
+      background: var(--bg-dark); color: var(--header-text);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    }
+    .quick-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+    .quick-btn {
+      border: 1.5px solid var(--border); border-radius: 0.7rem; padding: 0.48rem 0.3rem;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; background: var(--bg-card);
+      color: var(--text-main); display: flex; align-items: center; justify-content: center; gap: 0.22rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+    .quick-btn:active { transform: scale(0.96); }
+
+    /* ============================================================
+       2. 8 HAREKETLİ GÖRSEL ÜST KART (HAFİF VE AKICI)
+       ============================================================ */
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes pulseGlow { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+    @keyframes neonPulse {
+      0%, 100% { text-shadow: 0 0 8px rgba(34,211,238,0.85), 0 0 18px rgba(34,211,238,0.45); }
+      50% { text-shadow: 0 0 14px rgba(34,211,238,1), 0 0 26px rgba(34,211,238,0.75); }
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.16); }
+      45% { transform: scale(1); }
+      65% { transform: scale(1.1); }
+    }
+    @keyframes flipTick {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(-10deg); }
+      100% { transform: rotateX(0deg); }
+    }
+
+    .clock-card {
+      border-radius: 1rem; padding: 0.65rem 0.75rem; position: relative;
+      overflow: hidden; border: 1.5px solid var(--border-dark);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.14); user-select: none;
+      transition: background 0.25s ease;
+    }
+    .clock-top { display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; position: relative; z-index: 2; }
+    .clock-nav {
+      width: 2.1rem; height: 2.1rem; border-radius: 0.55rem; border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(0,0,0,0.24); color: inherit; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .clock-center {
+      flex: 1; text-align: center; cursor: pointer; min-height: 5.3rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .clock-time { font-size: 2.6rem; font-weight: 800; line-height: 1.04; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+    .clock-sec { font-size: 1.08rem; opacity: 0.82; margin-left: 0.18rem; font-weight: 700; }
+    .clock-style-lbl { font-size: 0.64rem; opacity: 0.78; margin-top: 0.22rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
+    .clock-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 0.48rem; padding-top: 0.42rem; position: relative; z-index: 2;
+      border-top: 1px solid rgba(255,255,255,0.18); font-size: 0.76rem; font-weight: 700;
+    }
+    .usd-pill {
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+      color: inherit; border-radius: 99px; padding: 0.22rem 0.6rem;
+      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .anim-beat { animation: heartbeat 1.8s ease-in-out infinite; display: inline-block; }
+
+    /* 8 Kart Teması */
+    .clk-0 { background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-dark-2) 100%); color: var(--header-text); border-color: var(--gold); }
+    .clk-1 { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 55%, #38BDF8 100%); color: #F0F9FF; border-color: #7DD3FC; }
+    .clk-2 { background: linear-gradient(135deg, #064E3B 0%, #0F172A 100%); color: #ECFDF5; border-color: #34D399; }
+    .clk-3 { background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%); color: #EEF2FF; border-color: #818CF8; }
+    .clk-4 { background: #141414; color: #F8FAFC; border-color: #3F3F46; }
+    .clk-5 { background: radial-gradient(circle at top, #1E293B, #020617); color: #F8FAFC; border-color: #475569; }
+    .clk-6 { background: #050816; color: #22D3EE; border-color: #22D3EE; }
+    .clk-6 .clock-time { font-family: var(--font-mono); animation: neonPulse 2.4s ease-in-out infinite; }
+    .clk-7 { background: #8FA382; color: #1A2416; border-color: #4A5A42; }
+    .clk-7 .clock-time { font-family: var(--font-mono); letter-spacing: 0.08em; }
+    .clk-7 .clock-foot { border-top-color: rgba(0,0,0,0.18); }
+    .clk-7 .clock-nav { background: rgba(0,0,0,0.09); border-color: rgba(0,0,0,0.2); }
+
+    .flip-box {
+      display: inline-block; background: linear-gradient(180deg, #2D2D2D 0%, #1F1F1F 49%, #141414 51%, #242424 100%);
+      color: #FFF; padding: 0.16rem 0.46rem; border-radius: 0.45rem; border-bottom: 2px solid #000;
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,0.12), 0 4px 8px rgba(0,0,0,0.5);
+      font-family: var(--font-mono); font-size: 2.2rem; font-weight: 800;
+    }
+    .flip-sec { animation: flipTick 1s ease-in-out infinite; font-size: 1.25rem; padding: 0.14rem 0.3rem; }
+
+    /* 3x3 Ana Ekran Kutuları */
+    .home-tile {
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      border-radius: 0.85rem; padding: 0.62rem 0.3rem; text-align: center;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 0.2rem; min-height: 5.7rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04); transition: transform 0.1s;
+    }
+    .home-tile:active { transform: scale(0.96); }
+    .home-tile-ico { font-size: 1.45rem; line-height: 1; }
+    .home-tile-title { font-weight: 800; font-size: 0.78rem; color: var(--text-main); }
+    .home-tile-sub { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; }
+
+    .banner {
+      background: var(--bg-dark); color: var(--header-text);
+      border-radius: 0.85rem; padding: 0.68rem; text-align: center;
+      border: 1.5px solid var(--border-dark);
+    }
+    .list-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 0.75rem; padding: 0.6rem 0.7rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 60; display: flex; align-items: center; justify-content: center; padding: 0.8rem;
+    }
+    .modal-box {
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-card); color: var(--text-main);
+      border-radius: 1rem; border: 1.5px solid var(--border); padding: 0.85rem;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    }
+    .modal-title { margin: 0 0 0.6rem; font-family: var(--font-head); font-size: 1.02rem; font-weight: 700; text-align: center; }
+
+    /* Alttan Açılan Görsel AI Asistanı */
+    .ai-sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 70;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .ai-sheet {
+      width: 100%; max-width: 520px; height: 78vh; max-height: 660px; min-height: 360px;
+      background: var(--bg-page); color: var(--text-main);
+      border-top-left-radius: 1.25rem; border-top-right-radius: 1.25rem;
+      border-top: 2.5px solid var(--gold); box-shadow: 0 -8px 28px rgba(0,0,0,0.32);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .ai-sheet-hdr {
+      background: linear-gradient(135deg, var(--bg-dark-2), var(--bg-dark));
+      color: var(--header-text); padding: 0.3rem 0.75rem 0.58rem; flex-shrink: 0;
+    }
+    .ai-handle { width: 2.8rem; height: 0.25rem; border-radius: 99px; background: rgba(255,255,255,0.3); margin: 0.2rem auto 0.4rem; }
+    .ai-orb {
+      width: 2.3rem; height: 2.3rem; border-radius: 50%; flex-shrink: 0;
+      background: radial-gradient(circle at 35% 30%, #FDE68A 0%, #D4A14E 50%, #0F766E 100%);
+      display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+      box-shadow: 0 0 12px rgba(212,161,78,0.65); animation: pulseGlow 2.6s ease-in-out infinite;
+    }
+    .ai-chips {
+      display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.42rem 0.65rem;
+      background: var(--bg-soft); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .ai-chip {
+      white-space: nowrap; border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text-main); border-radius: 99px; padding: 0.26rem 0.6rem;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .ai-chat-body {
+      flex: 1; overflow-y: auto; padding: 0.65rem; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .ai-msg-row { display: flex; }
+    .ai-msg-row.user { justify-content: flex-end; }
+    .ai-msg-row.ai { justify-content: flex-start; }
+    .ai-bubble {
+      max-width: 92%; padding: 0.52rem 0.72rem; border-radius: 0.9rem; font-size: 0.84rem; line-height: 1.42;
+    }
+    .ai-bubble.user { background: var(--bg-dark); color: var(--header-text); border-bottom-right-radius: 0.25rem; }
+    .ai-bubble.ai { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); border-bottom-left-radius: 0.25rem; }
+    .ai-bubble.tip { background: var(--gold-soft); color: #5C3A00; border: 1px solid var(--gold); font-size: 0.78rem; }
+    .ai-confirm-card {
+      background: var(--bg-page); border: 1.5px solid var(--gold); border-radius: 0.75rem;
+      padding: 0.6rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .ai-input-bar {
+      display: flex; align-items: center; gap: 0.38rem; padding: 0.5rem 0.65rem;
+      background: var(--bg-card); border-top: 1px solid var(--border); flex-shrink: 0;
+    }
+    .ai-inp {
+      flex: 1; border: 1.5px solid var(--border); background: var(--bg-page); color: var(--text-main);
+      border-radius: 99px; padding: 0.5rem 0.8rem; font-size: 0.86rem; outline: none;
+    }
+    .ai-circle-btn {
+      width: 2.55rem; height: 2.55rem; border-radius: 50%; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;
+    }
+    .ai-mic-btn { background: var(--gold); color: #1A120B; }
+    .ai-mic-btn.listening { background: var(--red); color: #FFF; animation: heartbeat 1s infinite; }
+    .ai-send-btn { background: var(--bg-dark); color: var(--header-text); }
+
+    /* PIN Kilit Ekranı */
+    .pin-screen {
+      position: fixed; inset: 0; z-index: 90; background: var(--bg-dark); color: var(--header-text);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .pin-dots { display: flex; gap: 0.8rem; margin: 1.1rem 0; }
+    .pin-dot { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--gold); }
+    .pin-dot.filled { background: var(--gold); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 4.8rem); gap: 0.65rem; }
+    .pin-key {
+      height: 3.8rem; border-radius: 0.85rem; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); color: var(--header-text);
+      font-size: 1.3rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Toast + Geri Al (Undo) */
+    #toast {
+      position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #FFF; padding: 0.5rem 0.85rem; border-radius: 99px;
+      font-size: 0.8rem; font-weight: 700; z-index: 100; display: none;
+      align-items: center; gap: 0.55rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35); max-width: 94%;
+    }
+    .undo-btn {
+      background: var(--gold); color: #1A120B; border: none; border-radius: 99px;
+      padding: 0.24rem 0.6rem; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body data-theme="classic">
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="ai-sheet-root"></div>
+  <div id="pin-root"></div>
+  <div id="toast"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ============================================================
+       1. HATA KORUMASI (BOŞ EKRAN ÖNLEYİCİ)
+       ============================================================ */
+    window.onerror = function (msg, src, line) {
+      var appEl = document.getElementById('app');
+      if (appEl && !appEl.innerHTML.trim()) {
+        appEl.innerHTML = '<div style="padding:1.5rem;font-family:sans-serif;">' +
+          '<h3 style="color:#B91C1C;">Uygulama Kurtarma Modu</h3>' +
+          '<p style="font-size:0.85rem;">Hata: ' + String(msg) + ' (Satır ' + line + ')</p>' +
+          '<button onclick="location.reload()" style="padding:0.6rem 1rem;border-radius:8px;border:none;background:#2B1F17;color:#FFF;font-weight:700;">Yenile</button></div>';
+      }
+      return false;
+    };
+
+    /* ============================================================
+       2. SABİTLER VE VERİTABANI YAPISI
+       ============================================================ */
+    var DB_KEY = 'defter_erturk_v20_data';
+    var EXPENSE_CATS = [
+      'Yakıt / Araç', 'Kargo / Nakliye', 'Yemek / Çay', 'Kira / Aidat',
+      'Fatura / İnternet', 'Personel', 'Ofis', 'Vergi', 'Diğer'
+    ];
+    var HERO_CARDS = [
+      '1. DEFTER TEMASI',
+      '2. HAVA DURUMU & SAAT',
+      '3. CANLI PİYASA',
+      '4. KASA NABZI',
+      '5. 3D FLİP SAAT',
+      '6. ANALOG KADRAN',
+      '7. NEON DİJİTAL',
+      '8. RETRO LCD'
+    ];
+    var COLOR_THEMES = [
+      { id: 'classic', name: 'Defter Klasik', color: '#2B1F17' },
+      { id: 'dark', name: 'Koyu Gece', color: '#090A0C' },
+      { id: 'emerald', name: 'Zümrüt', color: '#064E3B' },
+      { id: 'navy', name: 'Lacivert', color: '#0F2544' },
+      { id: 'bordo', name: 'Bordo Prestij', color: '#4C0519' },
+      { id: 'anthracite', name: 'Antrasit', color: '#1E293B' }
+    ];
+    var WEATHER_CITIES = [
+      { name: 'Gaziantep', lat: 37.0662, lon: 37.3833 },
+      { name: 'İstanbul', lat: 41.0082, lon: 28.9784 },
+      { name: 'Ankara', lat: 39.9334, lon: 32.8597 },
+      { name: 'İzmir', lat: 38.4237, lon: 27.1428 },
+      { name: 'Adana', lat: 37.0000, lon: 35.3213 },
+      { name: 'Antalya', lat: 36.8969, lon: 30.7133 },
+      { name: 'Bursa', lat: 40.1885, lon: 29.0610 }
+    ];
+
+    function uid(p) { return (p || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+    function todayISO() {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function nowHM() {
+      var d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function emptyLedger() {
+      return { customers: [], transactions: [], invoices: [], products: [], cashEntries: [], reminders: [], quotes: [] };
+    }
+
+    function createDefaultDB() {
+      var cTry = 'cust_spgida';
+      var cUsd = 'cust_globaltech';
+      var comp = {
+        id: 'comp_erturk',
+        name: 'ERTÜRK BİLGİSAYAR',
+        subtitle: 'erturkbilgisayar.com.tr',
+        kdv: {
+          TRY: { enabled: true, rate: 20, mode: 'dahil' },
+          USD: { enabled: true, rate: 20, mode: 'dahil' }
+        },
+        ledgers: {
+          TRY: {
+            customers: [
+              { id: cTry, name: 'SP GIDA', phone: '0532 000 00 00', note: 'Kurumsal müşteri' }
+            ],
+            transactions: [
+              { id: 'tx_1', customerId: cTry, type: 'borclandir', items: [{ name: 'MF455 Yazıcı', qty: 1, price: 27500 }], amount: 27500, kdvEnabled: true, kdvRate: 20, kdvMode: 'dahil', kdvAmount: 4583.33, paymentType: 'veresiye', description: 'SF-2026-001 • MF455 Yazıcı', date: '2026-12-15', time: '14:20', invoiceId: 'inv_1' },
+              { id: 'tx_2', customerId: cTry, type: 'tahsilat', items: [], amount: 10000, kdvEnabled: false, kdvRate: 0, kdvMode: 'dahil', kdvAmount: 0, paymentType: 'pesin', description: 'Havale tahsilat', date: '2026-12-17', time: '11:10' },
+              { id: 'tx_3', customerId: cTry, type: 'borclandir', items: [{ name: '259X Toner', qty: 2, price: 750 }], amount: 1500, kdvEnabled: true, kdvRate: 20, kdvMode: 'dahil', kdvAmount: 250, paymentType: 'veresiye', description: '2 adet 259X toner', date: todayISO(), time: '10:30' }
+            ],
+            invoices: [
+              { id: 'inv_1', no: 'SF-2026-001', type: 'satis', customerId: cTry, customerName: 'SP GIDA', date: '2026-12-15', paymentType: 'veresiye', items: [{ name: 'MF455 Yazıcı', qty: 1, price: 27500 }], rawSum: 27500, kdvEnabled: true, kdvRate: 20, kdvMode: 'dahil', kdvAmount: 4583.33, total: 27500, note: 'Kurulum dahil' },
+              { id: 'inv_2', no: 'AF-2026-001', type: 'alis', customerId: '', customerName: 'Tedarikçi Bilgisayar A.Ş.', date: '2026-12-14', paymentType: 'pesin', items: [{ name: '259X Toner', qty: 10, price: 450 }], rawSum: 4500, kdvEnabled: true, kdvRate: 20, kdvMode: 'dahil', kdvAmount: 750, total: 4500, note: 'Stok alımı' }
+            ],
+            products: [
+              { id: 'prd_1', name: 'MF455 Yazıcı', unit: 'Adet', stock: 3, buyPrice: 21000, sellPrice: 27500, kdvEnabled: true, kdvRate: 20, kdvMode: 'dahil' },
+              { id: 'prd_2', name: '259X Toner', unit: 'Adet', stock: 12, buyPrice: 450, sellPrice: 750, kdvEnabled: true, kdvRate: 20, kdvMode: 'dahil' }
+            ],
+            cashEntries: [
+              { id: 'cs_1', type: 'giris', amount: 10000, customerId: cTry, customerName: 'SP GIDA', category: 'Tahsilat', description: 'SP GIDA tahsilat', date: todayISO(), time: '11:10' },
+              { id: 'cs_2', type: 'cikis', amount: 250, customerId: '', customerName: '', category: 'Kargo / Nakliye', description: 'Yazıcı kargo ücreti', date: todayISO(), time: '16:00' }
+            ],
+            reminders: [
+              { id: 'rm_1', customerId: cTry, customerName: 'SP GIDA', date: todayISO(), text: 'SP GIDA kalan bakiye aranacak', done: false }
+            ],
+            quotes: []
+          },
+          USD: {
+            customers: [
+              { id: cUsd, name: 'Global Tech Ltd.', phone: '', note: 'Döviz çalışır' }
+            ],
+            transactions: [
+              { id: 'tx_u1', customerId: cUsd, type: 'borclandir', items: [], amount: 850, kdvEnabled: true, kdvRate: 20, kdvMode: 'dahil', kdvAmount: 141.67, paymentType: 'veresiye', description: 'Sunucu bakım hizmeti', date: '2026-12-16', time: '15:00' }
+            ],
+            invoices: [], products: [], cashEntries: [], reminders: [], quotes: []
+          }
+        }
+      };
+      return {
+        version: 20,
+        activeCompanyId: comp.id,
+        activeCurrency: 'TRY',
+        usdRate: 35.40,
+        eurRate: 37.20,
+        usdUpdatedAt: '',
+        weather: { city: 'Gaziantep', lat: 37.0662, lon: 37.3833, temp: 12, humidity: 58, code: 1, desc: 'Az Bulutlu' },
+        clockStyle: 0,
+        theme: 'classic',
+        fontScale: 100,
+        settings: {
+          geminiApiKey: '',
+          geminiModel: 'gemini-3.5-flash-lite',
+          voiceReadout: true,
+          handsFree: true,
+          pinEnabled: false,
+          pinCode: '1234'
+        },
+        companies: [comp]
+      };
+    }
+
+    var db = null;
+    var undoSnapshot = null;
+
+    function snapshotForUndo() {
+      try { undoSnapshot = JSON.stringify(db); } catch (e) { undoSnapshot = null; }
+    }
+    function performUndo() {
+      if (!undoSnapshot) return;
+      try {
+        db = JSON.parse(undoSnapshot);
+        undoSnapshot = null;
+        saveDB(); render();
+        if (state.aiSheetOpen) renderAiSheet();
+        showToast('↩️ Son işlem geri alındı', false);
+      } catch (e) {}
+    }
+
+    function loadDB() {
+      try {
+        var raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.companies) && parsed.companies.length) {
+            db = parsed;
+            if (!db.settings) db.settings = { geminiApiKey: '', geminiModel: 'gemini-3.5-flash-lite', voiceReadout: true, handsFree: true, pinEnabled: false, pinCode: '1234' };
+            if (!db.settings.geminiModel || db.settings.geminiModel === 'gemini-2.5-flash' || db.settings.geminiModel === 'gemini-2.0-flash') {
+              db.settings.geminiModel = 'gemini-3.5-flash-lite';
+            }
+            if (db.settings.handsFree === undefined) db.settings.handsFree = true;
+            if (!db.weather) db.weather = { city: 'Gaziantep', lat: 37.0662, lon: 37.3833, temp: 12, humidity: 58, code: 1, desc: 'Az Bulutlu' };
+            if (!db.eurRate) db.eurRate = 37.20;
+            if (!db.fontScale) db.fontScale = 100;
+            if (typeof db.clockStyle !== 'number' || db.clockStyle < 0 || db.clockStyle >= HERO_CARDS.length) db.clockStyle = 0;
+            return;
+          }
+        }
+      } catch (e) {}
+      db = createDefaultDB();
+      saveDB();
+    }
+    function saveDB() {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    }
+
+    function applyFontScale() {
+      var sc = Math.max(80, Math.min(120, Number(db.fontScale) || 100));
+      document.documentElement.style.fontSize = (14 * (sc / 100)).toFixed(2) + 'px';
+    }
+
+    var state = {
+      view: 'home',
+      selectedCustomerId: null,
+      search: '',
+      movFrom: '',
+      movTo: '',
+      movPreset: 'all',
+      aiSheetOpen: false,
+      aiMessages: [],
+      aiHistory: [],
+      aiListening: false,
+      pendingActions: {},
+      lastMissingAid: null,
+      pinUnlocked: false,
+      pinEntry: '',
+      cart: [],
+      invType: 'satis',
+      quoteCart: [],
+      guideOpen: false
+    };
+
+    /* ============================================================
+       3. HESAPLAMA VE YARDIMCI FONKSİYONLAR
+       ============================================================ */
+    function getCompany() {
+      return db.companies.find(function (c) { return c.id === db.activeCompanyId; }) || db.companies[0];
+    }
+    function getLedger(cur) {
+      var c = getCompany();
+      var code = cur || db.activeCurrency || 'TRY';
+      if (!c.ledgers[code]) c.ledgers[code] = emptyLedger();
+      return c.ledgers[code];
+    }
+    function getKdvCfg(cur) {
+      var c = getCompany();
+      var code = cur || db.activeCurrency || 'TRY';
+      if (!c.kdv) c.kdv = { TRY: { enabled: true, rate: 20, mode: 'dahil' }, USD: { enabled: true, rate: 20, mode: 'dahil' } };
+      if (!c.kdv[code]) c.kdv[code] = { enabled: true, rate: 20, mode: 'dahil' };
+      return c.kdv[code];
+    }
+    function fmtMoney(val, cur) {
+      var code = cur || db.activeCurrency || 'TRY';
+      var sym = code === 'USD' ? '$' : '₺';
+      var n = Number(val) || 0;
+      var neg = n < 0 ? '-' : '';
+      var abs = Math.abs(n).toFixed(2).split('.');
+      var intPart = abs[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return neg + sym + intPart + ',' + abs[1];
+    }
+    function fmtDateTR(iso) {
+      if (!iso) return '—';
+      var p = String(iso).split('-');
+      return p.length === 3 ? (p[2] + '.' + p[1] + '.' + p[0]) : iso;
+    }
+    function calcKdv(baseAmount, enabled, rate, mode) {
+      var amt = Number(baseAmount) || 0;
+      var r = Number(rate) || 0;
+      if (!enabled || r <= 0 || amt <= 0) return { net: amt, kdv: 0, total: amt };
+      if (mode === 'haric') {
+        var kdvH = amt * (r / 100);
+        return { net: amt, kdv: kdvH, total: amt + kdvH };
+      } else {
+        var netD = amt / (1 + r / 100);
+        return { net: netD, kdv: amt - netD, total: amt };
+      }
+    }
+    function getCustomerBalance(cid, cur) {
+      var led = getLedger(cur), bal = 0;
+      led.transactions.forEach(function (t) {
+        if (t.customerId !== cid) return;
+        if (t.type === 'borclandir') bal += Number(t.amount) || 0;
+        else if (t.type === 'tahsilat') bal -= Number(t.amount) || 0;
+      });
+      return bal;
+    }
+    function getSummary(cur) {
+      var led = getLedger(cur), today = todayISO();
+      var alacak = 0, borc = 0;
+      led.customers.forEach(function (c) {
+        var b = getCustomerBalance(c.id, cur);
+        if (b > 0) alacak += b;
+        else if (b < 0) borc += Math.abs(b);
+      });
+      var kasaIn = 0, kasaOut = 0, todayIn = 0, todayOut = 0, masrafTotal = 0;
+      var masrafByCat = {};
+      led.cashEntries.forEach(function (e) {
+        var a = Number(e.amount) || 0;
+        if (e.type === 'giris') {
+          kasaIn += a;
+          if (e.date === today) todayIn += a;
+        } else {
+          kasaOut += a;
+          if (e.date === today) todayOut += a;
+          if (!e.customerId) {
+            masrafTotal += a;
+            var cat = e.category || 'Diğer';
+            masrafByCat[cat] = (masrafByCat[cat] || 0) + a;
+          }
+        }
+      });
+      var satis = 0, alis = 0, kdvSatis = 0, kdvAlis = 0;
+      led.transactions.forEach(function (t) {
+        if (t.type === 'borclandir') { satis += Number(t.amount) || 0; kdvSatis += Number(t.kdvAmount) || 0; }
+      });
+      led.invoices.forEach(function (inv) {
+        if (inv.type === 'alis') { alis += Number(inv.total) || 0; kdvAlis += Number(inv.kdvAmount) || 0; }
+      });
+      return {
+        alacak: alacak, borc: borc,
+        kasaIn: kasaIn, kasaOut: kasaOut, kasaBalance: kasaIn - kasaOut,
+        todayIn: todayIn, todayOut: todayOut,
+        masrafTotal: masrafTotal, masrafByCat: masrafByCat,
+        satis: satis, alis: alis,
+        grossProfit: satis - alis,
+        netProfit: satis - alis - masrafTotal,
+        netKdv: kdvSatis - kdvAlis
+      };
+    }
+
+    function showToast(msg, withUndo) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.innerHTML = '<span>' + esc(msg) + '</span>' +
+        (withUndo && undoSnapshot ? '<button class="undo-btn" onclick="App.performUndo()">↩️ Geri Al</button>' : '');
+      el.style.display = 'inline-flex';
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.style.display = 'none'; }, withUndo ? 6000 : 2800);
+    }
+
+    /* ============================================================
+       4. CANLI DÖVİZ (USD & EUR), HAVA DURUMU VE 8 HAREKETLİ KART
+       ============================================================ */
+    function fetchLiveRates(manualTrigger) {
+      if (manualTrigger) showToast('Döviz kurları güncelleniyor...');
+      fetch('https://open.er-api.com/v6/latest/USD')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.rates && d.rates.TRY) {
+            db.usdRate = Math.round(Number(d.rates.TRY) * 100) / 100;
+            if (d.rates.EUR) db.eurRate = Math.round((Number(d.rates.TRY) / Number(d.rates.EUR)) * 100) / 100;
+            db.usdUpdatedAt = nowHM();
+            saveDB(); updateClockDOM();
+            if (manualTrigger) showToast('USD: ₺' + db.usdRate.toFixed(2) + ' • EUR: ₺' + db.eurRate.toFixed(2));
+          }
+        })
+        .catch(function () { if (manualTrigger) showToast('Çevrimdışı — kayıtlı kurlar kullanılıyor'); });
+    }
+
+    function weatherCodeToDesc(code) {
+      if (code === 0) return 'Açık / Güneşli';
+      if (code <= 3) return 'Az Bulutlu';
+      if (code <= 48) return 'Sisli';
+      if (code <= 67) return 'Yağmurlu';
+      if (code <= 77) return 'Karlı';
+      return 'Sağanak';
+    }
+
+    function fetchLiveWeather(manualTrigger) {
+      var w = db.weather || { city: 'Gaziantep', lat: 37.0662, lon: 37.3833 };
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + w.lat + '&longitude=' + w.lon + '&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto';
+      fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.current) {
+            db.weather.temp = Math.round(Number(d.current.temperature_2m));
+            db.weather.humidity = Math.round(Number(d.current.relative_humidity_2m));
+            db.weather.code = Number(d.current.weather_code) || 0;
+            db.weather.desc = weatherCodeToDesc(db.weather.code);
+            saveDB(); updateClockDOM();
+            if (manualTrigger) showToast(db.weather.city + ': ' + db.weather.temp + '°C ' + db.weather.desc);
+          }
+        })
+        .catch(function () { if (manualTrigger) showToast('Hava durumu çevrimdışı — son veri gösteriliyor'); });
+    }
+
+    function openWeatherCityModal() {
+      openModal('<h3 class="modal-title">🌤️ Hava Durumu Şehri</h3><div class="col">' +
+        '<div class="grid-2">' + WEATHER_CITIES.map(function (ct) {
+          return '<button class="btn btn-sm ' + (db.weather.city === ct.name ? 'btn-dark' : 'btn-soft') + '" onclick="App.selectWeatherCity(\'' + ct.name + '\')">' + ct.name + '</button>';
+        }).join('') + '</div>' +
+        '<button class="btn btn-gold btn-sm" onclick="App.fetchLiveWeather(true);App.closeModal()">🔄 Şimdi Güncelle</button></div>');
+    }
+    function selectWeatherCity(name) {
+      var ct = WEATHER_CITIES.find(function (x) { return x.name === name; });
+      if (!ct) return;
+      db.weather.city = ct.name; db.weather.lat = ct.lat; db.weather.lon = ct.lon;
+      saveDB(); closeModal(); fetchLiveWeather(true); updateClockDOM();
+    }
+
+    function renderWeatherSVG(code) {
+      if (code === 0) {
+        return '<svg class="anim-float" width="50" height="50" viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="#FDE047"/>' +
+          '<g stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/>' +
+          '<line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/></g></svg>';
+      }
+      if (code >= 51) {
+        return '<svg class="anim-float" width="50" height="50" viewBox="0 0 64 64"><path d="M18 40h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A9 9 0 0 0 18 40z" fill="#E2E8F0"/>' +
+          '<line x1="24" y1="46" x2="21" y2="55" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>' +
+          '<line x1="34" y1="46" x2="31" y2="55" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/></svg>';
+      }
+      return '<svg class="anim-float" width="50" height="50" viewBox="0 0 64 64"><circle cx="42" cy="22" r="10" fill="#FDE047"/>' +
+        '<path d="M17 44h28a9 9 0 0 0 0-18 13 13 0 0 0-25-3A8 8 0 0 0 17 44z" fill="#FFFFFF"/></svg>';
+    }
+
+    function renderAnalogSVG(h, m, s) {
+      var hDeg = ((h % 12) + m / 60) * 30;
+      var mDeg = (m + s / 60) * 6;
+      var sDeg = s * 6;
+      return '<svg width="64" height="64" viewBox="0 0 100 100">' +
+        '<circle cx="50" cy="50" r="46" fill="none" stroke="#F8FAFC" stroke-width="3" opacity="0.85"/>' +
+        '<line x1="50" y1="50" x2="50" y2="23" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round" transform="rotate(' + hDeg + ' 50 50)"/>' +
+        '<line x1="50" y1="50" x2="50" y2="14" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round" transform="rotate(' + mDeg + ' 50 50)"/>' +
+        '<line x1="50" y1="58" x2="50" y2="13" stroke="#D4A14E" stroke-width="2.2" stroke-linecap="round" transform="rotate(' + sDeg + ' 50 50)"/>' +
+        '<circle cx="50" cy="50" r="3.5" fill="#D4A14E"/></svg>';
+    }
+
+    function getTurkishFullDate() {
+      var d = new Date();
+      var months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      var days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+      return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ' ' + days[d.getDay()];
+    }
+
+    function buildHeroCardInnerHTML() {
+      var d = new Date();
+      var hh = String(d.getHours()).padStart(2, '0');
+      var mm = String(d.getMinutes()).padStart(2, '0');
+      var ss = String(d.getSeconds()).padStart(2, '0');
+      var st = Number(db.clockStyle) || 0;
+      if (st < 0 || st >= HERO_CARDS.length) st = 0;
+      var idxBadge = (st + 1) + ' / ' + HERO_CARDS.length + ' • ' + HERO_CARDS[st];
+
+      /* 2. Hava Durumu & Saat */
+      if (st === 1) {
+        var w = db.weather || { city: 'Gaziantep', temp: 12, humidity: 58, code: 1, desc: 'Az Bulutlu' };
+        return '<div class="row" style="justify-content:center;gap:0.7rem;" onclick="event.stopPropagation();App.openWeatherCityModal()">' +
+          renderWeatherSVG(w.code) +
+          '<div style="text-align:left;"><div class="clock-time" style="font-size:1.9rem;">' + hh + ':' + mm + '<span class="clock-sec">' + ss + '</span></div>' +
+          '<div style="font-size:0.84rem;font-weight:800;">' + esc(w.city) + ' • ' + w.temp + '°C ' + esc(w.desc) + '</div>' +
+          '<div style="font-size:0.68rem;opacity:0.85;">💧 Nem: %' + w.humidity + ' (Şehir için dokun)</div></div></div>' +
+          '<div class="clock-style-lbl">' + idxBadge + '</div>';
+      }
+      /* 3. Canlı Piyasa */
+      if (st === 2) {
+        return '<div class="clock-time" style="font-size:2rem;">' + hh + ':' + mm + '<span class="clock-sec">' + ss + '</span></div>' +
+          '<div class="row" style="justify-content:center;gap:0.55rem;margin-top:0.25rem;" onclick="event.stopPropagation();App.fetchLiveRates(true)">' +
+          '<span class="badge" style="background:rgba(255,255,255,0.16);color:#4ADE80;font-size:0.78rem;">$ USD: ₺' + Number(db.usdRate || 35.4).toFixed(2) + '</span>' +
+          '<span class="badge" style="background:rgba(255,255,255,0.16);color:#38BDF8;font-size:0.78rem;">€ EUR: ₺' + Number(db.eurRate || 37.2).toFixed(2) + '</span></div>' +
+          '<div class="clock-style-lbl">' + idxBadge + '</div>';
+      }
+      /* 4. Kasa Nabzı */
+      if (st === 3) {
+        var sum = getSummary(db.activeCurrency);
+        return '<div class="row" style="justify-content:center;gap:0.4rem;">' +
+          '<span class="anim-beat" style="font-size:1.35rem;">💓</span>' +
+          '<div class="clock-time" style="font-size:2rem;">' + hh + ':' + mm + '<span class="clock-sec">' + ss + '</span></div></div>' +
+          '<div class="row" style="justify-content:center;gap:0.7rem;font-size:0.76rem;margin-top:0.2rem;">' +
+          '<span style="color:#4ADE80;">Bugün Giriş: <b class="f-mono">' + fmtMoney(sum.todayIn) + '</b></span>' +
+          '<span style="color:#F87171;">Çıkış: <b class="f-mono">' + fmtMoney(sum.todayOut) + '</b></span></div>' +
+          '<div class="clock-style-lbl">' + idxBadge + '</div>';
+      }
+      /* 5. 3D Flip Saat */
+      if (st === 4) {
+        return '<div class="row" style="justify-content:center;gap:0.3rem;">' +
+          '<span class="flip-box">' + hh + '</span><span style="font-size:1.6rem;font-weight:800;">:</span>' +
+          '<span class="flip-box">' + mm + '</span><span class="flip-box flip-sec">' + ss + '</span></div>' +
+          '<div class="clock-style-lbl">' + idxBadge + '</div>';
+      }
+      /* 6. Analog Kadran */
+      if (st === 5) {
+        return '<div class="row" style="justify-content:center;gap:0.7rem;">' +
+          renderAnalogSVG(d.getHours(), d.getMinutes(), d.getSeconds()) +
+          '<div><div class="clock-time" style="font-size:1.9rem;">' + hh + ':' + mm + '<span class="clock-sec">' + ss + '</span></div>' +
+          '<div class="clock-style-lbl">' + idxBadge + '</div></div></div>';
+      }
+      /* 7. Neon Dijital & 8. Retro LCD & 1. Defter Teması */
+      return '<div class="clock-time">' + hh + ':' + mm + '<span class="clock-sec">' + ss + '</span></div>' +
+        '<div class="clock-style-lbl">' + idxBadge + '</div>';
+    }
+
+    function updateClockDOM() {
+      var cEl = document.getElementById('live-clock-center');
+      if (cEl) cEl.innerHTML = buildHeroCardInnerHTML();
+      var dEl = document.getElementById('live-date-lbl');
+      if (dEl) dEl.textContent = getTurkishFullDate();
+      var uEl = document.getElementById('live-usd-pill');
+      if (uEl) uEl.textContent = '$ ' + Number(db.usdRate || 35.4).toFixed(2).replace('.', ',') + ' ↻';
+    }
+
+    function stepClockStyle(delta) {
+      db.clockStyle = ((Number(db.clockStyle) || 0) + delta + HERO_CARDS.length) % HERO_CARDS.length;
+      saveDB();
+      var card = document.getElementById('home-clock-card');
+      if (card) card.className = 'clock-card clk-' + db.clockStyle;
+      updateClockDOM();
+    }
+
+    function openUsdModal() {
+      openModal('<h3 class="modal-title">💵 Canlı Dolar & Euro Kuru</h3>' +
+        '<div class="col">' +
+        '<button class="btn btn-green" onclick="App.fetchLiveRates(true);App.closeModal()">🔄 İnternetten Otomatik Güncelle</button>' +
+        '<div class="grid-2">' +
+        '<div><label class="lbl">USD Kuru (₺)</label><input id="m-usd-val" type="number" step="0.01" class="inp" value="' + Number(db.usdRate || 35.4).toFixed(2) + '" /></div>' +
+        '<div><label class="lbl">EUR Kuru (₺)</label><input id="m-eur-val" type="number" step="0.01" class="inp" value="' + Number(db.eurRate || 37.2).toFixed(2) + '" /></div></div>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn btn-dark" onclick="App.saveManualUsd()">Kaydet</button></div></div>');
+    }
+    function saveManualUsd() {
+      var v = Number((document.getElementById('m-usd-val') || {}).value);
+      var e = Number((document.getElementById('m-eur-val') || {}).value);
+      if (v > 0) db.usdRate = v;
+      if (e > 0) db.eurRate = e;
+      saveDB(); updateClockDOM(); showToast('Kurlar güncellendi');
+      closeModal();
+    }
+
+    /* ============================================================
+       5. GÖMÜLÜ SVG LOGO VE ÜST BAR
+       ============================================================ */
+    var EB_LOGO_SVG = '<svg width="32" height="32" viewBox="0 0 40 40" style="flex-shrink:0;">' +
+      '<rect x="2" y="2" width="36" height="36" rx="9" fill="#1A120B" stroke="#D4A14E" stroke-width="2.2"/>' +
+      '<text x="20" y="26" text-anchor="middle" fill="#D4A14E" font-family="Georgia,serif" font-weight="700" font-size="18">EB</text></svg>';
+
+    function renderHeader(title, subtitle) {
+      var comp = getCompany();
+      var isHome = state.view === 'home';
+      return '<div class="hdr"><div class="row-between">' +
+        (isHome
+          ? '<button class="comp-btn" onclick="App.openCompanyModal()">' + EB_LOGO_SVG +
+            '<div><div class="f-head" style="font-size:0.95rem;font-weight:700;letter-spacing:0.02em;">' + esc(comp.name) + ' ▾</div>' +
+            '<div style="font-size:0.68rem;opacity:0.75;">' + esc(comp.subtitle || 'erturkbilgisayar.com.tr') + '</div></div></button>'
+          : '<div class="row"><button class="hdr-btn" onclick="App.navigate(\'home\')">←</button>' +
+            '<div><div class="f-head" style="font-size:0.95rem;font-weight:700;">' + esc(title) + '</div>' +
+            '<div style="font-size:0.68rem;opacity:0.75;">' + esc(subtitle || (db.activeCurrency === 'USD' ? '$ USD Defteri' : '₺ TL Defteri')) + '</div></div></div>') +
+        '<div class="row" style="gap:0.28rem;">' +
+        (db.settings.pinEnabled ? '<button class="hdr-btn" title="Kilitle" onclick="App.lockApp()">🔒</button>' : '') +
+        '<button class="hdr-btn" title="Defter Asistanı" onclick="App.openAiSheet()">🤖</button>' +
+        '<button class="hdr-btn" title="Tema" onclick="App.openThemeModal()">🎨</button>' +
+        '<button class="hdr-btn" title="Ayarlar" onclick="App.navigate(\'ayarlar\')">⚙️</button>' +
+        '</div></div></div>';
+    }
+
+    /* ============================================================
+       6. EKRANLAR (ANA EKRAN + 9 MODÜL)
+       ============================================================ */
+    function renderHome() {
+      var cur = db.activeCurrency, led = getLedger(cur), sum = getSummary(cur);
+      return renderHeader() + '<div class="page-pad col">' +
+        '<div id="home-clock-card" class="clock-card clk-' + (db.clockStyle || 0) + '">' +
+        '<div class="clock-top">' +
+        '<button class="clock-nav" onclick="App.stepClockStyle(-1)">◀</button>' +
+        '<div id="live-clock-center" class="clock-center" onclick="App.stepClockStyle(1)">' + buildHeroCardInnerHTML() + '</div>' +
+        '<button class="clock-nav" onclick="App.stepClockStyle(1)">▶</button>' +
+        '</div>' +
+        '<div class="clock-foot">' +
+        '<span id="live-date-lbl">' + getTurkishFullDate() + '</span>' +
+        '<button id="live-usd-pill" class="usd-pill" onclick="App.openUsdModal()">$ ' + Number(db.usdRate || 35.4).toFixed(2).replace('.', ',') + ' ↻</button>' +
+        '</div></div>' +
+
+        '<div class="cur-tabs">' +
+        '<button class="cur-tab ' + (cur === 'TRY' ? 'active' : '') + '" onclick="App.setCurrency(\'TRY\')">₺ TL Defteri</button>' +
+        '<button class="cur-tab ' + (cur === 'USD' ? 'active' : '') + '" onclick="App.setCurrency(\'USD\')">$ USD Defteri</button>' +
+        '</div>' +
+
+        '<div class="quick-bar">' +
+        '<button class="quick-btn" style="border-color:var(--red);color:var(--red);" onclick="App.openQuickModal(\'borc\')">⚡ Hızlı Borç</button>' +
+        '<button class="quick-btn" style="border-color:var(--green);color:var(--green);" onclick="App.openQuickModal(\'tahsilat\')">💰 Hızlı Tahsilat</button>' +
+        '<button class="quick-btn" style="border-color:var(--gold);color:var(--text-main);" onclick="App.openQuickModal(\'masraf\')">💸 Hızlı Masraf</button>' +
+        '</div>' +
+
+        '<div class="banner">' +
+        '<div class="f-head" style="font-size:1.1rem;font-weight:700;">' + led.customers.length + ' Müşteri</div>' +
+        '<div style="font-size:0.78rem;margin-top:0.18rem;">Alacak <b class="f-mono" style="color:#4ADE80;">' + fmtMoney(sum.alacak, cur) + '</b> &nbsp;•&nbsp; Borç <b class="f-mono" style="color:#F87171;">' + fmtMoney(sum.borc, cur) + '</b></div>' +
+        '</div>' +
+
+        /* Tam 3x3 Ana Ekran Düzeni (3 Numarada KASA) */
+        '<div class="grid-3">' +
+        '<div class="home-tile" onclick="App.navigate(\'cari\')"><div class="home-tile-ico">👥</div><div class="home-tile-title">Cari Hesap</div><div class="home-tile-sub">Borç / Alacak</div></div>' +
+        '<div class="home-tile" onclick="App.navigate(\'fatura\')"><div class="home-tile-ico">🧾</div><div class="home-tile-title">Fatura</div><div class="home-tile-sub">Satış & Alış (' + led.invoices.length + ')</div></div>' +
+        '<div class="home-tile" onclick="App.navigate(\'kasa\')"><div class="home-tile-ico">💵</div><div class="home-tile-title">KASA</div><div class="home-tile-sub f-mono">' + fmtMoney(sum.kasaBalance, cur) + '</div></div>' +
+        '<div class="home-tile" onclick="App.navigate(\'stok\')"><div class="home-tile-ico">📦</div><div class="home-tile-title">Stok & Fiyat</div><div class="home-tile-sub">' + led.products.length + ' ürün</div></div>' +
+        '<div class="home-tile" onclick="App.navigate(\'hareketler\')"><div class="home-tile-ico">📊</div><div class="home-tile-title">Son Hareketler</div><div class="home-tile-sub">' + (led.transactions.length + led.cashEntries.length) + ' kayıt</div></div>' +
+        '<div class="home-tile" onclick="App.navigate(\'takvim\')"><div class="home-tile-ico">📅</div><div class="home-tile-title">Takvim & Not</div><div class="home-tile-sub">' + led.reminders.filter(function (r) { return !r.done; }).length + ' hatırlatıcı</div></div>' +
+        '<div class="home-tile" onclick="App.navigate(\'karzarar\')"><div class="home-tile-ico">📈</div><div class="home-tile-title">Kâr & Zarar</div><div class="home-tile-sub f-mono">' + fmtMoney(sum.netProfit, cur) + '</div></div>' +
+        '<div class="home-tile" onclick="App.navigate(\'teklif\')"><div class="home-tile-ico">📝</div><div class="home-tile-title">Teklif Hazırla</div><div class="home-tile-sub">PDF Teklif</div></div>' +
+        '<div class="home-tile" onclick="App.navigate(\'ayarlar\')"><div class="home-tile-ico">⚙️</div><div class="home-tile-title">Gelişmiş Ayarlar</div><div class="home-tile-sub">Yazı, KDV, API</div></div>' +
+        '</div>' +
+
+        '<div class="card col" style="gap:0.32rem;font-size:0.82rem;">' +
+        '<div class="lbl" style="margin:0;">ÖZET (' + (cur === 'USD' ? '$ USD' : '₺ TL') + ')</div>' +
+        '<div class="row-between"><span>Gerçek Net Kâr</span><b class="f-mono ' + (sum.netProfit >= 0 ? 'c-green' : 'c-red') + '">' + fmtMoney(sum.netProfit, cur) + '</b></div>' +
+        '<div class="row-between"><span>İşletme Giderleri</span><b class="f-mono c-red">' + fmtMoney(sum.masrafTotal, cur) + '</b></div>' +
+        '<div class="row-between"><span>Tahsilat (Nakit Giriş)</span><b class="f-mono c-green">' + fmtMoney(sum.kasaIn, cur) + '</b></div>' +
+        '</div></div>';
+    }
+
+    function buildCariListHTML() {
+      var cur = db.activeCurrency, led = getLedger(cur), q = state.search.toLowerCase();
+      var list = led.customers.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) > -1; });
+      if (!list.length) return '<div class="card c-muted" style="text-align:center;">Kayıtlı cari bulunamadı.</div>';
+      return list.map(function (c) {
+        var b = getCustomerBalance(c.id, cur);
+        return '<div class="list-item col" style="gap:0.4rem;">' +
+          '<div class="row-between" style="cursor:pointer;" onclick="App.openCustomer(\'' + c.id + '\')">' +
+          '<div><div style="font-weight:800;">' + esc(c.name) + '</div><div class="c-muted" style="font-size:0.74rem;">' + esc(c.phone || c.note || 'Ekstre için dokun') + '</div></div>' +
+          '<div style="text-align:right;"><div class="f-mono" style="font-weight:800;' + (b > 0 ? 'color:var(--green)' : (b < 0 ? 'color:var(--red)' : '')) + '">' + fmtMoney(b, cur) + '</div>' +
+          '<span class="badge">' + (b > 0 ? 'Alacaklıyız' : (b < 0 ? 'Borçluyuz' : 'Dengede')) + '</span></div></div>' +
+          '<div class="row" style="justify-content:flex-end;border-top:1px solid var(--border);padding-top:0.35rem;gap:0.3rem;">' +
+          '<button class="btn btn-soft btn-xs" onclick="App.openEditCustomerModal(\'' + c.id + '\')">✏️ Düzenle</button>' +
+          (led.customers.length > 1 ? '<button class="btn btn-soft btn-xs" onclick="App.openMergeCustomerModal(\'' + c.id + '\')">🔗 Birleştir</button>' : '') +
+          '<button class="btn btn-soft btn-xs" style="color:var(--red);" onclick="App.openDeleteCustomerModal(\'' + c.id + '\')">🗑️ Sil</button>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function renderCari() {
+      var cur = db.activeCurrency;
+      if (state.selectedCustomerId) return renderCariDetail(state.selectedCustomerId);
+      return renderHeader('Cari Hesap', (cur === 'USD' ? '$ USD' : '₺ TL') + ' Müşterileri') + '<div class="page-pad col">' +
+        '<div class="row"><input class="inp inp-sm" placeholder="Müşteri ara..." value="' + esc(state.search) + '" oninput="App.setSearch(this.value)" />' +
+        '<button class="btn btn-dark btn-sm" style="white-space:nowrap;" onclick="App.openAddCustomerModal()">+ Yeni Cari</button></div>' +
+        '<div id="cari-list" class="col">' + buildCariListHTML() + '</div></div>';
+    }
+
+    function renderCariDetail(cid) {
+      var cur = db.activeCurrency, led = getLedger(cur);
+      var c = led.customers.find(function (x) { return x.id === cid; });
+      if (!c) { state.selectedCustomerId = null; return renderCari(); }
+      var bal = getCustomerBalance(cid, cur);
+      var txs = led.transactions.filter(function (t) { return t.customerId === cid; }).slice().reverse();
+      var waMsg = 'Sayın ' + c.name + ', ' + getCompany().name + ' güncel bakiyeniz ' + fmtMoney(bal, cur) + ' tutarındadır. İyi çalışmalar dileriz.';
+      var waUrl = 'https://api.whatsapp.com/send?' + (c.phone ? 'phone=' + encodeURIComponent(c.phone.replace(/\D/g, '')) + '&' : '') + 'text=' + encodeURIComponent(waMsg);
+      return renderHeader(c.name, 'Cari Ekstre') + '<div class="page-pad col">' +
+        '<div class="banner"><div style="font-size:0.74rem;opacity:0.8;">GÜNCEL BAKİYE</div>' +
+        '<div class="f-mono" style="font-size:1.6rem;font-weight:800;margin:0.18rem 0;">' + fmtMoney(bal, cur) + '</div>' +
+        '<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:0.45rem;">' +
+        '<button class="btn btn-red btn-sm" onclick="App.openTxModal(\'' + cid + '\',\'borclandir\')">+ Borç Yaz</button>' +
+        '<button class="btn btn-green btn-sm" onclick="App.openTxModal(\'' + cid + '\',\'tahsilat\')">+ Tahsilat Al</button>' +
+        '<button class="btn btn-gold btn-sm" onclick="App.exportCustomerPdf(\'' + cid + '\')">📄 PDF</button>' +
+        '<a class="btn btn-soft btn-sm" style="text-decoration:none;" href="' + waUrl + '" target="_blank">💬 WA Mesaj</a></div>' +
+        '<div class="row" style="justify-content:center;gap:0.35rem;margin-top:0.45rem;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.15);">' +
+        '<button class="btn btn-xs" style="background:rgba(255,255,255,0.14);color:#FFF;" onclick="App.openEditCustomerModal(\'' + cid + '\')">✏️ Düzenle</button>' +
+        (led.customers.length > 1 ? '<button class="btn btn-xs" style="background:rgba(255,255,255,0.14);color:#FFF;" onclick="App.openMergeCustomerModal(\'' + cid + '\')">🔗 Birleştir</button>' : '') +
+        '<button class="btn btn-xs" style="background:rgba(220,38,38,0.45);color:#FFF;" onclick="App.openDeleteCustomerModal(\'' + cid + '\')">🗑️ Cariyi Sil</button>' +
+        '</div></div>' +
+        '<div class="row-between"><span class="lbl" style="margin:0;">Hesap Hareketleri (' + txs.length + ')</span>' +
+        '<div class="row"><button class="btn btn-soft btn-xs" onclick="App.exportCsv()">📊 CSV</button>' +
+        '<button class="btn btn-soft btn-xs" onclick="App.backToCari()">← Liste</button></div></div>' +
+        (txs.length ? txs.map(function (t) {
+          var isDebt = t.type === 'borclandir';
+          return '<div class="list-item row-between"><div>' +
+            '<span class="badge ' + (isDebt ? 'badge-red' : 'badge-green') + '">' + (isDebt ? 'Borç / Satış' : 'Tahsilat') + '</span> ' +
+            '<span class="c-muted" style="font-size:0.72rem;">' + fmtDateTR(t.date) + ' ' + (t.time || '') + '</span>' +
+            '<div style="font-size:0.84rem;font-weight:600;margin-top:0.18rem;">' + esc(t.description || '—') + '</div>' +
+            (t.kdvEnabled ? '<div class="c-muted" style="font-size:0.68rem;">KDV %' + t.kdvRate + ' (' + (t.kdvMode === 'haric' ? 'Hariç' : 'Dahil') + '): ' + fmtMoney(t.kdvAmount, cur) + '</div>' : '') +
+            '</div><div class="f-mono" style="font-weight:800;' + (isDebt ? 'color:var(--red)' : 'color:var(--green)') + '">' + (isDebt ? '+' : '-') + fmtMoney(t.amount, cur) + '</div></div>';
+        }).join('') : '<div class="card c-muted" style="text-align:center;">Henüz hareket yok.</div>') +
+        '</div>';
+    }
+
+    function renderFatura() {
+      var cur = db.activeCurrency, led = getLedger(cur);
+      return renderHeader('Fatura (Satış & Alış)', (cur === 'USD' ? '$ USD' : '₺ TL') + ' Faturaları') + '<div class="page-pad col">' +
+        '<div class="grid-2">' +
+        '<button class="btn btn-dark" onclick="App.openNewInvoiceModal(\'satis\')">+ Satış Faturası</button>' +
+        '<button class="btn btn-gold" onclick="App.openNewInvoiceModal(\'alis\')">+ Alış Faturası</button></div>' +
+        '<div class="lbl mt-1">Kayıtlı Faturalar (' + led.invoices.length + ')</div>' +
+        (led.invoices.length ? led.invoices.slice().reverse().map(function (inv) {
+          return '<div class="list-item col" style="gap:0.28rem;"><div class="row-between">' +
+            '<div><span class="badge ' + (inv.type === 'satis' ? 'badge-green' : 'badge-gold') + '">' + (inv.type === 'satis' ? 'SATIŞ' : 'ALIŞ') + '</span> <b>' + esc(inv.no) + '</b></div>' +
+            '<b class="f-mono">' + fmtMoney(inv.total, cur) + '</b></div>' +
+            '<div class="row-between" style="font-size:0.78rem;"><span>' + esc(inv.customerName) + '</span><span class="c-muted">' + fmtDateTR(inv.date) + '</span></div>' +
+            '<div class="row-between" style="font-size:0.72rem;"><span class="c-muted">' + (inv.kdvEnabled ? ('KDV %' + inv.kdvRate + ' ' + (inv.kdvMode === 'haric' ? 'Hariç' : 'Dahil') + ': ' + fmtMoney(inv.kdvAmount, cur)) : 'KDV Yok') + '</span>' +
+            '<button class="btn btn-soft btn-xs" onclick="App.exportInvoicePdf(\'' + inv.id + '\')">📄 PDF</button></div></div>';
+        }).join('') : '<div class="card c-muted" style="text-align:center;">Henüz fatura kesilmedi.</div>') +
+        '</div>';
+    }
+
+    function renderKasa() {
+      var cur = db.activeCurrency, led = getLedger(cur), sum = getSummary(cur);
+      return renderHeader('KASA', 'Nakit Giriş / Çıkış & Masraflar') + '<div class="page-pad col">' +
+        '<div class="banner"><div style="font-size:0.72rem;opacity:0.8;">KASA MEVCUDU</div>' +
+        '<div class="f-mono" style="font-size:1.65rem;font-weight:800;margin:0.18rem 0;">' + fmtMoney(sum.kasaBalance, cur) + '</div>' +
+        '<div style="font-size:0.76rem;">Giriş: <b style="color:#4ADE80;">' + fmtMoney(sum.kasaIn, cur) + '</b> • Çıkış: <b style="color:#F87171;">' + fmtMoney(sum.kasaOut, cur) + '</b></div></div>' +
+        '<div class="grid-2">' +
+        '<button class="btn btn-green" onclick="App.openCashModal(\'giris\')">+ Nakit Giriş</button>' +
+        '<button class="btn btn-red" onclick="App.openCashModal(\'cikis\')">− Nakit Çıkış / Masraf</button></div>' +
+        '<div class="lbl mt-1">Kasa Hareketleri (' + led.cashEntries.length + ')</div>' +
+        (led.cashEntries.length ? led.cashEntries.slice().reverse().map(function (e) {
+          var isIn = e.type === 'giris';
+          return '<div class="list-item row-between"><div>' +
+            '<span class="badge ' + (isIn ? 'badge-green' : 'badge-red') + '">' + esc(e.category || (isIn ? 'Giriş' : 'Masraf')) + '</span> ' +
+            '<span class="c-muted" style="font-size:0.72rem;">' + fmtDateTR(e.date) + ' ' + (e.time || '') + '</span>' +
+            '<div style="font-size:0.84rem;font-weight:600;margin-top:0.14rem;">' + esc(e.description || e.customerName || '—') + '</div></div>' +
+            '<b class="f-mono ' + (isIn ? 'c-green' : 'c-red') + '">' + (isIn ? '+' : '-') + fmtMoney(e.amount, cur) + '</b></div>';
+        }).join('') : '<div class="card c-muted" style="text-align:center;">Kasa kaydı yok.</div>') +
+        '</div>';
+    }
+
+    function renderStok() {
+      var cur = db.activeCurrency, led = getLedger(cur);
+      return renderHeader('Stok & Fiyat', led.products.length + ' Ürün') + '<div class="page-pad col">' +
+        '<button class="btn btn-dark" onclick="App.openProductModal()">+ Yeni Ürün / Stok Ekle</button>' +
+        (led.products.length ? led.products.map(function (p) {
+          var k = calcKdv(p.sellPrice, p.kdvEnabled, p.kdvRate, p.kdvMode || 'dahil');
+          return '<div class="list-item row-between"><div>' +
+            '<div style="font-weight:800;">' + esc(p.name) + '</div>' +
+            '<div class="c-muted" style="font-size:0.74rem;">Stok: <b style="color:' + (p.stock <= 3 ? 'var(--red)' : 'var(--green)') + '">' + p.stock + ' ' + esc(p.unit || 'Adet') + '</b>' +
+            (p.kdvEnabled ? (' • KDV %' + p.kdvRate + ' ' + (p.kdvMode === 'haric' ? 'Hariç' : 'Dahil')) : ' • KDV Yok') + '</div></div>' +
+            '<div style="text-align:right;"><div class="f-mono" style="font-weight:800;">' + fmtMoney(k.total, cur) + '</div>' +
+            '<button class="btn btn-soft btn-xs mt-1" onclick="App.openProductModal(\'' + p.id + '\')">Düzenle</button></div></div>';
+        }).join('') : '<div class="card c-muted" style="text-align:center;">Stokta ürün yok.</div>') +
+        '</div>';
+    }
+
+    function renderHareketler() {
+      var cur = db.activeCurrency, led = getLedger(cur), all = [];
+      led.transactions.forEach(function (t) {
+        var c = led.customers.find(function (x) { return x.id === t.customerId; });
+        all.push({ date: t.date || '', time: t.time || '', title: (c ? c.name : 'Cari') + ' • ' + (t.description || ''), amount: Number(t.amount) || 0, isIn: t.type === 'tahsilat', tag: t.type === 'tahsilat' ? 'Tahsilat' : 'Borç/Satış' });
+      });
+      led.cashEntries.forEach(function (e) {
+        all.push({ date: e.date || '', time: e.time || '', title: (e.category || 'Kasa') + ' • ' + (e.description || ''), amount: Number(e.amount) || 0, isIn: e.type === 'giris', tag: e.type === 'giris' ? 'Kasa Giriş' : 'Masraf/Çıkış' });
+      });
+      all.sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+      var filtered = all.filter(function (x) {
+        if (state.movFrom && x.date < state.movFrom) return false;
+        if (state.movTo && x.date > state.movTo) return false;
+        return true;
+      });
+      var sumIn = 0, sumOut = 0;
+      filtered.forEach(function (x) { if (x.isIn) sumIn += x.amount; else sumOut += x.amount; });
+
+      return renderHeader('Son Hareketler', 'Tarih Aralığı Süzme') + '<div class="page-pad col">' +
+        '<div class="card col" style="gap:0.42rem;">' +
+        '<div class="grid-2">' +
+        '<div><label class="lbl">Başlangıç</label><input type="date" class="inp inp-sm" value="' + esc(state.movFrom) + '" onchange="App.setMovDate(\'from\',this.value)" /></div>' +
+        '<div><label class="lbl">Bitiş</label><input type="date" class="inp inp-sm" value="' + esc(state.movTo) + '" onchange="App.setMovDate(\'to\',this.value)" /></div></div>' +
+        '<div class="row" style="flex-wrap:wrap;">' +
+        '<button class="btn btn-xs ' + (state.movPreset === 'all' ? 'btn-dark' : 'btn-soft') + '" onclick="App.setMovPreset(\'all\')">Tüm Tarih</button>' +
+        '<button class="btn btn-xs ' + (state.movPreset === 'today' ? 'btn-dark' : 'btn-soft') + '" onclick="App.setMovPreset(\'today\')">Bugün</button>' +
+        '<button class="btn btn-xs ' + (state.movPreset === '7d' ? 'btn-dark' : 'btn-soft') + '" onclick="App.setMovPreset(\'7d\')">Son 7 Gün</button>' +
+        '<button class="btn btn-xs ' + (state.movPreset === 'month' ? 'btn-dark' : 'btn-soft') + '" onclick="App.setMovPreset(\'month\')">Bu Ay</button></div>' +
+        '<div class="row-between" style="font-size:0.75rem;padding-top:0.32rem;border-top:1px solid var(--border);">' +
+        '<span><b>' + filtered.length + '</b> kayıt</span>' +
+        '<span class="c-green f-mono">+' + fmtMoney(sumIn, cur) + '</span>' +
+        '<span class="c-red f-mono">-' + fmtMoney(sumOut, cur) + '</span>' +
+        '<b class="f-mono">Net: ' + fmtMoney(sumIn - sumOut, cur) + '</b></div></div>' +
+        (filtered.length ? filtered.map(function (x) {
+          return '<div class="list-item row-between"><div><span class="badge ' + (x.isIn ? 'badge-green' : 'badge-red') + '">' + x.tag + '</span> ' +
+            '<span class="c-muted" style="font-size:0.72rem;">' + fmtDateTR(x.date) + ' ' + x.time + '</span>' +
+            '<div style="font-size:0.83rem;font-weight:600;margin-top:0.14rem;">' + esc(x.title) + '</div></div>' +
+            '<b class="f-mono ' + (x.isIn ? 'c-green' : 'c-red') + '">' + (x.isIn ? '+' : '-') + fmtMoney(x.amount, cur) + '</b></div>';
+        }).join('') : '<div class="card c-muted" style="text-align:center;">Bu tarih aralığında hareket yok.</div>') +
+        '</div>';
+    }
+
+    function renderTakvim() {
+      var led = getLedger();
+      return renderHeader('Takvim & Not', 'Tek Satır Hatırlatıcılar') + '<div class="page-pad col">' +
+        '<div class="card col">' +
+        '<div class="grid-2"><input id="rm-date" type="date" class="inp inp-sm" value="' + todayISO() + '" />' +
+        '<input id="rm-text" class="inp inp-sm" placeholder="Kısa hatırlatıcı not..." /></div>' +
+        '<button class="btn btn-dark btn-sm" onclick="App.addReminder()">+ Hatırlatıcı Ekle</button></div>' +
+        (led.reminders.length ? led.reminders.map(function (r) {
+          return '<div class="list-item row-between" style="padding:0.48rem 0.65rem;opacity:' + (r.done ? '0.55' : '1') + ';">' +
+            '<div class="row" style="cursor:pointer;flex:1;min-width:0;" onclick="App.toggleReminder(\'' + r.id + '\')">' +
+            '<span>' + (r.done ? '✅' : '⬜') + '</span>' +
+            '<div style="font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:' + (r.done ? 'line-through' : 'none') + ';"><b>' + fmtDateTR(r.date) + '</b> — ' + esc(r.text) + '</div></div>' +
+            '<button class="btn btn-soft btn-xs" onclick="App.delReminder(\'' + r.id + '\')">🗑</button></div>';
+        }).join('') : '<div class="card c-muted" style="text-align:center;">Hatırlatıcı yok.</div>') +
+        '</div>';
+    }
+
+    function renderKarZarar() {
+      var cur = db.activeCurrency, sum = getSummary(cur), cats = Object.keys(sum.masrafByCat);
+      return renderHeader('Kâr & Zarar', (cur === 'USD' ? '$ USD' : '₺ TL') + ' Analizi') + '<div class="page-pad col">' +
+        '<div class="banner"><div style="font-size:0.74rem;opacity:0.8;">GERÇEK NET KÂR</div>' +
+        '<div class="f-mono" style="font-size:1.7rem;font-weight:800;color:' + (sum.netProfit >= 0 ? '#4ADE80' : '#F87171') + ';">' + fmtMoney(sum.netProfit, cur) + '</div></div>' +
+        '<div class="card col" style="font-size:0.84rem;">' +
+        '<div class="row-between"><span>Toplam Satış / Gelir</span><b class="f-mono c-green">' + fmtMoney(sum.satis, cur) + '</b></div>' +
+        '<div class="row-between"><span>Alış Faturaları</span><b class="f-mono c-red">-' + fmtMoney(sum.alis, cur) + '</b></div>' +
+        '<div class="row-between"><span>Brüt Kâr</span><b class="f-mono">' + fmtMoney(sum.grossProfit, cur) + '</b></div>' +
+        '<div class="row-between"><span>İşletme Giderleri (Masraf)</span><b class="f-mono c-red">-' + fmtMoney(sum.masrafTotal, cur) + '</b></div>' +
+        '<div class="row-between" style="border-top:1px solid var(--border);padding-top:0.38rem;"><span>Net KDV Durumu</span><b class="f-mono">' + fmtMoney(sum.netKdv, cur) + '</b></div></div>' +
+        '<div class="card col"><div class="lbl" style="margin:0;">Kategori Bazlı İşletme Giderleri</div>' +
+        (cats.length ? cats.map(function (k) {
+          return '<div class="row-between" style="font-size:0.82rem;"><span>' + esc(k) + '</span><b class="f-mono c-red">' + fmtMoney(sum.masrafByCat[k], cur) + '</b></div>';
+        }).join('') : '<div class="c-muted" style="font-size:0.8rem;">Henüz masraf girilmemiş.</div>') +
+        '</div></div>';
+    }
+
+    function renderTeklif() {
+      var cur = db.activeCurrency, led = getLedger(cur);
+      return renderHeader('Teklif Hazırla', 'PDF Fiyat Teklifi') + '<div class="page-pad col">' +
+        '<button class="btn btn-dark" onclick="App.openNewQuoteModal()">+ Yeni Fiyat Teklifi Oluştur</button>' +
+        (led.quotes.length ? led.quotes.slice().reverse().map(function (q) {
+          return '<div class="list-item row-between"><div><div style="font-weight:800;">' + esc(q.customerName) + '</div>' +
+            '<div class="c-muted" style="font-size:0.74rem;">' + esc(q.no) + ' • ' + fmtDateTR(q.date) + '</div></div>' +
+            '<div style="text-align:right;"><div class="f-mono" style="font-weight:800;">' + fmtMoney(q.total, cur) + '</div>' +
+            '<button class="btn btn-gold btn-xs mt-1" onclick="App.exportQuotePdf(\'' + q.id + '\')">📄 PDF Teklif</button></div></div>';
+        }).join('') : '<div class="card c-muted" style="text-align:center;">Henüz teklif oluşturulmadı.</div>') +
+        '</div>';
+    }
+
+    function renderKdvSettingPanel(curCode, title) {
+      var cfg = getKdvCfg(curCode);
+      return '<div class="card col" style="background:var(--bg-page);padding:0.55rem;gap:0.4rem;">' +
+        '<div class="row-between"><b style="font-size:0.82rem;">' + title + '</b>' +
+        '<label class="row" style="font-size:0.78rem;font-weight:700;"><input type="checkbox" ' + (cfg.enabled ? 'checked' : '') + ' onchange="App.updateKdvSetting(\'' + curCode + '\',\'enabled\',this.checked)" /> Aktif</label></div>' +
+        '<div class="grid-2">' +
+        '<select class="sel inp-sm" onchange="App.updateKdvSetting(\'' + curCode + '\',\'mode\',this.value)">' +
+        '<option value="dahil" ' + (cfg.mode !== 'haric' ? 'selected' : '') + '>KDV Dahil (Varsayılan)</option>' +
+        '<option value="haric" ' + (cfg.mode === 'haric' ? 'selected' : '') + '>KDV Hariç</option></select>' +
+        '<select class="sel inp-sm" onchange="App.updateKdvSetting(\'' + curCode + '\',\'rate\',Number(this.value))">' +
+        '<option value="20" ' + (cfg.rate == 20 ? 'selected' : '') + '>%20 KDV</option>' +
+        '<option value="10" ' + (cfg.rate == 10 ? 'selected' : '') + '>%10 KDV</option>' +
+        '<option value="1" ' + (cfg.rate == 1 ? 'selected' : '') + '>%1 KDV</option></select>' +
+        '</div></div>';
+    }
+
+    function renderAyarlar() {
+      var hasKey = !!(db.settings.geminiApiKey || '').trim();
+      var comp = getCompany();
+      return renderHeader('Gelişmiş Ayarlar', 'API, Sesli Konuşma, Yazı, KDV, Yedek') + '<div class="page-pad col">' +
+
+        /* 1. Gemini AI & Eller Serbest Sesli Konuşma */
+        '<div class="card col"><div class="row-between"><span class="lbl" style="margin:0;">🤖 Yapay Zeka (Gemini API)</span>' +
+        '<span class="badge ' + (hasKey ? 'badge-green' : '') + '">' + (hasKey ? 'Gemini Bağlı' : 'Hızlı Asistan') + '</span></div>' +
+        '<input id="set-gemini-key" type="password" class="inp inp-sm" placeholder="AIza... Gemini API Anahtarı" value="' + esc(db.settings.geminiApiKey || '') + '" />' +
+        '<div class="grid-2">' +
+        '<select id="set-gemini-model" class="sel inp-sm" onchange="App.saveGeminiSettings(true)">' +
+        '<option value="gemini-3.5-flash-lite" ' + (db.settings.geminiModel === 'gemini-3.5-flash-lite' ? 'selected' : '') + '>gemini-3.5-flash-lite (Önerilen)</option>' +
+        '<option value="gemini-3.8-flash" ' + (db.settings.geminiModel === 'gemini-3.8-flash' ? 'selected' : '') + '>gemini-3.8-flash</option>' +
+        '<option value="gemini-2.5-flash-lite" ' + (db.settings.geminiModel === 'gemini-2.5-flash-lite' ? 'selected' : '') + '>gemini-2.5-flash-lite</option>' +
+        '<option value="gemini-flash-latest" ' + (db.settings.geminiModel === 'gemini-flash-latest' ? 'selected' : '') + '>gemini-flash-latest</option></select>' +
+        '<label class="row" style="font-size:0.76rem;font-weight:700;padding-left:0.25rem;"><input id="set-voice-out" type="checkbox" ' + (db.settings.voiceReadout ? 'checked' : '') + ' onchange="App.saveGeminiSettings(true)" /> 🔊 Sesli Cevap</label></div>' +
+        '<label class="row" style="font-size:0.78rem;font-weight:700;"><input id="set-hands-free" type="checkbox" ' + (db.settings.handsFree ? 'checked' : '') + ' onchange="App.saveGeminiSettings(true)" /> 🎙️ Eller Serbest Sürekli Konuşma</label>' +
+        '<div class="grid-2"><button class="btn btn-dark btn-sm" onclick="App.saveGeminiSettings(false)">💾 Kaydet</button>' +
+        '<button class="btn btn-gold btn-sm" onclick="App.testGeminiKey()">🔌 Bağlantıyı Test Et</button></div>' +
+        '<div id="gemini-test-res" style="font-size:0.75rem;"></div></div>' +
+
+        /* 2. Yazı Boyutu */
+        '<div class="card col"><div class="row-between"><span class="lbl" style="margin:0;">🔠 Yazı Boyutu (Büyütme / Küçültme)</span>' +
+        '<span class="badge badge-gold f-mono">%' + (db.fontScale || 100) + '</span></div>' +
+        '<input type="range" min="80" max="120" step="5" value="' + (db.fontScale || 100) + '" style="width:100%;" oninput="App.setFontScale(Number(this.value))" />' +
+        '<div class="row-between">' +
+        '<button class="btn btn-soft btn-sm" style="flex:1;" onclick="App.stepFontScale(-5)">A− Küçült</button>' +
+        '<button class="btn btn-dark btn-sm" style="flex:1;" onclick="App.setFontScale(100)">Normal (%100)</button>' +
+        '<button class="btn btn-soft btn-sm" style="flex:1;" onclick="App.stepFontScale(5)">A+ Büyüt</button></div></div>' +
+
+        /* 3. Bağımsız TL & USD KDV Ayarları */
+        '<div class="card col"><div class="lbl" style="margin:0;">🧾 Bağımsız ₺ TL ve $ USD KDV Ayarları</div>' +
+        renderKdvSettingPanel('TRY', '₺ TL Defteri KDV') +
+        renderKdvSettingPanel('USD', '$ USD Defteri KDV') + '</div>' +
+
+        /* 4. 6 Renk Teması */
+        '<div class="card col"><div class="lbl" style="margin:0;">🎨 Renk Teması (6 Tema)</div>' +
+        '<div class="grid-3">' + COLOR_THEMES.map(function (t) {
+          return '<button class="btn btn-xs ' + (db.theme === t.id ? 'btn-dark' : 'btn-soft') + '" style="justify-content:flex-start;" onclick="App.setColorTheme(\'' + t.id + '\')">' +
+            '<span style="width:11px;height:11px;border-radius:50%;background:' + t.color + ';display:inline-block;flex-shrink:0;"></span>' + t.name + '</button>';
+        }).join('') + '</div></div>' +
+
+        /* 5. Çoklu Firma & Hava Durumu Şehri */
+        '<div class="card col"><div class="lbl" style="margin:0;">🏢 Firma, Döviz & Hava Durumu</div>' +
+        '<div class="row-between" style="font-size:0.82rem;"><span>Aktif Firma: <b>' + esc(comp.name) + '</b></span><button class="btn btn-soft btn-xs" onclick="App.openCompanyModal()">Yönet</button></div>' +
+        '<div class="row-between" style="font-size:0.82rem;"><span>Hava Durumu: <b>' + esc(db.weather.city) + ' (' + db.weather.temp + '°C)</b></span><button class="btn btn-soft btn-xs" onclick="App.openWeatherCityModal()">Şehir Seç</button></div>' +
+        '<div class="row-between" style="font-size:0.82rem;"><span>USD / EUR: <b class="f-mono">₺' + Number(db.usdRate).toFixed(2) + ' / ₺' + Number(db.eurRate).toFixed(2) + '</b></span><button class="btn btn-soft btn-xs" onclick="App.openUsdModal()">Güncelle</button></div></div>' +
+
+        /* 6. 4 Haneli PIN Kilidi */
+        '<div class="card col"><div class="lbl" style="margin:0;">🔒 4 Haneli PIN Kilidi</div>' +
+        '<div class="row-between"><label class="row" style="font-size:0.82rem;font-weight:700;">' +
+        '<input id="set-pin-on" type="checkbox" ' + (db.settings.pinEnabled ? 'checked' : '') + ' /> PIN Kilidini Aktif Et</label>' +
+        '<input id="set-pin-code" type="tel" maxlength="4" class="inp inp-sm" style="width:84px;text-align:center;" value="' + esc(db.settings.pinCode || '1234') + '" /></div>' +
+        '<button class="btn btn-soft btn-sm" onclick="App.savePinSettings()">PIN Ayarını Kaydet</button></div>' +
+
+        /* 7. Tek Parça Yedekleme & CSV */
+        '<div class="card col"><div class="lbl" style="margin:0;">💾 Tek Parça Yedek (.json) & Excel (CSV)</div>' +
+        '<button class="btn btn-dark btn-sm" onclick="App.downloadJsonBackup()">⬇️ Tek Parça Yedek İndir (.json)</button>' +
+        '<div class="grid-2"><button class="btn btn-gold btn-sm" onclick="App.shareJsonBackup()">📲 Paylaş</button>' +
+        '<button class="btn btn-soft btn-sm" onclick="App.copyJsonBackup()">📋 Kodu Kopyala</button></div>' +
+        '<label class="btn btn-soft btn-sm" style="cursor:pointer;">📂 Yedekten Geri Yükle (.json)' +
+        '<input type="file" accept="*/*,.json,application/json,text/plain" style="display:none;" onchange="App.restoreJsonBackup(this)" /></label>' +
+        '<button class="btn btn-green btn-sm" onclick="App.exportCsv()">📊 Excel (CSV) Dışa Aktar</button></div>' +
+
+        /* 8. Kullanım Kılavuzu */
+        '<div class="card col"><div class="row-between" style="cursor:pointer;" onclick="App.toggleGuide()">' +
+        '<span class="lbl" style="margin:0;">📖 Kullanım Kılavuzu</span><span>' + (state.guideOpen ? '▲' : '▼') + '</span></div>' +
+        (state.guideOpen ? '<div class="col" style="font-size:0.78rem;gap:0.35rem;padding-top:0.3rem;border-top:1px solid var(--border);">' +
+          '<div>• <b>8 Hareketli Üst Kart:</b> Defter Teması, Hava Durumu, Canlı Piyasa, Kasa Nabzı, 3D Flip, Analog Kadran, Neon Dijital ve Retro LCD arasında ◀/▶ ile geçiş yapabilirsiniz.</div>' +
+          '<div>• <b>Eller Serbest Konuşan Asistan (🤖):</b> APK veya HTTPS ortamında mikrofon tuşuna basınca dinler; engelli ortamlarda hata vermeden klavyeye odaklanır.</div>' +
+          '<div>• <b>Otomatik Model Koruması:</b> Varsayılan gemini-3.5-flash-lite çalışmazsa otomatik olarak gemini-3.8-flash ve yedek modellere geçer.</div></div>' : '') +
+        '</div></div>';
+    }
+
+    /* ============================================================
+       7. MODAL İŞLEMLERİ (CARİ, HIZLI İŞLEM, FATURA, TEKLİF, STOK)
+       ============================================================ */
+    function openModal(html) {
+      var r = document.getElementById('modal-root');
+      if (r) r.innerHTML = '<div class="modal-backdrop" onclick="if(event.target===this)App.closeModal()"><div class="modal-box">' + html + '</div></div>';
+    }
+    function closeModal() { var r = document.getElementById('modal-root'); if (r) r.innerHTML = ''; }
+
+    function openQuickModal(mode) {
+      var led = getLedger();
+      if (mode === 'masraf') { openCashModal('cikis'); return; }
+      if (!led.customers.length) { showToast('Önce en az 1 cari ekleyin'); openAddCustomerModal(); return; }
+      var isDebt = mode === 'borc';
+      openModal('<h3 class="modal-title">' + (isDebt ? '⚡ Hızlı Borç Yaz' : '💰 Hızlı Tahsilat Al') + '</h3><div class="col">' +
+        '<div><label class="lbl">Müşteri / Cari Seç</label><select id="qm-cust" class="sel">' +
+        led.customers.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + ' (' + fmtMoney(getCustomerBalance(c.id)) + ')</option>'; }).join('') +
+        '</select></div>' +
+        '<div><label class="lbl">Tutar (' + (db.activeCurrency === 'USD' ? '$' : '₺') + ')</label><input id="qm-amt" type="number" step="0.01" class="inp" placeholder="Örn: 5000" /></div>' +
+        '<div><label class="lbl">Kısa Not</label><input id="qm-desc" class="inp" placeholder="' + (isDebt ? 'Örn: Toner satışı' : 'Örn: Nakit tahsilat') + '" /></div>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn ' + (isDebt ? 'btn-red' : 'btn-green') + '" onclick="App.saveQuickTx(\'' + (isDebt ? 'borclandir' : 'tahsilat') + '\')">Kaydet</button></div></div>');
+    }
+    function saveQuickTx(type) {
+      var cid = (document.getElementById('qm-cust') || {}).value;
+      var amt = Number((document.getElementById('qm-amt') || {}).value) || 0;
+      var desc = ((document.getElementById('qm-desc') || {}).value || '').trim();
+      if (!cid || amt <= 0) return showToast('Cari ve geçerli tutar giriniz');
+      snapshotForUndo();
+      var led = getLedger(), c = led.customers.find(function (x) { return x.id === cid; });
+      led.transactions.push({ id: uid('tx'), customerId: cid, type: type, items: [], amount: amt, kdvEnabled: false, kdvRate: 0, kdvMode: 'dahil', kdvAmount: 0, paymentType: type === 'tahsilat' ? 'pesin' : 'veresiye', description: desc || (type === 'tahsilat' ? 'Hızlı tahsilat' : 'Hızlı borç'), date: todayISO(), time: nowHM() });
+      if (type === 'tahsilat') led.cashEntries.push({ id: uid('cs'), type: 'giris', amount: amt, customerId: cid, customerName: c ? c.name : '', category: 'Tahsilat', description: (c ? c.name + ' ' : '') + (desc || 'tahsilat'), date: todayISO(), time: nowHM() });
+      saveDB(); closeModal(); render(); showToast((c ? c.name + ': ' : '') + fmtMoney(amt) + ' kaydedildi', true);
+    }
+
+    function openThemeModal() {
+      openModal('<h3 class="modal-title">🎨 Renk Teması Seç</h3><div class="grid-2">' +
+        COLOR_THEMES.map(function (t) {
+          return '<button class="btn btn-soft" style="justify-content:flex-start;" onclick="App.setColorTheme(\'' + t.id + '\')">' +
+            '<span style="width:14px;height:14px;border-radius:50%;background:' + t.color + ';display:inline-block;"></span>' + t.name + '</button>';
+        }).join('') + '</div>');
+    }
+    function setColorTheme(id) { db.theme = id; document.body.setAttribute('data-theme', id); saveDB(); closeModal(); render(); }
+
+    function openCompanyModal() {
+      var comp = getCompany();
+      openModal('<h3 class="modal-title">🏢 Firma Yönetimi</h3><div class="col">' +
+        db.companies.map(function (c) {
+          return '<div class="row"><button class="btn ' + (c.id === db.activeCompanyId ? 'btn-dark' : 'btn-soft') + '" style="flex:1;" onclick="App.selectCompany(\'' + c.id + '\')">' + esc(c.name) + '</button>' +
+            (db.companies.length > 1 ? '<button class="btn btn-soft btn-sm" style="color:var(--red);" onclick="App.deleteCompany(\'' + c.id + '\')">🗑</button>' : '') + '</div>';
+        }).join('') +
+        '<hr style="width:100%;border:none;border-top:1px solid var(--border);"/>' +
+        '<div class="lbl" style="margin:0;">Aktif Firmayı Düzenle</div>' +
+        '<input id="edit-comp-name" class="inp inp-sm" value="' + esc(comp.name) + '" />' +
+        '<input id="edit-comp-sub" class="inp inp-sm" value="' + esc(comp.subtitle || '') + '" />' +
+        '<button class="btn btn-soft btn-sm" onclick="App.saveEditCompany()">Güncelle</button>' +
+        '<hr style="width:100%;border:none;border-top:1px solid var(--border);"/>' +
+        '<input id="new-comp-name" class="inp inp-sm" placeholder="Yeni firma adı..." />' +
+        '<button class="btn btn-gold btn-sm" onclick="App.addCompany()">+ Yeni Firma Ekle</button></div>');
+    }
+    function selectCompany(id) { db.activeCompanyId = id; state.selectedCustomerId = null; saveDB(); closeModal(); render(); }
+    function saveEditCompany() {
+      var c = getCompany(), n = ((document.getElementById('edit-comp-name') || {}).value || '').trim();
+      if (n) { c.name = n; c.subtitle = ((document.getElementById('edit-comp-sub') || {}).value || '').trim(); saveDB(); closeModal(); render(); showToast('Firma güncellendi'); }
+    }
+    function addCompany() {
+      var name = ((document.getElementById('new-comp-name') || {}).value || '').trim();
+      if (!name) return;
+      var nc = { id: uid('comp'), name: name.toUpperCase(), subtitle: '', kdv: { TRY: { enabled: true, rate: 20, mode: 'dahil' }, USD: { enabled: true, rate: 20, mode: 'dahil' } }, ledgers: { TRY: emptyLedger(), USD: emptyLedger() } };
+      db.companies.push(nc); db.activeCompanyId = nc.id; saveDB(); closeModal(); render(); showToast('Yeni firma eklendi');
+    }
+    function deleteCompany(id) {
+      if (db.companies.length <= 1) return;
+      snapshotForUndo();
+      db.companies = db.companies.filter(function (c) { return c.id !== id; });
+      if (db.activeCompanyId === id) db.activeCompanyId = db.companies[0].id;
+      saveDB(); closeModal(); render(); showToast('Firma silindi', true);
+    }
+
+    function openAddCustomerModal() {
+      openModal('<h3 class="modal-title">👤 Yeni Cari Ekle</h3><div class="col">' +
+        '<div><label class="lbl">Müşteri / Firma Adı</label><input id="mc-name" class="inp" placeholder="Örn: Vedat Ertürk" /></div>' +
+        '<div><label class="lbl">Telefon</label><input id="mc-phone" type="tel" class="inp" placeholder="05XX..." /></div>' +
+        '<div><label class="lbl">Not</label><input id="mc-note" class="inp" placeholder="İsteğe bağlı" /></div>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn btn-dark" onclick="App.saveNewCustomer()">Kaydet</button></div></div>');
+    }
+    function saveNewCustomer() {
+      var name = ((document.getElementById('mc-name') || {}).value || '').trim();
+      if (!name) return showToast('İsim giriniz');
+      snapshotForUndo();
+      getLedger().customers.push({ id: uid('cust'), name: name, phone: ((document.getElementById('mc-phone') || {}).value || '').trim(), note: ((document.getElementById('mc-note') || {}).value || '').trim() });
+      saveDB(); closeModal(); render(); showToast(name + ' carisi eklendi', true);
+    }
+
+    function openEditCustomerModal(cid) {
+      var c = getLedger().customers.find(function (x) { return x.id === cid; });
+      if (!c) return;
+      openModal('<h3 class="modal-title">✏️ Cari Düzenle</h3><div class="col">' +
+        '<div><label class="lbl">Müşteri / Firma Adı</label><input id="ec-name" class="inp" value="' + esc(c.name) + '" /></div>' +
+        '<div><label class="lbl">Telefon</label><input id="ec-phone" type="tel" class="inp" value="' + esc(c.phone || '') + '" /></div>' +
+        '<div><label class="lbl">Not</label><input id="ec-note" class="inp" value="' + esc(c.note || '') + '" /></div>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn btn-dark" onclick="App.saveEditCustomer(\'' + cid + '\')">Güncelle</button></div></div>');
+    }
+    function saveEditCustomer(cid) {
+      var c = getLedger().customers.find(function (x) { return x.id === cid; });
+      if (!c) return;
+      var n = ((document.getElementById('ec-name') || {}).value || '').trim();
+      if (!n) return showToast('İsim boş olamaz');
+      snapshotForUndo();
+      c.name = n; c.phone = ((document.getElementById('ec-phone') || {}).value || '').trim(); c.note = ((document.getElementById('ec-note') || {}).value || '').trim();
+      saveDB(); closeModal(); render(); showToast('Cari güncellendi', true);
+    }
+
+    function openDeleteCustomerModal(cid) {
+      var led = getLedger(), c = led.customers.find(function (x) { return x.id === cid; });
+      if (!c) return;
+      var txCount = led.transactions.filter(function (t) { return t.customerId === cid; }).length;
+      openModal('<h3 class="modal-title">🗑️ Cariyi Sil</h3><div class="col">' +
+        '<div class="card" style="background:var(--red-bg);color:var(--red);font-size:0.84rem;"><b>' + esc(c.name) + '</b> carisi ve buna bağlı <b>' + txCount + ' hareket</b> silinecek. Emin misiniz?</div>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn btn-red" onclick="App.confirmDeleteCustomer(\'' + cid + '\')">Evet, Sil</button></div></div>');
+    }
+    function confirmDeleteCustomer(cid) {
+      snapshotForUndo();
+      var led = getLedger(), c = led.customers.find(function (x) { return x.id === cid; });
+      led.customers = led.customers.filter(function (x) { return x.id !== cid; });
+      led.transactions = led.transactions.filter(function (t) { return t.customerId !== cid; });
+      if (state.selectedCustomerId === cid) state.selectedCustomerId = null;
+      saveDB(); closeModal(); render(); showToast((c ? c.name : 'Cari') + ' silindi', true);
+    }
+
+    function openMergeCustomerModal(sourceId) {
+      var led = getLedger(), src = led.customers.find(function (x) { return x.id === sourceId; });
+      var others = led.customers.filter(function (x) { return x.id !== sourceId; });
+      if (!src || !others.length) return showToast('Birleştirilecek başka cari yok');
+      openModal('<h3 class="modal-title">🔗 Çift Cari Birleştir</h3><div class="col">' +
+        '<div style="font-size:0.82rem;"><b>' + esc(src.name) + '</b> carisinin tüm hareketleri hedef cariye aktarılacak:</div>' +
+        '<select id="merge-target" class="sel">' + others.map(function (o) { return '<option value="' + o.id + '">' + esc(o.name) + ' (' + fmtMoney(getCustomerBalance(o.id)) + ')</option>'; }).join('') + '</select>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn btn-gold" onclick="App.confirmMergeCustomer(\'' + sourceId + '\')">Birleştir</button></div></div>');
+    }
+    function confirmMergeCustomer(sourceId) {
+      var targetId = (document.getElementById('merge-target') || {}).value;
+      if (!targetId || targetId === sourceId) return;
+      snapshotForUndo();
+      var led = getLedger(), src = led.customers.find(function (x) { return x.id === sourceId; }), tgt = led.customers.find(function (x) { return x.id === targetId; });
+      if (!src || !tgt) return;
+      led.transactions.forEach(function (t) { if (t.customerId === sourceId) t.customerId = targetId; });
+      led.invoices.forEach(function (i) { if (i.customerId === sourceId) { i.customerId = targetId; i.customerName = tgt.name; } });
+      led.quotes.forEach(function (q) { if (q.customerId === sourceId) { q.customerId = targetId; q.customerName = tgt.name; } });
+      led.cashEntries.forEach(function (e) { if (e.customerId === sourceId) { e.customerId = targetId; e.customerName = tgt.name; } });
+      led.customers = led.customers.filter(function (x) { return x.id !== sourceId; });
+      if (state.selectedCustomerId === sourceId) state.selectedCustomerId = targetId;
+      saveDB(); closeModal(); render(); showToast(src.name + ' → ' + tgt.name + ' birleştirildi', true);
+    }
+
+    function openTxModal(cid, type) {
+      var isDebt = type === 'borclandir', kcfg = getKdvCfg();
+      openModal('<h3 class="modal-title">' + (isDebt ? '🔴 Borç / Satış Yaz' : '🟢 Tahsilat Al') + '</h3><div class="col">' +
+        '<div><label class="lbl">Tutar (' + (db.activeCurrency === 'USD' ? '$' : '₺') + ')</label><input id="tx-amt" type="number" step="0.01" class="inp" oninput="App.updateTxKdvPreview()" /></div>' +
+        '<div><label class="lbl">Açıklama</label><input id="tx-desc" class="inp" placeholder="Açıklama..." /></div>' +
+        (isDebt ? '<div class="card col" style="padding:0.5rem;gap:0.35rem;background:var(--bg-soft);">' +
+          '<label class="row" style="font-size:0.8rem;font-weight:700;"><input id="tx-kdv-on" type="checkbox" ' + (kcfg.enabled ? 'checked' : '') + ' onchange="App.updateTxKdvPreview()" /> KDV Uygula</label>' +
+          '<div class="grid-2"><select id="tx-kdv-mode" class="sel inp-sm" onchange="App.updateTxKdvPreview()"><option value="dahil" ' + (kcfg.mode !== 'haric' ? 'selected' : '') + '>KDV Dahil</option><option value="haric" ' + (kcfg.mode === 'haric' ? 'selected' : '') + '>KDV Hariç</option></select>' +
+          '<select id="tx-kdv-rate" class="sel inp-sm" onchange="App.updateTxKdvPreview()"><option value="20" ' + (kcfg.rate == 20 ? 'selected' : '') + '>%20</option><option value="10" ' + (kcfg.rate == 10 ? 'selected' : '') + '>%10</option><option value="1" ' + (kcfg.rate == 1 ? 'selected' : '') + '>%1</option></select></div>' +
+          '<div id="tx-kdv-sum" style="font-size:0.75rem;" class="f-mono c-muted">KDV: 0,00 • Genel Toplam: 0,00</div></div>' : '') +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn ' + (isDebt ? 'btn-red' : 'btn-green') + '" onclick="App.saveTx(\'' + cid + '\',\'' + type + '\')">Kaydet</button></div></div>');
+    }
+    function updateTxKdvPreview() {
+      var amt = Number((document.getElementById('tx-amt') || {}).value) || 0;
+      var on = !!(document.getElementById('tx-kdv-on') || {}).checked;
+      var mode = (document.getElementById('tx-kdv-mode') || {}).value || 'dahil';
+      var rate = Number((document.getElementById('tx-kdv-rate') || {}).value) || 20;
+      var k = calcKdv(amt, on, rate, mode);
+      var el = document.getElementById('tx-kdv-sum');
+      if (el) el.innerHTML = 'KDV: <b>' + fmtMoney(k.kdv) + '</b> • Genel Toplam: <b>' + fmtMoney(k.total) + '</b>';
+    }
+    function saveTx(cid, type) {
+      var amt = Number((document.getElementById('tx-amt') || {}).value) || 0;
+      if (amt <= 0) return showToast('Geçerli tutar giriniz');
+      snapshotForUndo();
+      var desc = ((document.getElementById('tx-desc') || {}).value || '').trim();
+      var on = type === 'borclandir' && !!(document.getElementById('tx-kdv-on') || {}).checked;
+      var mode = (document.getElementById('tx-kdv-mode') || {}).value || 'dahil';
+      var rate = Number((document.getElementById('tx-kdv-rate') || {}).value) || 20;
+      var k = calcKdv(amt, on, rate, mode), led = getLedger();
+      led.transactions.push({ id: uid('tx'), customerId: cid, type: type, items: [], amount: k.total, kdvEnabled: on, kdvRate: on ? rate : 0, kdvMode: mode, kdvAmount: k.kdv, paymentType: type === 'tahsilat' ? 'pesin' : 'veresiye', description: desc || (type === 'tahsilat' ? 'Tahsilat' : 'Borç kaydı'), date: todayISO(), time: nowHM() });
+      if (type === 'tahsilat') {
+        var c = led.customers.find(function (x) { return x.id === cid; });
+        led.cashEntries.push({ id: uid('cs'), type: 'giris', amount: k.total, customerId: cid, customerName: c ? c.name : '', category: 'Tahsilat', description: (c ? c.name + ' ' : '') + (desc || 'tahsilat'), date: todayISO(), time: nowHM() });
+      }
+      saveDB(); closeModal(); render(); showToast('İşlem kaydedildi', true);
+    }
+
+    function openCashModal(type) {
+      var isIn = type === 'giris', custs = getLedger().customers;
+      openModal('<h3 class="modal-title">' + (isIn ? '🟢 Nakit Giriş' : '🔴 Nakit Çıkış / Masraf') + '</h3><div class="col">' +
+        '<div><label class="lbl">Tutar</label><input id="cs-amt" type="number" step="0.01" class="inp" /></div>' +
+        (!isIn ? '<div><label class="lbl">Masraf Kategorisi</label><select id="cs-cat" class="sel">' + EXPENSE_CATS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></div>' : '') +
+        '<div><label class="lbl">Cari (İsteğe Bağlı)</label><select id="cs-cust" class="sel"><option value="">— Carisiz —</option>' +
+        custs.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
+        '<div><label class="lbl">Açıklama</label><input id="cs-desc" class="inp" placeholder="Açıklama..." /></div>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn ' + (isIn ? 'btn-green' : 'btn-red') + '" onclick="App.saveCash(\'' + type + '\')">Kaydet</button></div></div>');
+    }
+    function saveCash(type) {
+      var amt = Number((document.getElementById('cs-amt') || {}).value) || 0;
+      if (amt <= 0) return showToast('Geçerli tutar giriniz');
+      snapshotForUndo();
+      var cid = (document.getElementById('cs-cust') || {}).value || '', led = getLedger();
+      var c = led.customers.find(function (x) { return x.id === cid; });
+      var cat = type === 'giris' ? (cid ? 'Tahsilat' : 'Nakit Giriş') : ((document.getElementById('cs-cat') || {}).value || 'Diğer');
+      var desc = ((document.getElementById('cs-desc') || {}).value || '').trim() || cat;
+      led.cashEntries.push({ id: uid('cs'), type: type, amount: amt, customerId: cid, customerName: c ? c.name : '', category: cat, description: desc, date: todayISO(), time: nowHM() });
+      if (cid && type === 'giris') led.transactions.push({ id: uid('tx'), customerId: cid, type: 'tahsilat', items: [], amount: amt, kdvEnabled: false, kdvRate: 0, kdvMode: 'dahil', kdvAmount: 0, paymentType: 'pesin', description: desc, date: todayISO(), time: nowHM() });
+      saveDB(); closeModal(); render(); showToast('Kasa kaydı eklendi', true);
+    }
+
+    function openProductModal(pid) {
+      var p = pid ? getLedger().products.find(function (x) { return x.id === pid; }) : null, kcfg = getKdvCfg();
+      var kdvOn = p ? !!p.kdvEnabled : kcfg.enabled, kdvMode = p ? (p.kdvMode || 'dahil') : (kcfg.mode || 'dahil'), kdvRate = p ? (p.kdvRate || 20) : (kcfg.rate || 20);
+      openModal('<h3 class="modal-title">' + (p ? '📦 Ürün Düzenle' : '📦 Yeni Ürün Ekle') + '</h3><div class="col">' +
+        '<div><label class="lbl">Ürün Adı</label><input id="pr-name" class="inp" value="' + esc(p ? p.name : '') + '" /></div>' +
+        '<div class="grid-2"><div><label class="lbl">Stok Adedi</label><input id="pr-stock" type="number" class="inp" value="' + (p ? p.stock : 1) + '" /></div>' +
+        '<div><label class="lbl">Satış Fiyatı</label><input id="pr-price" type="number" step="0.01" class="inp" value="' + (p ? p.sellPrice : '') + '" /></div></div>' +
+        '<div class="card col" style="padding:0.5rem;gap:0.35rem;background:var(--bg-soft);">' +
+        '<label class="row" style="font-size:0.8rem;font-weight:700;"><input id="pr-kdv-on" type="checkbox" ' + (kdvOn ? 'checked' : '') + ' /> KDV Tiki (Açıkta Otomatik Dahil)</label>' +
+        '<div class="grid-2"><select id="pr-kdv-mode" class="sel inp-sm"><option value="dahil" ' + (kdvMode !== 'haric' ? 'selected' : '') + '>KDV Dahil</option><option value="haric" ' + (kdvMode === 'haric' ? 'selected' : '') + '>KDV Hariç</option></select>' +
+        '<select id="pr-kdv-rate" class="sel inp-sm"><option value="20" ' + (kdvRate == 20 ? 'selected' : '') + '>%20</option><option value="10" ' + (kdvRate == 10 ? 'selected' : '') + '>%10</option><option value="1" ' + (kdvRate == 1 ? 'selected' : '') + '>%1</option></select></div></div>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn btn-dark" onclick="App.saveProduct(\'' + (pid || '') + '\')">Kaydet</button></div></div>');
+    }
+    function saveProduct(pid) {
+      var name = ((document.getElementById('pr-name') || {}).value || '').trim();
+      if (!name) return showToast('Ürün adı giriniz');
+      snapshotForUndo();
+      var led = getLedger();
+      var obj = { id: pid || uid('prd'), name: name, unit: 'Adet', stock: Number((document.getElementById('pr-stock') || {}).value) || 0, buyPrice: 0, sellPrice: Number((document.getElementById('pr-price') || {}).value) || 0, kdvEnabled: !!(document.getElementById('pr-kdv-on') || {}).checked, kdvMode: (document.getElementById('pr-kdv-mode') || {}).value || 'dahil', kdvRate: Number((document.getElementById('pr-kdv-rate') || {}).value) || 20 };
+      if (pid) { var idx = led.products.findIndex(function (x) { return x.id === pid; }); if (idx > -1) led.products[idx] = obj; } else led.products.push(obj);
+      saveDB(); closeModal(); render(); showToast('Ürün kaydedildi', true);
+    }
+
+    function openNewInvoiceModal(type) { state.invType = type; state.cart = []; renderCartModal(false); }
+    function openNewQuoteModal() { state.quoteCart = []; renderCartModal(true); }
+    function renderCartModal(isQuote) {
+      var led = getLedger(), kcfg = getKdvCfg(), items = isQuote ? state.quoteCart : state.cart;
+      var rawSum = items.reduce(function (s, it) { return s + (it.qty * it.price); }, 0);
+      var k = calcKdv(rawSum, kcfg.enabled, kcfg.rate, kcfg.mode || 'dahil');
+      openModal('<h3 class="modal-title">' + (isQuote ? '📝 Yeni PDF Teklif' : (state.invType === 'satis' ? '🧾 Yeni Satış Faturası' : '🧾 Yeni Alış Faturası')) + '</h3><div class="col">' +
+        '<div><label class="lbl">Müşteri / Firma</label><select id="inv-cust" class="sel"><option value="">— Seçin —</option>' +
+        led.customers.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="card col" style="padding:0.5rem;gap:0.35rem;"><div class="lbl" style="margin:0;">Kalem Ekle</div>' +
+        '<input id="ci-name" class="inp inp-sm" placeholder="Ürün / Hizmet adı" list="prod-dl" />' +
+        '<datalist id="prod-dl">' + led.products.map(function (p) { return '<option value="' + esc(p.name) + '"></option>'; }).join('') + '</datalist>' +
+        '<div class="grid-2"><input id="ci-qty" type="number" class="inp inp-sm" value="1" placeholder="Adet" />' +
+        '<input id="ci-price" type="number" step="0.01" class="inp inp-sm" placeholder="Birim Fiyat" /></div>' +
+        '<button class="btn btn-soft btn-xs" onclick="App.addCartItem(' + (isQuote ? 'true' : 'false') + ')">+ Sepete Ekle</button></div>' +
+        (items.length ? '<div class="col" style="gap:0.22rem;">' + items.map(function (it) {
+          return '<div class="row-between" style="font-size:0.78rem;"><span>' + esc(it.name) + ' × ' + it.qty + '</span><b class="f-mono">' + fmtMoney(it.qty * it.price) + '</b></div>';
+        }).join('') + '</div>' : '') +
+        '<div class="card col" style="padding:0.5rem;gap:0.3rem;background:var(--bg-soft);">' +
+        '<div class="grid-2"><label class="row" style="font-size:0.78rem;font-weight:700;"><input id="inv-kdv-on" type="checkbox" ' + (kcfg.enabled ? 'checked' : '') + ' /> KDV (%' + kcfg.rate + ')</label>' +
+        '<select id="inv-kdv-mode" class="sel inp-sm"><option value="dahil" ' + (kcfg.mode !== 'haric' ? 'selected' : '') + '>KDV Dahil</option><option value="haric" ' + (kcfg.mode === 'haric' ? 'selected' : '') + '>KDV Hariç</option></select></div>' +
+        '<div class="row-between" style="font-size:0.76rem;"><span>KDV Tutarı:</span><b class="f-mono">' + fmtMoney(k.kdv) + '</b></div>' +
+        '<div class="row-between" style="font-size:0.86rem;"><b>GENEL TOPLAM:</b><b class="f-mono">' + fmtMoney(k.total) + '</b></div></div>' +
+        '<div class="grid-2"><button class="btn btn-soft" onclick="App.closeModal()">İptal</button>' +
+        '<button class="btn btn-dark" onclick="App.saveCartDoc(' + (isQuote ? 'true' : 'false') + ')">Kaydet</button></div></div>');
+    }
+    function addCartItem(isQuote) {
+      var name = ((document.getElementById('ci-name') || {}).value || '').trim();
+      var qty = Number((document.getElementById('ci-qty') || {}).value) || 1;
+      var price = Number((document.getElementById('ci-price') || {}).value) || 0;
+      if (!name || price <= 0) return showToast('Ürün adı ve fiyat girin');
+      (isQuote ? state.quoteCart : state.cart).push({ name: name, qty: qty, price: price });
+      renderCartModal(isQuote);
+    }
+    function saveCartDoc(isQuote) {
+      var items = isQuote ? state.quoteCart : state.cart;
+      if (!items.length) return showToast('En az 1 ürün ekleyin');
+      snapshotForUndo();
+      var led = getLedger(), kcfg = getKdvCfg(), cid = (document.getElementById('inv-cust') || {}).value || '';
+      var c = led.customers.find(function (x) { return x.id === cid; }), cname = c ? c.name : 'Perakende Müşteri';
+      var rawSum = items.reduce(function (s, it) { return s + (it.qty * it.price); }, 0);
+      var kdvOn = !!(document.getElementById('inv-kdv-on') || {}).checked;
+      var kdvMode = (document.getElementById('inv-kdv-mode') || {}).value || 'dahil';
+      var k = calcKdv(rawSum, kdvOn, kcfg.rate || 20, kdvMode);
+      if (isQuote) {
+        led.quotes.push({ id: uid('qt'), no: 'TK-' + (led.quotes.length + 1), customerId: cid, customerName: cname, date: todayISO(), items: items.slice(), rawSum: rawSum, kdvEnabled: kdvOn, kdvRate: kcfg.rate || 20, kdvMode: kdvMode, kdvAmount: k.kdv, total: k.total });
+      } else {
+        var invNo = (state.invType === 'satis' ? 'SF-' : 'AF-') + (led.invoices.length + 1);
+        var inv = { id: uid('inv'), no: invNo, type: state.invType, customerId: cid, customerName: cname, date: todayISO(), items: items.slice(), rawSum: rawSum, kdvEnabled: kdvOn, kdvRate: kcfg.rate || 20, kdvMode: kdvMode, kdvAmount: k.kdv, total: k.total };
+        led.invoices.push(inv);
+        if (state.invType === 'satis' && cid) led.transactions.push({ id: uid('tx'), customerId: cid, type: 'borclandir', items: items.slice(), amount: k.total, kdvEnabled: kdvOn, kdvRate: kcfg.rate || 20, kdvMode: kdvMode, kdvAmount: k.kdv, paymentType: 'veresiye', description: invNo + ' Fatura', date: todayISO(), time: nowHM(), invoiceId: inv.id });
+      }
+      saveDB(); closeModal(); render(); showToast(isQuote ? 'Teklif kaydedildi' : 'Fatura kaydedildi', true);
+    }
+
+    /* ============================================================
+       8. %100 ÇEVRİMDIŞI PDF 1.4, TEK PARÇA JSON & CSV
+       ============================================================ */
+    function triggerDownload(blob, filename) {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+        var fr = new FileReader();
+        fr.onloadend = function () {
+          var b64 = String(fr.result || '').split(',')[1];
+          window.Capacitor.Plugins.Filesystem.writeFile({ path: filename, data: b64, directory: 'DOCUMENTS' })
+            .then(function () { showToast('Belgeler klasörüne kaydedildi: ' + filename); })
+            .catch(function () { fallbackBrowserDownload(blob, filename); });
+        };
+        fr.readAsDataURL(blob);
+        return;
+      }
+      fallbackBrowserDownload(blob, filename);
+    }
+    function fallbackBrowserDownload(blob, filename) {
+      try {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename; a.style.display = 'none';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 60000);
+        showToast('İndirme başlatıldı: ' + filename);
+      } catch (e) { showToast('Tarayıcı indirmeyi kısıtladı — Paylaş/Kopyala kullanın'); }
+    }
+    function downloadJsonBackup() {
+      triggerDownload(new Blob([JSON.stringify(db, null, 2)], { type: 'application/octet-stream' }), 'defter-erturk-yedek-' + todayISO() + '.json');
+    }
+    function shareJsonBackup() {
+      var fn = 'defter-erturk-yedek-' + todayISO() + '.json', txt = JSON.stringify(db, null, 2);
+      try {
+        var file = new File([txt], fn, { type: 'application/json' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: 'Defter Yedek', text: 'ERTÜRK BİLGİSAYAR Yedek Dosyası' }); return;
+        }
+      } catch (e) {}
+      downloadJsonBackup();
+    }
+    function copyJsonBackup() {
+      try {
+        var ta = document.createElement('textarea'); ta.value = JSON.stringify(db);
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('✅ Yedek kodu panoya kopyalandı!');
+      } catch (e) { showToast('Kopyalama başarısız'); }
+    }
+    function restoreJsonBackup(input) {
+      var file = input && input.files && input.files[0]; if (!file) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          var parsed = JSON.parse(String(fr.result || ''));
+          if (!parsed || !Array.isArray(parsed.companies)) throw new Error('Geçersiz');
+          db = parsed; saveDB(); applyFontScale(); render();
+          showToast('✅ Geri yüklendi (' + db.companies.length + ' firma)');
+        } catch (e) { showToast('⚠️ Hatalı .json yedek dosyası!'); }
+      };
+      fr.readAsText(file);
+    }
+    function exportCsv() {
+      var led = getLedger(), cur = db.activeCurrency, rows = [['Müşteri', 'Telefon', 'Bakiye (' + cur + ')']];
+      led.customers.forEach(function (c) { rows.push([c.name, c.phone || '', getCustomerBalance(c.id, cur).toFixed(2).replace('.', ',')]); });
+      triggerDownload(new Blob(['\uFEFF' + rows.map(function (r) { return r.join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'defter-cari-' + todayISO() + '.csv');
+    }
+    function generateCanvasPdf(title, lines, filename) {
+      var canvas = document.createElement('canvas'); canvas.width = 794; canvas.height = 1123;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 794, 1123);
+      ctx.fillStyle = '#2B1F17'; ctx.fillRect(0, 0, 794, 110);
+      ctx.strokeStyle = '#D4A14E'; ctx.lineWidth = 3; ctx.strokeRect(36, 26, 56, 56);
+      ctx.fillStyle = '#D4A14E'; ctx.font = 'bold 26px Georgia, serif'; ctx.fillText('EB', 46, 64);
+      ctx.font = 'bold 26px Georgia, serif'; ctx.fillText(getCompany().name, 110, 52);
+      ctx.fillStyle = '#FFF8EE'; ctx.font = '15px sans-serif'; ctx.fillText(title + '   |   Tarih: ' + fmtDateTR(todayISO()), 110, 82);
+      ctx.fillStyle = '#241912'; ctx.font = '16px monospace';
+      var y = 155;
+      lines.forEach(function (ln) { if (y > 1060) return; ctx.fillText(String(ln).slice(0, 82), 40, y); y += 28; });
+      var bin = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var pdfParts = [
+        '%PDF-1.4\n', '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n', '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n',
+        '4 0 obj << /Type /XObject /Subtype /Image /Width 794 /Height 1123 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >> stream\n',
+        bytes, '\nendstream endobj\n', '5 0 obj << /Length 35 >> stream\nq 595 0 0 842 0 0 cm /Im0 Do Q\nendstream endobj\n', 'trailer << /Root 1 0 R >>\n%%EOF'
+      ];
+      triggerDownload(new Blob(pdfParts, { type: 'application/pdf' }), filename);
+    }
+    function exportCustomerPdf(cid) {
+      var led = getLedger(), cur = db.activeCurrency, c = led.customers.find(function (x) { return x.id === cid; }); if (!c) return;
+      var lines = ['Müşteri: ' + c.name, 'Güncel Bakiye: ' + fmtMoney(getCustomerBalance(cid, cur), cur), '------------------------------------------------------------'];
+      led.transactions.filter(function (t) { return t.customerId === cid; }).forEach(function (t) { lines.push(fmtDateTR(t.date) + ' | ' + (t.type === 'borclandir' ? 'BORÇ    ' : 'TAHSİLAT') + ' | ' + fmtMoney(t.amount, cur) + ' | ' + (t.description || '')); });
+      generateCanvasPdf('CARİ HESAP EKSTRESİ', lines, 'ekstre-' + c.name.replace(/\s+/g, '_') + '.pdf');
+    }
+    function exportInvoicePdf(id) {
+      var inv = getLedger().invoices.find(function (x) { return x.id === id; }); if (!inv) return;
+      var lines = ['Fatura No: ' + inv.no, 'Müşteri: ' + inv.customerName, '------------------------------------------------------------'];
+      inv.items.forEach(function (it) { lines.push(it.name + '  x' + it.qty + '  =  ' + fmtMoney(it.qty * it.price)); });
+      lines.push('------------------------------------------------------------', 'KDV: ' + fmtMoney(inv.kdvAmount) + '   |   GENEL TOPLAM: ' + fmtMoney(inv.total));
+      generateCanvasPdf('FATURA (' + inv.no + ')', lines, 'fatura-' + inv.no + '.pdf');
+    }
+    function exportQuotePdf(id) {
+      var q = getLedger().quotes.find(function (x) { return x.id === id; }); if (!q) return;
+      var lines = ['Teklif No: ' + q.no, 'Sayın: ' + q.customerName, '------------------------------------------------------------'];
+      q.items.forEach(function (it) { lines.push(it.name + '  x' + it.qty + '  =  ' + fmtMoney(it.qty * it.price)); });
+      lines.push('------------------------------------------------------------', 'KDV: ' + fmtMoney(q.kdvAmount) + '   |   GENEL TOPLAM: ' + fmtMoney(q.total));
+      generateCanvasPdf('FİYAT TEKLİFİ (' + q.no + ')', lines, 'teklif-' + q.no + '.pdf');
+    }
+
+    /* ============================================================
+       9. SOHBET HAFIZALI, ELLER SERBEST & OTOMATİK MODEL GEÇİŞLİ ASİSTAN
+       ============================================================ */
+    var activeRecognition = null;
+    var micTipShownOnce = false;
+
+    function isMicEnvironmentSupported() {
+      var proto = (window.location && window.location.protocol) || '';
+      var inIframe = false; try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      return !(proto === 'content:' || proto === 'file:' || inIframe || !SR);
+    }
+
+    function speakTurkish(text, autoListenAfter) {
+      if (!db.settings.voiceReadout || !('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        var clean = String(text).replace(/<[^>]+>/g, ' ').replace(/[*#•]/g, ' ').replace(/\s+/g, ' ').trim();
+        var u = new SpeechSynthesisUtterance(clean);
+        u.lang = 'tr-TR'; u.rate = 1.03;
+        u.onend = function () {
+          if (autoListenAfter && db.settings.handsFree && state.aiSheetOpen && isMicEnvironmentSupported()) {
+            setTimeout(function () { if (state.aiSheetOpen && !state.aiListening) startVoiceQuestion(); }, 350);
+          }
+        };
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function normTr(s) {
+      return String(s || '')
+        .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+        .replace(/Ğ/g, 'g').replace(/ğ/g, 'g').replace(/Ü/g, 'u').replace(/ü/g, 'u')
+        .replace(/Ş/g, 's').replace(/ş/g, 's').replace(/Ö/g, 'o').replace(/ö/g, 'o')
+        .replace(/Ç/g, 'c').replace(/ç/g, 'c').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function stripTurkishSuffixes(w) {
+      w = normTr(w);
+      if (w.length <= 3) return w;
+      return w.replace(/(ndan|nden|ntan|nten|nin|nun|dan|den|tan|ten|ya|ye|na|ne|in|un|a|e)$/, '');
+    }
+    function findMatchingCustomer(queryText, cur) {
+      var led = getLedger(cur || db.activeCurrency);
+      var qNorm = normTr(queryText), qTokens = qNorm.split(' ').filter(Boolean);
+      var qStemmed = qTokens.map(stripTurkishSuffixes).join(' ');
+      var best = null, bestScore = 0;
+      led.customers.forEach(function (c) {
+        var cNorm = normTr(c.name); if (!cNorm) return;
+        if (qNorm.indexOf(cNorm) > -1 || qStemmed.indexOf(cNorm) > -1) {
+          if (cNorm.length > bestScore) { best = c; bestScore = cNorm.length + 10; } return;
+        }
+        var cTokens = cNorm.split(' ').filter(Boolean), hits = 0;
+        cTokens.forEach(function (ct) {
+          if (qTokens.some(function (qt) { return qt === ct || stripTurkishSuffixes(qt) === ct || (ct.length >= 4 && qt.indexOf(ct) === 0); })) hits++;
+        });
+        if (hits > 0 && hits >= Math.ceil(cTokens.length * 0.6)) {
+          var score = hits * 5 + cNorm.length;
+          if (score > bestScore) { best = c; bestScore = score; }
+        }
+      });
+      return best;
+    }
+    function cleanCandidateName(raw) {
+      var s = String(raw || '').replace(/\d+(?:[.,]\d+)?\s*(?:tl|₺|lira|dolar|usd|\$)?/gi, ' ');
+      s = s.replace(/['’](?:dan|den|tan|ten|in|ın|un|ün|e|a|ye|ya|ne|na)\b/gi, '');
+      var stops = ['diye','bir','yeni','cari','cariye','cariyi','can','müşteri','musteri','hesap','hesabına','hesaba','yaz','yazar','yap','ekle','aç','ac','açar','oluştur','kaydet','borç','borc','borçlandır','tahsilat','ödeme','odeme','ödedi','al','aldım','ver','verdi','tl','lira','dolar','usd','mısın','misin','lütfen','için','adına','satış'];
+      var re = new RegExp('(^|\\s)(' + stops.join('|') + ')(?=\\s|$|[.,?!])', 'gi');
+      for (var i = 0; i < 3; i++) s = s.replace(re, ' ');
+      s = s.replace(/[?!.,₺$'"()]/g, ' ').replace(/\s+/g, ' ').trim();
+      var words = s.split(' ').filter(Boolean);
+      if (words.length) {
+        var last = words[words.length - 1];
+        if (last.length > 4 && /(ya|ye|dan|den|tan|ten)$/i.test(last)) words[words.length - 1] = last.replace(/(ya|ye|dan|den|tan|ten)$/i, '');
+      }
+      return words.map(function (w) { return w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1); }).join(' ');
+    }
+
+    function askMissingCustomerChoice(candidateName, pendingTx) {
+      var aid = uid('miss'), cur = (pendingTx && pendingTx.currency) || db.activeCurrency, led = getLedger(cur);
+      state.pendingActions[aid] = { candidateName: candidateName, pendingTx: pendingTx || null, currency: cur };
+      state.lastMissingAid = aid;
+      var spoken = 'Listede ' + candidateName + ' yok. Yeni cari açayım mı, yoksa mevcut bir cariden mi seçelim?';
+      var html = '<div>🔍 Listede <b>' + esc(candidateName) + '</b> yok. Yeni cari açayım mı, yoksa mevcut bir cariden mi seçelim?</div>' +
+        '<div id="card-' + aid + '" class="ai-confirm-card">' +
+        '<button class="btn btn-dark btn-sm" onclick="App.resolveMissingCustomer(\'' + aid + '\',\'NEW\')">➕ "' + esc(candidateName) + '" Yeni Cari Aç</button>' +
+        (led.customers.length ? '<div class="lbl" style="margin:0.2rem 0 0;">Veya Mevcut Cariden Seç:</div><div class="row" style="flex-wrap:wrap;gap:0.3rem;">' +
+          led.customers.slice(0, 8).map(function (c) { return '<button class="btn btn-soft btn-xs" onclick="App.resolveMissingCustomer(\'' + aid + '\',\'' + c.id + '\')">👤 ' + esc(c.name) + '</button>'; }).join('') + '</div>' : '') +
+        '<button class="btn btn-soft btn-xs" onclick="App.cancelAiAction(\'' + aid + '\')">❌ İptal</button></div>';
+      pushAiMsg('ai', html); speakTurkish(spoken, true);
+    }
+
+    function resolveMissingCustomer(aid, choice, overrideTxType) {
+      var item = state.pendingActions[aid]; if (!item) return;
+      state.lastMissingAid = null;
+      var cur = item.currency || db.activeCurrency, led = getLedger(cur), cust = null;
+      if (choice === 'NEW') {
+        snapshotForUndo();
+        cust = { id: uid('cust'), name: item.candidateName, phone: '', note: 'Asistan ile eklendi' };
+        led.customers.push(cust); saveDB(); render();
+        var cardEl = document.getElementById('card-' + aid);
+        if (cardEl) cardEl.innerHTML = '<div style="font-size:0.8rem;color:var(--green);font-weight:700;">✅ <b>' + esc(cust.name) + '</b> yeni cari olarak açıldı.</div>';
+        if (!item.pendingTx) { speakTurkish(cust.name + ' yeni cari olarak açıldı.', true); showToast(cust.name + ' carisi açıldı', true); return; }
+      } else {
+        cust = led.customers.find(function (c) { return c.id === choice; });
+        var cardEl2 = document.getElementById('card-' + aid);
+        if (cardEl2 && cust) cardEl2.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">👤 <b>' + esc(cust.name) + '</b> seçildi.</div>';
+      }
+      if (cust && item.pendingTx) {
+        var tx = item.pendingTx; tx.customerId = cust.id; tx.customerName = cust.name;
+        if (overrideTxType) tx.txType = overrideTxType;
+        if (!tx.txType) askTxTypeClarification(cust, tx.amount, cur, tx.description);
+        else createConfirmCardMessage(tx, cust.name + ' için işlemi onaylıyor musunuz?');
+      }
+    }
+
+    function askTxTypeClarification(cust, amount, cur, desc) {
+      var aid = uid('clar');
+      state.pendingActions[aid] = { customerId: cust.id, customerName: cust.name, amount: amount, currency: cur, description: desc || '' };
+      var spoken = cust.name + ' carisine ' + fmtMoney(amount, cur) + ' borç mu yazayım, yoksa tahsilat mı?';
+      var html = '<div>💬 <b>' + esc(cust.name) + '</b> carisine <b class="f-mono">' + fmtMoney(amount, cur) + '</b> borç mu yazayım, yoksa tahsilat mı?</div>' +
+        '<div id="card-' + aid + '" class="ai-confirm-card"><div class="grid-2">' +
+        '<button class="btn btn-red btn-sm" onclick="App.executeClarifiedTx(\'' + aid + '\',\'borclandir\')">➕ Borç Yaz</button>' +
+        '<button class="btn btn-green btn-sm" onclick="App.executeClarifiedTx(\'' + aid + '\',\'tahsilat\')">💰 Tahsilat Al</button></div></div>';
+      pushAiMsg('ai', html); speakTurkish(spoken, true);
+    }
+
+    function executeClarifiedTx(aid, txType) {
+      var item = state.pendingActions[aid]; if (!item) return;
+      snapshotForUndo();
+      var cur = item.currency || db.activeCurrency, led = getLedger(cur), isDebt = txType === 'borclandir';
+      led.transactions.push({ id: uid('tx'), customerId: item.customerId, type: txType, items: [], amount: item.amount, kdvEnabled: false, kdvRate: 0, kdvMode: 'dahil', kdvAmount: 0, paymentType: isDebt ? 'veresiye' : 'pesin', description: item.description || (isDebt ? 'Asistan ile borç' : 'Asistan ile tahsilat'), date: todayISO(), time: nowHM() });
+      if (!isDebt) led.cashEntries.push({ id: uid('cs'), type: 'giris', amount: item.amount, customerId: item.customerId, customerName: item.customerName, category: 'Tahsilat', description: item.customerName + ' tahsilat', date: todayISO(), time: nowHM() });
+      saveDB(); render();
+      var msg = 'Tamamdır, ' + item.customerName + ' carisine ' + fmtMoney(item.amount, cur) + ' ' + (isDebt ? 'borç' : 'tahsilat') + ' işlendi. Güncel bakiye ' + fmtMoney(getCustomerBalance(item.customerId, cur), cur) + ' oldu.';
+      var card = document.getElementById('card-' + aid);
+      if (card) card.innerHTML = '<div style="font-size:0.82rem;color:var(--green);font-weight:700;">✅ ' + esc(msg) + '</div>';
+      speakTurkish(msg, true); showToast(item.customerName + ': ' + fmtMoney(item.amount, cur) + ' işlendi', true);
+    }
+
+    function createConfirmCardMessage(action, introText) {
+      var aid = uid('act');
+      state.pendingActions[aid] = { action: action, status: 'pending' };
+      var cur = action.currency || db.activeCurrency;
+      var typeLabels = { add_transaction: action.txType === 'tahsilat' ? '🟢 Tahsilat Al' : '🔴 Borç Yaz', add_expense: '💸 İşletme Gideri / Masraf', add_reminder: '📅 Hatırlatıcı Ekle' };
+      var html = (introText ? '<div style="margin-bottom:0.35rem;">' + esc(introText) + '</div>' : '') +
+        '<div id="card-' + aid + '" class="ai-confirm-card">' +
+        '<div style="font-weight:800;font-size:0.8rem;">' + (typeLabels[action.type] || 'İşlem Onayı') + ' (' + (cur === 'USD' ? '$ USD' : '₺ TL') + ')</div>' +
+        (action.customerName ? '<div style="font-size:0.82rem;">👤 Cari: <b>' + esc(action.customerName) + '</b></div>' : '') +
+        (action.amount !== undefined ? '<div><label class="lbl" style="margin-bottom:0.1rem;">Tutar</label><input id="act-amt-' + aid + '" type="number" step="0.01" class="inp inp-sm" value="' + (Number(action.amount) || 0) + '" /></div>' : '') +
+        '<div><label class="lbl" style="margin-bottom:0.1rem;">Açıklama</label><input id="act-desc-' + aid + '" class="inp inp-sm" value="' + esc(action.description || action.category || '') + '" /></div>' +
+        '<div class="grid-2 mt-1"><button class="btn btn-green btn-sm" onclick="App.confirmAiAction(\'' + aid + '\')">✅ Onayla ve Kaydet</button>' +
+        '<button class="btn btn-soft btn-sm" onclick="App.cancelAiAction(\'' + aid + '\')">❌ İptal</button></div></div>';
+      pushAiMsg('ai', html); if (introText) speakTurkish(introText, true);
+    }
+
+    function confirmAiAction(aid) {
+      var item = state.pendingActions[aid]; if (!item || item.status !== 'pending') return;
+      var act = item.action;
+      var amtEl = document.getElementById('act-amt-' + aid), descEl = document.getElementById('act-desc-' + aid);
+      if (amtEl) act.amount = Number(amtEl.value) || 0;
+      if (descEl) act.description = descEl.value.trim();
+      snapshotForUndo();
+      var cur = act.currency || db.activeCurrency, led = getLedger(cur), resText = '';
+      if (act.type === 'add_transaction') {
+        if (!act.customerId || act.amount <= 0) return showToast('Geçerli tutar girin');
+        var isDebt = act.txType !== 'tahsilat';
+        led.transactions.push({ id: uid('tx'), customerId: act.customerId, type: isDebt ? 'borclandir' : 'tahsilat', items: [], amount: act.amount, kdvEnabled: false, kdvRate: 0, kdvMode: 'dahil', kdvAmount: 0, paymentType: isDebt ? 'veresiye' : 'pesin', description: act.description || (isDebt ? 'Borç kaydı' : 'Tahsilat'), date: todayISO(), time: nowHM() });
+        if (!isDebt) led.cashEntries.push({ id: uid('cs'), type: 'giris', amount: act.amount, customerId: act.customerId, customerName: act.customerName, category: 'Tahsilat', description: act.customerName + ' tahsilat', date: todayISO(), time: nowHM() });
+        resText = 'Tamamdır, ' + act.customerName + ' carisine ' + fmtMoney(act.amount, cur) + ' ' + (isDebt ? 'borç' : 'tahsilat') + ' işlendi. Güncel bakiye ' + fmtMoney(getCustomerBalance(act.customerId, cur), cur) + ' oldu.';
+      } else if (act.type === 'add_expense') {
+        if (act.amount <= 0) return showToast('Geçerli tutar girin');
+        led.cashEntries.push({ id: uid('cs'), type: 'cikis', amount: act.amount, customerId: '', customerName: '', category: act.category || 'Diğer', description: act.description || act.category || 'Masraf', date: todayISO(), time: nowHM() });
+        resText = 'Tamamdır, ' + fmtMoney(act.amount, cur) + ' ' + (act.category || 'masraf') + ' kasaya işlendi.';
+      } else if (act.type === 'add_reminder') {
+        led.reminders.unshift({ id: uid('rm'), date: act.date || todayISO(), text: act.description || 'Not', done: false });
+        resText = 'Hatırlatıcı takvime eklendi.';
+      }
+      item.status = 'done'; saveDB(); render();
+      var card = document.getElementById('card-' + aid);
+      if (card) card.innerHTML = '<div style="font-size:0.82rem;color:var(--green);font-weight:700;">✅ ' + esc(resText) + '</div>';
+      speakTurkish(resText, true); showToast('Kayıt deftere işlendi', true);
+    }
+
+    function cancelAiAction(aid) {
+      if (state.pendingActions[aid]) state.pendingActions[aid].status = 'cancelled';
+      if (state.lastMissingAid === aid) state.lastMissingAid = null;
+      var card = document.getElementById('card-' + aid);
+      if (card) card.innerHTML = '<div style="font-size:0.78rem;color:var(--text-muted);">❌ İşlem iptal edildi.</div>';
+    }
+
+    function handleSmartCommand(q) {
+      var raw = String(q || '').trim(), low = normTr(raw);
+      if (state.lastMissingAid && /(evet|ac|tamam|olur|onayla)/i.test(low)) {
+        var ov = /(tahsilat|odeme)/i.test(low) ? 'tahsilat' : (/(borc)/i.test(low) ? 'borclandir' : '');
+        resolveMissingCustomer(state.lastMissingAid, 'NEW', ov);
+        return true;
+      }
+
+      var cur = (/\b(dolar|usd|\$)\b/i.test(raw)) ? 'USD' : db.activeCurrency;
+      var amtMatch = raw.match(/(\d+(?:[.,]\d+)?)/);
+      var amt = amtMatch ? Number(amtMatch[1].replace(',', '.')) : 0;
+
+      if (amt > 0 && /(masraf|gider|harcama|yakit|benzin|mazot|kargo|yemek|kira)/i.test(low)) {
+        var cat = 'Diğer';
+        if (/yakit|benzin|mazot|arac/i.test(low)) cat = 'Yakıt / Araç';
+        else if (/kargo|nakliye/i.test(low)) cat = 'Kargo / Nakliye';
+        else if (/yemek|cay|kahve/i.test(low)) cat = 'Yemek / Çay';
+        else if (/kira|aidat/i.test(low)) cat = 'Kira / Aidat';
+        createConfirmCardMessage({ type: 'add_expense', amount: amt, currency: cur, category: cat, description: raw }, fmtMoney(amt, cur) + ' ' + cat + ' masrafını kaydedeyim mi?');
+        return true;
+      }
+      if (/(hatirlat|not ekle|not al|takvime)/i.test(low)) {
+        createConfirmCardMessage({ type: 'add_reminder', date: todayISO(), description: raw.replace(/\b(hatırlat|hatirlat|not ekle|not al)\b/gi, '').trim() || raw, currency: cur }, 'Bu notu takvime ekleyeyim mi?');
+        return true;
+      }
+
+      var matchedCust = findMatchingCustomer(raw, cur);
+      if (matchedCust && amt === 0 && /(borc|bakiye|ne kadar|durum|alacak)/i.test(low)) {
+        var b = getCustomerBalance(matchedCust.id, cur);
+        var txt = matchedCust.name + ' güncel bakiyesi ' + fmtMoney(b, cur) + ' (' + (b > 0 ? 'alacaklıyız' : (b < 0 ? 'borçluyuz' : 'dengede')) + ').';
+        pushAiMsg('ai', '💳 <b>' + esc(matchedCust.name) + '</b>: <b class="f-mono">' + fmtMoney(b, cur) + '</b>');
+        speakTurkish(txt, true); return true;
+      }
+      if (amt > 0) {
+        var isTahsilat = /(tahsilat|odedi|odeme|aldim|yatirdi)/i.test(low);
+        var isBorc = /(borc|borclandir|satis|veresiye)/i.test(low);
+        var txType = isTahsilat ? 'tahsilat' : (isBorc ? 'borclandir' : '');
+        if (matchedCust) {
+          if (!txType) askTxTypeClarification(matchedCust, amt, cur, '');
+          else createConfirmCardMessage({ type: 'add_transaction', txType: txType, customerId: matchedCust.id, customerName: matchedCust.name, amount: amt, currency: cur, description: isTahsilat ? 'Asistan ile tahsilat' : 'Asistan ile borç' }, matchedCust.name + ' için ' + fmtMoney(amt, cur) + ' ' + (isTahsilat ? 'tahsilat' : 'borç') + ' kaydını onaylıyor musunuz?');
+          return true;
+        } else {
+          var cand = cleanCandidateName(raw);
+          if (cand.length >= 2) { askMissingCustomerChoice(cand, { type: 'add_transaction', txType: txType, amount: amt, currency: cur, description: '' }); return true; }
+        }
+      }
+      if (/(cari|musteri|hesap)/i.test(low) && /(ac|ekle|olustur|kaydet)/i.test(low)) {
+        if (matchedCust) { pushAiMsg('ai', 'ℹ️ <b>' + esc(matchedCust.name) + '</b> zaten kayıtlı.'); speakTurkish(matchedCust.name + ' zaten kayıtlı.', true); return true; }
+        var candNew = cleanCandidateName(raw);
+        if (candNew.length >= 2) { askMissingCustomerChoice(candNew, null); return true; }
+      }
+      return false;
+    }
+
+    function buildOfflineChipReply(key) {
+      var sTry = getSummary('TRY'), sUsd = getSummary('USD'), ledTry = getLedger('TRY'), ledUsd = getLedger('USD');
+      if (key === 'alacak') {
+        var rows = [];
+        ledTry.customers.forEach(function (c) { var b = getCustomerBalance(c.id, 'TRY'); if (b !== 0) rows.push('• <b>' + esc(c.name) + '</b>: ' + fmtMoney(b, 'TRY')); });
+        ledUsd.customers.forEach(function (c) { var b = getCustomerBalance(c.id, 'USD'); if (b !== 0) rows.push('• <b>' + esc(c.name) + '</b>: ' + fmtMoney(b, 'USD')); });
+        return '<b>💰 Alacaklar</b><br/>' + (rows.length ? rows.join('<br/>') : 'Açık bakiye yok.');
+      }
+      if (key === 'stok') {
+        var lows = ledTry.products.filter(function (p) { return p.stock <= 3; });
+        return '<b>📦 Kritik Stok</b><br/>' + (lows.length ? lows.map(function (p) { return '• <b>' + esc(p.name) + '</b> (' + p.stock + ' adet)'; }).join('<br/>') : '✅ Kritik seviyede ürün yok.');
+      }
+      if (key === 'kdv') return '<b>🧾 KDV Durumu</b><br/>• ₺ TL Net KDV: <b>' + fmtMoney(sTry.netKdv, 'TRY') + '</b><br/>• $ USD Net KDV: <b>' + fmtMoney(sUsd.netKdv, 'USD') + '</b>';
+      if (key === 'wa') {
+        var top = ledTry.customers.map(function (c) { return { name: c.name, bal: getCustomerBalance(c.id, 'TRY') }; }).filter(function (x) { return x.bal > 0; }).sort(function (a, b) { return b.bal - a.bal; })[0];
+        return top ? ('<b>💬 WhatsApp Taslağı</b><br/>Sayın ' + esc(top.name) + ', ' + esc(getCompany().name) + ' güncel bakiyeniz ' + fmtMoney(top.bal, 'TRY') + ' tutarındadır.') : 'Açık TL alacağı olan müşteri yok.';
+      }
+      return '<b>📊 Günlük Özet (' + esc(getCompany().name) + ')</b><br/>• ₺ TL Kasa: <b>' + fmtMoney(sTry.kasaBalance, 'TRY') + '</b><br/>• ₺ TL Net Kâr: <b class="c-green">' + fmtMoney(sTry.netProfit, 'TRY') + '</b><br/>• ₺ TL Alacak: <b>' + fmtMoney(sTry.alacak, 'TRY') + '</b>';
+    }
+
+    function pushAiMsg(role, html, isTip) {
+      state.aiMessages.push({ role: role, html: html, isTip: !!isTip });
+      if (state.aiMessages.length > 30) state.aiMessages = state.aiMessages.slice(-30);
+      renderAiSheet();
+    }
+    function sendAiChip(key) {
+      var labels = { ozet: '📊 Günlük Özet', alacak: '💰 Alacaklar', stok: '📦 Kritik Stok', kdv: '🧾 KDV Durumu', wa: '💬 WA Mesajı' };
+      pushAiMsg('user', labels[key] || key);
+      var ans = buildOfflineChipReply(key);
+      pushAiMsg('ai', ans); speakTurkish(ans, false);
+    }
+
+    function callGeminiWithFallback(models, idx, key, contents, sysText) {
+      if (idx >= models.length) return Promise.resolve({ ok: false, status: 404, data: { error: { message: 'Uygun Gemini modeli bulunamadı.' } } });
+      var m = models[idx];
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(key), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysText }] },
+          contents: contents,
+          generationConfig: { temperature: 0.25 }
+        })
+      }).then(function (r) {
+        return r.json().then(function (d) {
+          if (r.status === 404 && idx + 1 < models.length) {
+            return callGeminiWithFallback(models, idx + 1, key, contents, sysText);
+          }
+          if (r.ok && db.settings.geminiModel !== m) { db.settings.geminiModel = m; saveDB(); }
+          return { status: r.status, ok: r.ok, data: d, usedModel: m };
+        });
+      });
+    }
+
+    function buildLiveContextForGemini() {
+      var comp = getCompany(), sTry = getSummary('TRY'), sUsd = getSummary('USD'), ledTry = getLedger('TRY'), ledUsd = getLedger('USD');
+      var cTry = ledTry.customers.map(function (c) { return c.name + ': ' + fmtMoney(getCustomerBalance(c.id, 'TRY'), 'TRY'); }).join(', ');
+      var cUsd = ledUsd.customers.map(function (c) { return c.name + ': ' + fmtMoney(getCustomerBalance(c.id, 'USD'), 'USD'); }).join(', ');
+      var prods = ledTry.products.map(function (p) { return p.name + ' (Stok:' + p.stock + ', Fiyat:' + fmtMoney(p.sellPrice, 'TRY') + ')'; }).join(', ');
+      return 'Sen ' + comp.name + ' için Türkçe ön muhasebe asistanısın. Kısa, samimi ve net cevap ver. ' +
+        'Sesli yazım hatalarını bağlamdan anla. ' +
+        'Güncel Veriler -> TL Kasa: ' + fmtMoney(sTry.kasaBalance, 'TRY') + ', TL Net Kâr: ' + fmtMoney(sTry.netProfit, 'TRY') +
+        ', TL Alacak: ' + fmtMoney(sTry.alacak, 'TRY') + ', USD Alacak: ' + fmtMoney(sUsd.alacak, 'USD') +
+        ' | TL Cariler: ' + (cTry || 'yok') + ' | USD Cariler: ' + (cUsd || 'yok') + ' | Stoklar: ' + (prods || 'yok');
+    }
+
+    function askAiAssistant() {
+      var inp = document.getElementById('ai-q-inp');
+      var q = ((inp || {}).value || '').trim();
+      if (!q) { if (inp) inp.focus(); return; }
+      if (inp) inp.value = '';
+      pushAiMsg('user', esc(q));
+      state.aiHistory.push({ role: 'user', parts: [{ text: q }] });
+      if (state.aiHistory.length > 10) state.aiHistory = state.aiHistory.slice(-10);
+
+      if (handleSmartCommand(q)) return;
+
+      var key = (db.settings.geminiApiKey || '').trim();
+      if (!key) {
+        var help = 'Detaylı sohbet için Ayarlar\'dan Gemini API anahtarını girebilirsin. Örnek komut: "SP Gıdaya 5000 yaz".';
+        pushAiMsg('ai', '🤔 ' + help); speakTurkish(help, true); return;
+      }
+
+      pushAiMsg('ai', '⏳ <i>Gemini yanıtlıyor...</i>');
+      var preferred = db.settings.geminiModel || 'gemini-3.5-flash-lite';
+      var fallbackList = [preferred, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest']
+        .filter(function (v, i, a) { return a.indexOf(v) === i; });
+
+      callGeminiWithFallback(fallbackList, 0, key, state.aiHistory, buildLiveContextForGemini())
+        .then(function (res) {
+          state.aiMessages.pop();
+          if (!res.ok) {
+            var errMsg = (res.data && res.data.error && res.data.error.message) ? res.data.error.message : ('HTTP ' + res.status);
+            pushAiMsg('ai', '⚠️ <b>Gemini API Hatası (' + res.status + '):</b> ' + esc(errMsg), true);
+            return;
+          }
+          var txt = res.data && res.data.candidates && res.data.candidates[0] && res.data.candidates[0].content && res.data.candidates[0].content.parts && res.data.candidates[0].content.parts[0] && res.data.candidates[0].content.parts[0].text;
+          if (txt) {
+            state.aiHistory.push({ role: 'model', parts: [{ text: txt }] });
+            pushAiMsg('ai', esc(txt).replace(/\n/g, '<br/>'));
+            speakTurkish(txt, true);
+          } else pushAiMsg('ai', '⚠️ Gemini boş yanıt döndürdü.', true);
+        })
+        .catch(function (err) {
+          state.aiMessages.pop();
+          pushAiMsg('ai', '⚠️ <b>Bağlantı Hatası:</b> ' + esc(err && err.message ? err.message : 'İnternet bağlantısı yok.'), true);
+        });
+    }
+
+    function showMicBlockedTip() {
+      state.aiListening = false;
+      if (!micTipShownOnce) {
+        micTipShownOnce = true;
+        pushAiMsg('ai', 'ℹ️ Dosya telefon hafızasından (`content://`) açıldığı için tarayıcı mikrofonu kilitliyor. Klavyedeki <b>🎙️ mikrofon</b> ile konuşabilirsin; <b>APK</b> yapıldığında tek tuşla eller serbest konuşma açılacak.', true);
+      }
+      setTimeout(function () { var inp = document.getElementById('ai-q-inp'); if (inp) inp.focus(); }, 60);
+    }
+
+    function startVoiceQuestion() {
+      if (state.aiListening && activeRecognition) { try { activeRecognition.stop(); } catch (e) {} state.aiListening = false; renderAiSheet(); return; }
+      if (!isMicEnvironmentSupported()) { showMicBlockedTip(); return; }
+      try {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var rec = new SR(); activeRecognition = rec;
+        rec.lang = 'tr-TR'; rec.interimResults = false; state.aiListening = true; renderAiSheet();
+        rec.onresult = function (ev) {
+          state.aiListening = false;
+          var txt = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+          renderAiSheet();
+          var inp = document.getElementById('ai-q-inp');
+          if (inp && txt) { inp.value = txt; askAiAssistant(); }
+        };
+        rec.onerror = function () { showMicBlockedTip(); };
+        rec.onend = function () { if (state.aiListening) { state.aiListening = false; renderAiSheet(); } };
+        rec.start();
+      } catch (e) { showMicBlockedTip(); }
+    }
+
+    function openAiSheet() { state.aiSheetOpen = true; renderAiSheet(); }
+    function closeAiSheet() {
+      state.aiSheetOpen = false; state.aiListening = false;
+      if (activeRecognition) { try { activeRecognition.stop(); } catch (e) {} activeRecognition = null; }
+      if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+      var r = document.getElementById('ai-sheet-root'); if (r) r.innerHTML = '';
+    }
+    function toggleAiVoice() { db.settings.voiceReadout = !db.settings.voiceReadout; saveDB(); renderAiSheet(); }
+    function toggleHandsFree() { db.settings.handsFree = !db.settings.handsFree; saveDB(); renderAiSheet(); showToast(db.settings.handsFree ? '🎙️ Eller Serbest Açık' : '🎙️ Eller Serbest Kapalı'); }
+
+    function renderAiSheet() {
+      var r = document.getElementById('ai-sheet-root'); if (!r) return;
+      if (!state.aiSheetOpen) { r.innerHTML = ''; return; }
+      var hasKey = !!(db.settings.geminiApiKey || '').trim();
+      if (!state.aiMessages.length) {
+        state.aiMessages.push({ role: 'ai', html: '👋 Merhaba! <b>' + esc(getCompany().name) + '</b> için hazırım. Karşılıklı konuşabilir, cari borçlarını sorabilir veya <i>"SP Gıdaya 5000 yaz"</i> diyebilirsin.' });
+      }
+      r.innerHTML = '<div class="ai-sheet-backdrop" onclick="if(event.target===this)App.closeAiSheet()">' +
+        '<div class="ai-sheet"><div class="ai-sheet-hdr"><div class="ai-handle"></div>' +
+        '<div class="row-between"><div class="row"><div class="ai-orb">✨</div>' +
+        '<div><div class="f-head" style="font-size:0.94rem;font-weight:700;">Defter Asistanı</div>' +
+        '<div style="font-size:0.66rem;color:var(--gold);font-weight:700;">' + (hasKey ? '🟢 Gemini Bağlı' : '⚡ Hızlı Asistan') + (db.settings.handsFree ? ' • 🎙️ Oto' : '') + '</div></div></div>' +
+        '<div class="row" style="gap:0.22rem;">' +
+        '<button class="hdr-btn" title="Eller Serbest" onclick="App.toggleHandsFree()" style="font-size:0.74rem;">' + (db.settings.handsFree ? '🎙️Oto' : '🎙️Man') + '</button>' +
+        '<button class="hdr-btn" title="Sesli Cevap" onclick="App.toggleAiVoice()">' + (db.settings.voiceReadout ? '🔊' : '🔇') + '</button>' +
+        '<button class="hdr-btn" title="Ayarlar" onclick="App.closeAiSheet();App.navigate(\'ayarlar\')">⚙️</button>' +
+        '<button class="hdr-btn" title="Kapat" onclick="App.closeAiSheet()">✕</button></div></div></div>' +
+        '<div class="ai-chips">' +
+        '<button class="ai-chip" onclick="App.sendAiChip(\'ozet\')">📊 Günlük Özet</button>' +
+        '<button class="ai-chip" onclick="App.sendAiChip(\'alacak\')">💰 Alacaklar</button>' +
+        '<button class="ai-chip" onclick="App.sendAiChip(\'stok\')">📦 Kritik Stok</button>' +
+        '<button class="ai-chip" onclick="App.sendAiChip(\'kdv\')">🧾 KDV Durumu</button>' +
+        '<button class="ai-chip" onclick="App.sendAiChip(\'wa\')">💬 WA Mesajı</button></div>' +
+        '<div id="ai-chat-scroll" class="ai-chat-body">' +
+        state.aiMessages.map(function (m) {
+          return '<div class="ai-msg-row ' + m.role + '"><div class="ai-bubble ' + (m.isTip ? 'tip' : m.role) + '">' + m.html + '</div></div>';
+        }).join('') + '</div>' +
+        '<div class="ai-input-bar">' +
+        '<input id="ai-q-inp" class="ai-inp" placeholder="' + (state.aiListening ? '🎙️ Dinliyorum, konuşun...' : 'Komut veya soru yaz...') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();App.askAiAssistant();}" />' +
+        '<button class="ai-circle-btn ai-mic-btn ' + (state.aiListening ? 'listening' : '') + '" onclick="App.startVoiceQuestion()">🎤</button>' +
+        '<button class="ai-circle-btn ai-send-btn" onclick="App.askAiAssistant()">➤</button></div></div></div>';
+      var sc = document.getElementById('ai-chat-scroll'); if (sc) sc.scrollTop = sc.scrollHeight;
+    }
+
+    /* ============================================================
+       10. PIN KİLİDİ VE AYAR FONKSİYONLARI
+       ============================================================ */
+    function renderPinScreen() {
+      var r = document.getElementById('pin-root'); if (!r) return;
+      if (!db.settings.pinEnabled || state.pinUnlocked) { r.innerHTML = ''; return; }
+      var dots = ''; for (var i = 0; i < 4; i++) dots += '<div class="pin-dot ' + (i < state.pinEntry.length ? 'filled' : '') + '"></div>';
+      r.innerHTML = '<div class="pin-screen">' + EB_LOGO_SVG +
+        '<h3 class="f-head" style="margin:0.7rem 0 0.2rem;">' + esc(getCompany().name) + '</h3>' +
+        '<div style="font-size:0.8rem;opacity:0.75;">4 Haneli PIN Giriniz</div>' +
+        '<div class="pin-dots">' + dots + '</div><div class="pin-pad">' +
+        [1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(function (k) { return '<button class="pin-key" onclick="App.pressPin(\'' + k + '\')">' + k + '</button>'; }).join('') +
+        '</div></div>';
+    }
+    function pressPin(k) {
+      if (k === 'C') state.pinEntry = '';
+      else if (k === '⌫') state.pinEntry = state.pinEntry.slice(0, -1);
+      else if (state.pinEntry.length < 4) state.pinEntry += k;
+      if (state.pinEntry.length === 4) {
+        if (state.pinEntry === String(db.settings.pinCode || '1234')) { state.pinUnlocked = true; state.pinEntry = ''; }
+        else { state.pinEntry = ''; showToast('Hatalı PIN!'); }
+      }
+      renderPinScreen();
+    }
+    function lockApp() { state.pinUnlocked = false; state.pinEntry = ''; renderPinScreen(); }
+
+    function saveGeminiSettings(silent) {
+      var kEl = document.getElementById('set-gemini-key'), mEl = document.getElementById('set-gemini-model'), vEl = document.getElementById('set-voice-out'), hfEl = document.getElementById('set-hands-free');
+      if (kEl) db.settings.geminiApiKey = kEl.value.trim();
+      if (mEl) db.settings.geminiModel = mEl.value;
+      if (vEl) db.settings.voiceReadout = !!vEl.checked;
+      if (hfEl) db.settings.handsFree = !!hfEl.checked;
+      saveDB();
+      if (!silent) { render(); showToast('Gemini ayarları kaydedildi'); }
+    }
+    function testGeminiKey() {
+      saveGeminiSettings(true);
+      var key = (db.settings.geminiApiKey || '').trim(), box = document.getElementById('gemini-test-res');
+      if (!key) { if (box) box.innerHTML = '<span class="c-red">⚠️ Önce API anahtarı girin.</span>'; return; }
+      var preferred = db.settings.geminiModel || 'gemini-3.5-flash-lite';
+      var list = [preferred, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'].filter(function (v, i, a) { return a.indexOf(v) === i; });
+      if (box) box.innerHTML = '⏳ Bağlantı test ediliyor...';
+      callGeminiWithFallback(list, 0, key, [{ role: 'user', parts: [{ text: 'Sadece Merhaba yaz.' }] }], 'Kısa cevap ver.')
+        .then(function (r) {
+          if (r.ok) { if (box) box.innerHTML = '<span class="c-green"><b>✅ Bağlantı Başarılı (' + esc(r.usedModel) + ')!</b></span>'; }
+          else { var m = (r.data && r.data.error && r.data.error.message) ? r.data.error.message : ('HTTP ' + r.status); if (box) box.innerHTML = '<span class="c-red"><b>⚠️ Hata (' + r.status + '):</b> ' + esc(m) + '</span>'; }
+        })
+        .catch(function (e) { if (box) box.innerHTML = '<span class="c-red"><b>⚠️ Bağlantı Hatası:</b> ' + esc(e && e.message ? e.message : 'İnternet yok') + '</span>'; });
+    }
+    function savePinSettings() {
+      db.settings.pinEnabled = !!(document.getElementById('set-pin-on') || {}).checked;
+      var code = ((document.getElementById('set-pin-code') || {}).value || '').replace(/\D/g, '').slice(0, 4);
+      if (code.length === 4) db.settings.pinCode = code;
+      state.pinUnlocked = true; saveDB(); render(); showToast('PIN ayarı kaydedildi');
+    }
+
+    /* ============================================================
+       11. ANA RENDER VE BAŞLATMA
+       ============================================================ */
+    function render() {
+      try {
+        document.body.setAttribute('data-theme', db.theme || 'classic');
+        applyFontScale();
+        var el = document.getElementById('app'); if (!el) return;
+        var html = '';
+        if (state.view === 'home') html = renderHome();
+        else if (state.view === 'cari') html = renderCari();
+        else if (state.view === 'fatura') html = renderFatura();
+        else if (state.view === 'kasa') html = renderKasa();
+        else if (state.view === 'stok') html = renderStok();
+        else if (state.view === 'hareketler') html = renderHareketler();
+        else if (state.view === 'takvim') html = renderTakvim();
+        else if (state.view === 'karzarar') html = renderKarZarar();
+        else if (state.view === 'teklif') html = renderTeklif();
+        else if (state.view === 'ayarlar') html = renderAyarlar();
+        else html = renderHome();
+        el.innerHTML = html;
+        renderPinScreen();
+      } catch (e) { console.error(e); }
+    }
+
+    window.App = {
+      navigate: function (v) { state.view = v; state.selectedCustomerId = null; render(); window.scrollTo(0, 0); },
+      setCurrency: function (c) { db.activeCurrency = c; saveDB(); render(); },
+      setSearch: function (v) { state.search = v; var listEl = document.getElementById('cari-list'); if (listEl) listEl.innerHTML = buildCariListHTML(); },
+      setFontScale: function (sc) { db.fontScale = Math.max(80, Math.min(120, Number(sc) || 100)); saveDB(); applyFontScale(); render(); },
+      stepFontScale: function (d) { window.App.setFontScale((Number(db.fontScale) || 100) + d); },
+      updateKdvSetting: function (curCode, field, val) { getKdvCfg(curCode)[field] = val; saveDB(); showToast(curCode + ' KDV ayarı güncellendi'); },
+      toggleGuide: function () { state.guideOpen = !state.guideOpen; render(); },
+      openCustomer: function (id) { state.selectedCustomerId = id; render(); },
+      backToCari: function () { state.selectedCustomerId = null; render(); },
+      setMovDate: function (which, val) { if (which === 'from') state.movFrom = val; else state.movTo = val; state.movPreset = 'custom'; render(); },
+      setMovPreset: function (p) {
+        state.movPreset = p; var d = new Date(), t = todayISO();
+        if (p === 'all') { state.movFrom = ''; state.movTo = ''; }
+        else if (p === 'today') { state.movFrom = t; state.movTo = t; }
+        else if (p === '7d') { d.setDate(d.getDate() - 6); state.movFrom = d.toISOString().slice(0, 10); state.movTo = t; }
+        else if (p === 'month') { state.movFrom = t.slice(0, 8) + '01'; state.movTo = t; }
+        render();
+      },
+      addReminder: function () {
+        var txt = ((document.getElementById('rm-text') || {}).value || '').trim();
+        var dt = (document.getElementById('rm-date') || {}).value || todayISO();
+        if (!txt) return showToast('Not yazınız');
+        snapshotForUndo(); getLedger().reminders.unshift({ id: uid('rm'), date: dt, text: txt, done: false });
+        saveDB(); render(); showToast('Hatırlatıcı eklendi', true);
+      },
+      toggleReminder: function (id) { var r = getLedger().reminders.find(function (x) { return x.id === id; }); if (r) { r.done = !r.done; saveDB(); render(); } },
+      delReminder: function (id) { snapshotForUndo(); var led = getLedger(); led.reminders = led.reminders.filter(function (x) { return x.id !== id; }); saveDB(); render(); showToast('Hatırlatıcı silindi', true); },
+      performUndo: performUndo,
+      stepClockStyle: stepClockStyle, openUsdModal: openUsdModal, saveManualUsd: saveManualUsd, fetchLiveRates: fetchLiveRates,
+      fetchLiveWeather: fetchLiveWeather, openWeatherCityModal: openWeatherCityModal, selectWeatherCity: selectWeatherCity,
+      openModal: openModal, closeModal: closeModal, openQuickModal: openQuickModal, saveQuickTx: saveQuickTx,
+      openThemeModal: openThemeModal, setColorTheme: setColorTheme,
+      openCompanyModal: openCompanyModal, selectCompany: selectCompany, saveEditCompany: saveEditCompany, addCompany: addCompany, deleteCompany: deleteCompany,
+      openAddCustomerModal: openAddCustomerModal, saveNewCustomer: saveNewCustomer,
+      openEditCustomerModal: openEditCustomerModal, saveEditCustomer: saveEditCustomer,
+      openDeleteCustomerModal: openDeleteCustomerModal, confirmDeleteCustomer: confirmDeleteCustomer,
+      openMergeCustomerModal: openMergeCustomerModal, confirmMergeCustomer: confirmMergeCustomer,
+      openTxModal: openTxModal, updateTxKdvPreview: updateTxKdvPreview, saveTx: saveTx,
+      openCashModal: openCashModal, saveCash: saveCash,
+      openProductModal: openProductModal, saveProduct: saveProduct,
+      openNewInvoiceModal: openNewInvoiceModal, openNewQuoteModal: openNewQuoteModal, addCartItem: addCartItem, saveCartDoc: saveCartDoc,
+      downloadJsonBackup: downloadJsonBackup, shareJsonBackup: shareJsonBackup, copyJsonBackup: copyJsonBackup, restoreJsonBackup: restoreJsonBackup, exportCsv: exportCsv,
+      exportCustomerPdf: exportCustomerPdf, exportInvoicePdf: exportInvoicePdf, exportQuotePdf: exportQuotePdf,
+      openAiSheet: openAiSheet, closeAiSheet: closeAiSheet, toggleAiVoice: toggleAiVoice, toggleHandsFree: toggleHandsFree,
+      sendAiChip: sendAiChip, askAiAssistant: askAiAssistant, startVoiceQuestion: startVoiceQuestion,
+      resolveMissingCustomer: resolveMissingCustomer, executeClarifiedTx: executeClarifiedTx,
+      confirmAiAction: confirmAiAction, cancelAiAction: cancelAiAction,
+      pressPin: pressPin, lockApp: lockApp, saveGeminiSettings: saveGeminiSettings, testGeminiKey: testGeminiKey, savePinSettings: savePinSettings
+    };
+
+    window.onload = function () {
+      loadDB();
+      if (!db.settings.pinEnabled) state.pinUnlocked = true;
+      render();
+      fetchLiveRates(false);
+      fetchLiveWeather(false);
+      setInterval(updateClockDOM, 1000);
+    };
+  })();
+  </script>
+</body>
+</html>
