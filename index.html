@@ -1102,7 +1102,12 @@ body.theme-dark .b-amber { color: #f4c678; }
     font-size: 10.5px !important;
     line-height: 1.3 !important;
   }
-  #printArea .a4-table th, #printArea .a4-table td { padding: 3.5px 5px !important; font-size: 10px !important; }
+  #printArea .a4-table th, #printArea .a4-table td { padding: 5px 6px !important; font-size: 10.5px !important; letter-spacing: 0 !important; }
+  #printArea .a4-table.ekstre-tbl th:nth-child(1), #printArea .a4-table.ekstre-tbl td:nth-child(1) { width: 15% !important; }
+  #printArea .a4-table.ekstre-tbl th:nth-child(2), #printArea .a4-table.ekstre-tbl td:nth-child(2) { width: 40% !important; }
+  #printArea .a4-table.ekstre-tbl th:nth-child(3), #printArea .a4-table.ekstre-tbl td:nth-child(3) { width: 15% !important; }
+  #printArea .a4-table.ekstre-tbl th:nth-child(4), #printArea .a4-table.ekstre-tbl td:nth-child(4) { width: 15% !important; }
+  #printArea .a4-table.ekstre-tbl th:nth-child(5), #printArea .a4-table.ekstre-tbl td:nth-child(5) { width: 15% !important; }
 }
 </style>
 </head>
@@ -1327,6 +1332,7 @@ window.onerror = function(msg, src, line) {
   let pickedDirHandle = null;
   let noteCustomerFilter = 'all';
   let cartState = { mode: 'satis', items: [], kdvEnabled: false, kdvMode: 'dahil', kdvRate: 20 };
+  let editTxState = { txId: '', items: [] };
   let undoPayload = null;
   let toastTimer = null;
   let recognition = null;
@@ -2488,6 +2494,53 @@ window.onerror = function(msg, src, line) {
       .sort((a, b) => (a.date + ' ' + (a.time || '00:00')).localeCompare(b.date + ' ' + (b.time || '00:00')));
     let run = 0;
     const st = getCustomerBalance(c.id, cur);
+
+    const rowsHtml = [];
+    txs.forEach(t => {
+      const txItems = getTxItems(t);
+      if (txItems && txItems.length && t.type === 'borc') {
+        let itemsSum = 0;
+        txItems.forEach((it, idx) => {
+          const qty = Number(it.qty) || 1;
+          const price = Number(it.price) || 0;
+          const lineAmt = qty * price;
+          itemsSum += lineAmt;
+          run += lineAmt;
+          rowsHtml.push(`<tr>
+            <td style="white-space:nowrap;vertical-align:top">${idx === 0 ? fmtDateTR(t.date) : ''}${idx === 0 && t.docNo ? `<div style="font-size:7.5px;color:#666">${esc(t.docNo)}</div>` : ''}</td>
+            <td style="vertical-align:top">
+              <div style="font-weight:700">${esc(it.name)}</div>
+              <div style="font-size:8px;color:#555">${qty} ad. × ${fmtMoney(price, cur)}</div>
+            </td>
+            <td class="num" style="vertical-align:top">${fmtMoney(lineAmt, cur)}</td>
+            <td class="num" style="vertical-align:top">-</td>
+            <td class="num" style="vertical-align:top"><b>${fmtMoney(run, cur)}</b></td>
+          </tr>`);
+        });
+        const diff = Math.round((Number(t.amount) - itemsSum) * 100) / 100;
+        if (Math.abs(diff) >= 0.01) {
+          run += diff;
+          rowsHtml.push(`<tr>
+            <td style="white-space:nowrap;vertical-align:top"></td>
+            <td style="vertical-align:top"><i>${diff > 0 ? 'KDV / Ek Tutar' : 'İndirim / Fark'} (${esc(t.docNo || '')})</i></td>
+            <td class="num" style="vertical-align:top">${fmtMoney(diff, cur)}</td>
+            <td class="num" style="vertical-align:top">-</td>
+            <td class="num" style="vertical-align:top"><b>${fmtMoney(run, cur)}</b></td>
+          </tr>`);
+        }
+      } else {
+        const amt = Number(t.amount) || 0;
+        run += (t.type === 'borc' ? amt : -amt);
+        rowsHtml.push(`<tr>
+          <td style="white-space:nowrap;vertical-align:top">${fmtDateTR(t.date)}</td>
+          <td style="vertical-align:top">${esc(t.desc || '-')}</td>
+          <td class="num" style="vertical-align:top">${t.type==='borc' ? fmtMoney(amt, cur) : '-'}</td>
+          <td class="num" style="vertical-align:top">${t.type==='tahsilat' ? fmtMoney(amt, cur) : '-'}</td>
+          <td class="num" style="vertical-align:top"><b>${fmtMoney(run, cur)}</b></td>
+        </tr>`);
+      }
+    });
+
     return `<div class="a4-paper">
       <div class="a4-header">
         <div>
@@ -2514,20 +2567,7 @@ window.onerror = function(msg, src, line) {
       <div class="a4-table-wrap"><table class="a4-table ekstre-tbl">
         <thead><tr><th>Tarih</th><th>Açıklama / Kalemler</th><th class="num">Borç</th><th class="num">Tahsilat</th><th class="num">Bakiye</th></tr></thead>
         <tbody>
-          ${txs.map(t => {
-            run += (t.type === 'borc' ? Number(t.amount) : -Number(t.amount));
-            const txItems = getTxItems(t);
-            const descCell = txItems
-              ? `<div style="font-weight:800">${esc(t.docNo || 'Satış Faturası')}</div>` + txItems.map(it => `<div style="font-size:7.8px;color:#333;padding-left:3px;line-height:1.25">• ${esc(it.name)} (${it.qty} ad.) — ${fmtMoney(it.qty * it.price, cur)}</div>`).join('')
-              : esc(t.desc || '-');
-            return `<tr>
-              <td style="white-space:nowrap;vertical-align:top">${fmtDateTR(t.date)}</td>
-              <td style="vertical-align:top">${descCell}</td>
-              <td class="num" style="vertical-align:top">${t.type==='borc' ? fmtMoney(t.amount, cur) : '-'}</td>
-              <td class="num" style="vertical-align:top">${t.type==='tahsilat' ? fmtMoney(t.amount, cur) : '-'}</td>
-              <td class="num" style="vertical-align:top"><b>${fmtMoney(run, cur)}</b></td>
-            </tr>`;
-          }).join('')}
+          ${rowsHtml.join('')}
         </tbody>
       </table></div>
       <div style="margin-left:auto;max-width:240px;font-size:12px;margin-top:8px">
@@ -3138,39 +3178,133 @@ window.onerror = function(msg, src, line) {
       render();
       showToast(type === 'borc' ? 'Borç işlendi' : 'Tahsilat kaydedildi');
     },
+    renderEditTxItemsHTML(cur) {
+      return editTxState.items.map((it, idx) => `
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px;margin-bottom:6px">
+          <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">
+            <input class="input" style="padding:5px 7px;font-size:12px" value="${esc(it.name)}" placeholder="Ürün / kalem adı" oninput="App.updateEditTxItem(${idx},'name',this.value)">
+            <button class="btn btn-xs" style="color:var(--red)" onclick="App.removeEditTxItem(${idx})" title="Kalemi sil">✕</button>
+          </div>
+          <div style="display:grid;grid-template-columns:70px 1fr auto;gap:5px;align-items:center">
+            <input type="number" min="1" step="1" class="input" style="padding:5px 7px;font-size:12px" value="${it.qty}" placeholder="Adet" oninput="App.updateEditTxItem(${idx},'qty',this.value)">
+            <input type="number" step="0.01" class="input" style="padding:5px 7px;font-size:12px" value="${it.price}" placeholder="Birim Fiyat (${curSym(cur)})" oninput="App.updateEditTxItem(${idx},'price',this.value)">
+            <div style="font-weight:800;font-size:12px;white-space:nowrap;text-align:right;min-width:68px" id="edItemSum_${idx}">${fmtMoney((Number(it.qty)||0)*(Number(it.price)||0), cur)}</div>
+          </div>
+        </div>
+      `).join('');
+    },
+    updateEditTxItem(idx, field, val) {
+      const it = editTxState.items[idx];
+      if (!it) return;
+      if (field === 'name') it.name = val;
+      else it[field] = parseFloat(val) || 0;
+      const cur = editTxState.currency || state.currency;
+      const lineEl = document.getElementById('edItemSum_' + idx);
+      if (lineEl) lineEl.textContent = fmtMoney((Number(it.qty)||0) * (Number(it.price)||0), cur);
+      const total = editTxState.items.reduce((s, x) => s + ((Number(x.qty)||0) * (Number(x.price)||0)), 0);
+      const totEl = document.getElementById('edTxItemsTotal');
+      if (totEl) totEl.textContent = fmtMoney(total, cur);
+    },
+    addEditTxItem() {
+      editTxState.items.push({ name: '', qty: 1, price: 0 });
+      const box = document.getElementById('edTxItemsBox');
+      if (box) box.innerHTML = this.renderEditTxItemsHTML(editTxState.currency);
+    },
+    removeEditTxItem(idx) {
+      if (editTxState.items.length <= 1) return showToast('En az 1 kalem kalmalıdır');
+      editTxState.items.splice(idx, 1);
+      const box = document.getElementById('edTxItemsBox');
+      if (box) box.innerHTML = this.renderEditTxItemsHTML(editTxState.currency);
+      const total = editTxState.items.reduce((s, x) => s + ((Number(x.qty)||0) * (Number(x.price)||0)), 0);
+      const totEl = document.getElementById('edTxItemsTotal');
+      if (totEl) totEl.textContent = fmtMoney(total, editTxState.currency);
+    },
     openEditTxModal(txId) {
       const f = firm();
       const t = f.transactions.find(x => x.id === txId);
       if (!t) return;
-      openModal(`
-        <div class="modal-head">
-          <div class="modal-title">✏️ Hareket Düzenle</div>
-          <button class="modal-x" onclick="App.closeModal()">✕</button>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>Tutar (${curSym(t.currency)})</label><input type="number" step="0.01" class="input" id="edTxAmt" value="${t.amount}"></div>
+      const txItems = getTxItems(t);
+      if (txItems && txItems.length) {
+        editTxState = {
+          txId,
+          currency: t.currency || state.currency,
+          items: txItems.map(i => ({ name: i.name || '', qty: Number(i.qty) || 1, price: Number(i.price) || 0 }))
+        };
+        const sum = editTxState.items.reduce((s, x) => s + (x.qty * x.price), 0);
+        openModal(`
+          <div class="modal-head">
+            <div class="modal-title">✏️ Kalem Kalem Düzenle ${t.docNo ? '(' + esc(t.docNo) + ')' : ''}</div>
+            <button class="modal-x" onclick="App.closeModal()">✕</button>
+          </div>
           <div class="field"><label>Tarih</label><input type="date" class="input" id="edTxDate" value="${t.date || todayISO()}"></div>
-        </div>
-        <div class="field"><label>Açıklama</label><input class="input" id="edTxDesc" value="${esc(t.desc || '')}"></div>
-        <div class="btn-row" style="margin-bottom:0">
-          <button class="btn" onclick="App.closeModal()">İptal</button>
-          <button class="btn btn-primary" onclick="App.saveEditTx('${txId}')">Güncelle</button>
-        </div>
-      `, true);
+          <div class="card-title" style="margin-bottom:4px">FATURA / HAREKET KALEMLERİ</div>
+          <div id="edTxItemsBox">${this.renderEditTxItemsHTML(editTxState.currency)}</div>
+          <button class="btn btn-sm" style="width:100%;margin-bottom:8px" onclick="App.addEditTxItem()">+ Yeni Kalem Ekle</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--surface-2);border-radius:8px;font-weight:900;font-size:13.5px;margin-bottom:10px">
+            <span>TOPLAM TUTAR</span>
+            <span id="edTxItemsTotal">${fmtMoney(sum, editTxState.currency)}</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:0">
+            <button class="btn" onclick="App.closeModal()">İptal</button>
+            <button class="btn btn-primary" onclick="App.saveEditTx('${txId}')">💾 Güncelle</button>
+          </div>
+        `, true);
+      } else {
+        editTxState = { txId: '', items: [] };
+        openModal(`
+          <div class="modal-head">
+            <div class="modal-title">✏️ Hareket Düzenle</div>
+            <button class="modal-x" onclick="App.closeModal()">✕</button>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Tutar (${curSym(t.currency)})</label><input type="number" step="0.01" class="input" id="edTxAmt" value="${t.amount}"></div>
+            <div class="field"><label>Tarih</label><input type="date" class="input" id="edTxDate" value="${t.date || todayISO()}"></div>
+          </div>
+          <div class="field"><label>Açıklama</label><input class="input" id="edTxDesc" value="${esc(t.desc || '')}"></div>
+          <div class="btn-row" style="margin-bottom:0">
+            <button class="btn" onclick="App.closeModal()">İptal</button>
+            <button class="btn btn-primary" onclick="App.saveEditTx('${txId}')">Güncelle</button>
+          </div>
+        `, true);
+      }
     },
     saveEditTx(txId) {
       const f = firm();
       const t = f.transactions.find(x => x.id === txId);
       if (!t) return;
-      const amt = parseFloat(document.getElementById('edTxAmt').value);
-      if (!amt || amt <= 0) return showToast('Geçerli tutar girin');
-      t.amount = amt;
-      t.date = document.getElementById('edTxDate').value || t.date;
-      t.desc = document.getElementById('edTxDesc').value.trim();
+      if (editTxState.txId === txId && editTxState.items.length) {
+        const cleanItems = editTxState.items
+          .map(i => ({ name: (i.name || '').trim(), qty: Number(i.qty) || 1, price: Number(i.price) || 0 }))
+          .filter(i => i.name && i.price > 0);
+        if (!cleanItems.length) return showToast('En az 1 geçerli kalem ve fiyat girin');
+        const rawSum = cleanItems.reduce((s, i) => s + (i.qty * i.price), 0);
+        t.date = document.getElementById('edTxDate').value || t.date;
+        t.items = cleanItems;
+        t.amount = rawSum;
+        if (t.docNo) {
+          const inv = f.invoices.find(x => x.no === t.docNo);
+          if (inv) {
+            const calc = calcKdv(rawSum, inv.kdvEnabled, inv.kdvMode, inv.kdvRate);
+            inv.items = cleanItems.slice();
+            inv.date = t.date;
+            inv.subtotal = calc.subtotal;
+            inv.kdvAmount = calc.kdv;
+            inv.total = calc.total;
+            t.amount = calc.total;
+          }
+        }
+        editTxState = { txId: '', items: [] };
+      } else {
+        const amt = parseFloat(document.getElementById('edTxAmt').value);
+        if (!amt || amt <= 0) return showToast('Geçerli tutar girin');
+        t.amount = amt;
+        t.date = document.getElementById('edTxDate').value || t.date;
+        t.desc = document.getElementById('edTxDesc').value.trim();
+      }
       saveState();
       closeModal();
       render();
-      showToast('Hareket güncellendi');
+      showToast('Hareket ve kalemler güncellendi');
     },
     deleteTx(txId) {
       const f = firm();
