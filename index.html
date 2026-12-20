@@ -406,6 +406,65 @@ button { cursor: pointer; }
   letter-spacing: 0.8px;
   margin-top: 1px;
 }
+/* Black Retro LCD */
+.clock-card.style-lcd-black {
+  background: linear-gradient(180deg, #1b1e23, #0f1114);
+  border-color: #2f353d;
+  color: #d7dee6;
+}
+.clock-card.style-lcd-black .lcd-frame {
+  background: #0a0d10;
+  border-color: #3a424d;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.75);
+}
+.clock-card.style-lcd-black .lcd-ghost { color: rgba(205, 225, 240, 0.08); }
+.clock-card.style-lcd-black .lcd-real { color: #e8f4ff; text-shadow: 0 0 8px rgba(170,220,255,0.45); }
+.clock-card.style-lcd-black .lcd-sub { color: #9eb5c9; }
+
+/* Amber / Krem Defter Retro LCD */
+.clock-card.style-lcd-amber {
+  background: linear-gradient(180deg, #3a291c, #241911);
+  border-color: #705136;
+  color: #f6e7d2;
+}
+.clock-card.style-lcd-amber .lcd-frame {
+  background: #2b1d0e;
+  border-color: #c58b3c;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.65);
+}
+.clock-card.style-lcd-amber .lcd-ghost { color: rgba(255, 196, 92, 0.1); }
+.clock-card.style-lcd-amber .lcd-real { color: #ffc857; text-shadow: 0 0 8px rgba(255,190,70,0.45); }
+.clock-card.style-lcd-amber .lcd-sub { color: #e3b266; }
+
+/* Emerald / Indiglo Retro LCD */
+.clock-card.style-lcd-emerald {
+  background: linear-gradient(180deg, #122922, #0b1a16);
+  border-color: #255748;
+  color: #d6f5ea;
+}
+.clock-card.style-lcd-emerald .lcd-frame {
+  background: #07221b;
+  border-color: #2d7a63;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.7);
+}
+.clock-card.style-lcd-emerald .lcd-ghost { color: rgba(72, 245, 190, 0.09); }
+.clock-card.style-lcd-emerald .lcd-real { color: #4ff5be; text-shadow: 0 0 8px rgba(79,245,190,0.45); }
+.clock-card.style-lcd-emerald .lcd-sub { color: #8adbc0; }
+
+/* Bordo / Ruby Retro LCD */
+.clock-card.style-lcd-bordo {
+  background: linear-gradient(180deg, #42141e, #290b12);
+  border-color: #782638;
+  color: #fce4e8;
+}
+.clock-card.style-lcd-bordo .lcd-frame {
+  background: #24080e;
+  border-color: #b8334a;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.7);
+}
+.clock-card.style-lcd-bordo .lcd-ghost { color: rgba(255, 120, 145, 0.1); }
+.clock-card.style-lcd-bordo .lcd-real { color: #ff7a93; text-shadow: 0 0 8px rgba(255,110,138,0.5); }
+.clock-card.style-lcd-bordo .lcd-sub { color: #e89eab; }
 .flip-row { display: inline-flex; align-items: center; gap: 4px; }
 .flip-box {
   background: #23272f;
@@ -833,8 +892,8 @@ body.theme-dark .b-amber { color: #f4c678; }
   overflow-y: auto;
   background: var(--surface);
   color: var(--text);
-  border-radius: 15px;
-  padding: 13px;
+  border-radius: 14px;
+  padding: 10px;
   box-shadow: 0 10px 34px rgba(0,0,0,0.32);
   border: 1px solid var(--border);
 }
@@ -897,39 +956,60 @@ body.theme-dark .b-amber { color: #f4c678; }
   background: #ffffff;
   color: #1a1a1a;
   border: 1px solid #d4d4d4;
-  border-radius: 9px;
-  padding: 14px;
-  font-size: 11.5px;
-  line-height: 1.4;
+  border-radius: 8px;
+  padding: 9px;
+  font-size: 10px;
+  line-height: 1.32;
   box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+  width: 100%;
+  overflow-x: hidden;
 }
 .a4-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   border-bottom: 2px solid #2b1e16;
-  padding-bottom: 8px;
-  margin-bottom: 10px;
-  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.a4-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .a4-table {
   width: 100%;
   border-collapse: collapse;
-  margin: 8px 0;
-  font-size: 11px;
+  margin: 6px 0;
+  font-size: 9.5px;
 }
 .a4-table th {
   background: #2b1e16;
   color: #fff;
-  padding: 5px 6px;
+  padding: 4px 4px;
   text-align: left;
-  font-size: 10.5px;
+  font-size: 9px;
+  white-space: nowrap;
 }
 .a4-table td {
-  padding: 5px 6px;
+  padding: 4px 4px;
   border-bottom: 1px solid #e5e5e5;
+  word-break: break-word;
 }
-.a4-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.a4-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.a4-table.ekstre-tbl { table-layout: fixed; }
+.a4-table.ekstre-tbl th, .a4-table.ekstre-tbl td {
+  padding: 3px 2px;
+  font-size: 8.3px;
+  letter-spacing: -0.2px;
+}
+.a4-table.ekstre-tbl th:nth-child(1), .a4-table.ekstre-tbl td:nth-child(1) { width: 16%; }
+.a4-table.ekstre-tbl th:nth-child(2), .a4-table.ekstre-tbl td:nth-child(2) { width: 33%; }
+.a4-table.ekstre-tbl th:nth-child(3), .a4-table.ekstre-tbl td:nth-child(3) { width: 17%; }
+.a4-table.ekstre-tbl th:nth-child(4), .a4-table.ekstre-tbl td:nth-child(4) { width: 17%; }
+.a4-table.ekstre-tbl th:nth-child(5), .a4-table.ekstre-tbl td:nth-child(5) { width: 17%; }
 
 /* AI Assistant Chat */
 .ai-messages {
@@ -1102,7 +1182,11 @@ window.onerror = function(msg, src, line) {
     '6. 3D Flip Masa Saati',
     '7. İsviçre İstasyon',
     '8. Neon Siber Saat',
-    '9. Altın Lüks Kadran'
+    '9. Altın Lüks Kadran',
+    '10. Siyah Retro LCD',
+    '11. Kehribar Retro LCD',
+    '12. Zümrüt Retro LCD',
+    '13. Bordo Retro LCD'
   ];
 
   function uid(prefix) {
@@ -1504,10 +1588,34 @@ window.onerror = function(msg, src, line) {
     } else if (idx === 7) {
       cardClass += ' style-neon';
       inner = `<div class="neon-time">${hh}:${mm}:${ss}</div>`;
-    } else {
+    } else if (idx === 8) {
       cardClass += ' style-gold';
       inner = `<div class="gold-time">${hh}:${mm}:${ss}</div>
         <div style="font-size:10.5px;color:#d8b365;letter-spacing:1.4px;margin-top:2px">${esc(firm().name)}</div>`;
+    } else if (idx === 9) {
+      cardClass += ' style-lcd-black';
+      inner = `<div class="lcd-frame">
+          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp; ${dStr}</div>
+        </div>`;
+    } else if (idx === 10) {
+      cardClass += ' style-lcd-amber';
+      inner = `<div class="lcd-frame">
+          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp; ${dStr}</div>
+        </div>`;
+    } else if (idx === 11) {
+      cardClass += ' style-lcd-emerald';
+      inner = `<div class="lcd-frame">
+          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp; ${dStr}</div>
+        </div>`;
+    } else {
+      cardClass += ' style-lcd-bordo';
+      inner = `<div class="lcd-frame">
+          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp; ${dStr}</div>
+        </div>`;
     }
 
     return `<div class="${cardClass}" id="clockWidget">
@@ -1747,8 +1855,8 @@ window.onerror = function(msg, src, line) {
 
       <div class="card" style="padding:10px">
         <div class="grid-2" style="margin-bottom:6px">
-          <input type="date" class="input" value="${esc(ekstreFrom)}" placeholder="Başlangıç" onchange="App.setEkstreFilter('from', this.value)">
-          <input type="date" class="input" value="${esc(ekstreTo)}" placeholder="Bitiş" onchange="App.setEkstreFilter('to', this.value)">
+          <input type="date" class="input" value="${esc(ekstreFrom || todayISO())}" onchange="App.setEkstreFilter('from', this.value)">
+          <input type="date" class="input" value="${esc(ekstreTo || todayISO())}" onchange="App.setEkstreFilter('to', this.value)">
         </div>
         <input type="search" class="input" placeholder="🔍 Hareket açıklaması ara..." value="${esc(ekstreSearch)}" oninput="App.setEkstreFilter('q', this.value)">
       </div>
@@ -2403,14 +2511,14 @@ window.onerror = function(msg, src, line) {
         <div style="font-size:14px;font-weight:900">${esc(c.name)}</div>
         ${c.phone ? `<div style="font-size:11px;color:#555;margin-top:2px">Tel: ${esc(c.phone)}</div>` : ''}
       </div>
-      <table class="a4-table">
+      <div class="a4-table-wrap"><table class="a4-table ekstre-tbl">
         <thead><tr><th>Tarih</th><th>Açıklama / Kalemler</th><th class="num">Borç</th><th class="num">Tahsilat</th><th class="num">Bakiye</th></tr></thead>
         <tbody>
           ${txs.map(t => {
             run += (t.type === 'borc' ? Number(t.amount) : -Number(t.amount));
             const txItems = getTxItems(t);
             const descCell = txItems
-              ? `<div style="font-weight:800">${esc(t.docNo || 'Satış Faturası')}</div>` + txItems.map(it => `<div style="font-size:10px;color:#333;padding-left:4px">• ${esc(it.name)} (${it.qty} ad.) — ${fmtMoney(it.qty * it.price, cur)}</div>`).join('')
+              ? `<div style="font-weight:800">${esc(t.docNo || 'Satış Faturası')}</div>` + txItems.map(it => `<div style="font-size:7.8px;color:#333;padding-left:3px;line-height:1.25">• ${esc(it.name)} (${it.qty} ad.) — ${fmtMoney(it.qty * it.price, cur)}</div>`).join('')
               : esc(t.desc || '-');
             return `<tr>
               <td style="white-space:nowrap;vertical-align:top">${fmtDateTR(t.date)}</td>
@@ -2421,8 +2529,8 @@ window.onerror = function(msg, src, line) {
             </tr>`;
           }).join('')}
         </tbody>
-      </table>
-      <div style="margin-left:auto;max-width:240px;font-size:12.5px;margin-top:8px">
+      </table></div>
+      <div style="margin-left:auto;max-width:240px;font-size:12px;margin-top:8px">
         <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Toplam Borç:</span><span>${fmtMoney(st.borc, cur)}</span></div>
         <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Toplam Tahsilat:</span><span>${fmtMoney(st.tahsilat, cur)}</span></div>
         <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:2px solid #2b1e16;font-weight:900;font-size:14px"><span>KALAN BAKİYE:</span><span>${fmtMoney(st.balance, cur)}</span></div>
@@ -3041,7 +3149,7 @@ window.onerror = function(msg, src, line) {
         </div>
         <div class="grid-2">
           <div class="field"><label>Tutar (${curSym(t.currency)})</label><input type="number" step="0.01" class="input" id="edTxAmt" value="${t.amount}"></div>
-          <div class="field"><label>Tarih</label><input type="date" class="input" id="edTxDate" value="${t.date}"></div>
+          <div class="field"><label>Tarih</label><input type="date" class="input" id="edTxDate" value="${t.date || todayISO()}"></div>
         </div>
         <div class="field"><label>Açıklama</label><input class="input" id="edTxDesc" value="${esc(t.desc || '')}"></div>
         <div class="btn-row" style="margin-bottom:0">
