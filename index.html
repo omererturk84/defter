@@ -2948,7 +2948,7 @@ window.onerror = function(msg, src, line) {
     a.href = URL.createObjectURL(file);
     a.download = file.name;
     a.click();
-    showToast('PDF indirildi: ' + file.name + ' (WhatsApp'tan dosya olarak ekleyebilirsin)');
+    showToast('PDF indirildi: ' + file.name + ' (WhatsApp\'tan dosya olarak ekleyebilirsin)');
   }
 
   // Offline Smart Command Parser + Gemini Integration
@@ -4241,7 +4241,7 @@ window.onerror = function(msg, src, line) {
         const file = new File([jsonStr], fileName, { type: 'application/json' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ title: 'Defter Yedek', text: 'ERTÜRK BİLGİSAYAR Defter Yedeği', files: [file] });
-          showToast('✅ Yedek paylaşıldı / Drive'a gönderildi');
+          showToast('✅ Yedek paylaşıldı / Drive\'a gönderildi');
           return;
         }
       } catch (e) {
