@@ -26,9 +26,9 @@
   --blue-bg: #eaf2fc;
   --radius: 11px;
   --shadow: 0 1px 6px rgba(43, 30, 22, 0.05);
-  --grid-width: 96%;
   --tile-gap: 6px;
   --tile-radius: 11px;
+  --tile-aspect: 0.92;
   --tile-font-scale: 1;
 }
 
@@ -474,14 +474,14 @@ body.theme-dark .q-pill.masraf { color: #f0be73; }
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--tile-gap);
-  width: var(--grid-width);
-  margin: 0 auto 7px;
+  width: 100%;
+  margin: 0 0 7px;
 }
 .menu-tile {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--tile-radius);
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1 / var(--tile-aspect);
   padding: 5px 4px;
   display: flex;
   flex-direction: column;
@@ -1129,7 +1129,8 @@ window.onerror = function(msg, src, line) {
       usdRate: 51.39,
       defaultKdvRate: 20,
       geminiApiKey: '',
-      geminiModel: 'gemini-2.5-flash',
+      geminiModel: 'gemini-3-flash-preview',
+      aiVoiceEnabled: true,
       aiHistory: [
         { role: 'bot', text: 'Merhaba! "SP Gıda 5000 tahsilat", "SP Gıda 1500 borç yaz" veya "250 TL kargo masrafı" gibi komutları yazabilir ya da konuşabilirsin.' }
       ],
@@ -1146,7 +1147,8 @@ window.onerror = function(msg, src, line) {
       const merged = Object.assign(def, parsed);
       if (!Array.isArray(merged.firms) || !merged.firms.length) merged.firms = [createSeedFirm()];
       if (!merged.firms.some(f => f.id === merged.activeFirmId)) merged.activeFirmId = merged.firms[0].id;
-      if (!parsed.v6SlimApplied) { merged.tileScale = 96; merged.tileFontScale = 100; merged.v6SlimApplied = true; }
+      if (!parsed.v6SlimApplied) { merged.tileScale = 100; merged.tileFontScale = 100; merged.v6SlimApplied = true; }
+      if (typeof merged.aiVoiceEnabled === 'undefined') merged.aiVoiceEnabled = true;
       return merged;
     } catch (e) {
       return defaultState();
@@ -1192,13 +1194,13 @@ window.onerror = function(msg, src, line) {
 
   function applyThemeAndScale() {
     document.body.className = state.theme === 'cream' ? '' : ('theme-' + state.theme);
-    const sc = Math.max(75, Math.min(135, Number(state.tileScale) || 95));
+    const sc = Math.max(75, Math.min(135, Number(state.tileScale) || 100));
     const fsc = Math.max(85, Math.min(135, Number(state.tileFontScale) || 100));
-    // True squares! Width scales from 76% (small, compact squares) to 100% (full width, tight gaps)
-    const widthPct = Math.round(76 + ((sc - 75) / 60) * 24);
+    // Grid stays 100% flush with page edges; aspect ratio & gap scale smoothly
+    const aspect = (0.72 + ((sc - 75) / 60) * 0.34).toFixed(3);
     const gapPx = Math.max(2, Math.round(9 - ((sc - 75) / 60) * 7));
     const radPx = Math.max(8, Math.round(13 - ((sc - 75) / 60) * 4));
-    document.documentElement.style.setProperty('--grid-width', widthPct + '%');
+    document.documentElement.style.setProperty('--tile-aspect', aspect);
     document.documentElement.style.setProperty('--tile-gap', gapPx + 'px');
     document.documentElement.style.setProperty('--tile-radius', radPx + 'px');
     document.documentElement.style.setProperty('--tile-font-scale', (fsc / 100).toFixed(3));
@@ -1606,8 +1608,8 @@ window.onerror = function(msg, src, line) {
 
       <div class="card" style="padding:10px">
         <div class="grid-2" style="margin-bottom:6px">
-          <input type="date" class="input" value="${esc(ekstreFrom)}" onchange="App.setEkstreFilter('from', this.value)">
-          <input type="date" class="input" value="${esc(ekstreTo)}" onchange="App.setEkstreFilter('to', this.value)">
+          <input type="date" class="input" value="${esc(ekstreFrom || todayISO())}" onchange="App.setEkstreFilter('from', this.value)">
+          <input type="date" class="input" value="${esc(ekstreTo || todayISO())}" onchange="App.setEkstreFilter('to', this.value)">
         </div>
         <input type="search" class="input" placeholder="🔍 Hareket açıklaması ara..." value="${esc(ekstreSearch)}" oninput="App.setEkstreFilter('q', this.value)">
       </div>
@@ -1652,8 +1654,8 @@ window.onerror = function(msg, src, line) {
           <div class="item-top">
             <div class="item-main">
               <div class="item-customer">
-                <span class="badge ${inv.kind === 'satis' ? 'b-green' : 'b-amber'}">${inv.kind === 'satis' ? 'SATIŞ' : 'ALIŞ'}</span>
                 <span>${esc(inv.customerName)}</span>
+                <span class="badge ${inv.kind === 'satis' ? 'b-green' : 'b-amber'}">${inv.kind === 'satis' ? 'SATIŞ' : 'ALIŞ'}</span>
               </div>
               <div class="item-meta">${esc(inv.no)} • ${fmtDateTR(inv.date)}</div>
             </div>
@@ -1693,8 +1695,8 @@ window.onerror = function(msg, src, line) {
           <div class="item-top">
             <div class="item-main">
               <div class="item-customer">
-                <span class="badge ${k.type === 'in' ? 'b-green' : 'b-red'}">${esc(k.category || (k.type === 'in' ? 'Giriş' : 'Çıkış'))}</span>
                 <span>${esc(k.customerName || k.category || (k.type === 'in' ? 'Nakit Giriş' : 'Masraf'))}</span>
+                <span class="badge ${k.type === 'in' ? 'b-green' : 'b-red'}">${esc(k.category || (k.type === 'in' ? 'Giriş' : 'Çıkış'))}</span>
               </div>
               <div class="item-meta">${fmtDateTR(k.date)} ${k.time || ''}${k.desc ? ' • <span style="color:var(--text)">' + esc(k.desc) + '</span>' : ''}</div>
             </div>
@@ -1790,8 +1792,8 @@ window.onerror = function(msg, src, line) {
     return `
       <div class="card">
         <div class="grid-2" style="margin-bottom:8px">
-          <div><label style="font-size:10px;font-weight:800;color:var(--muted)">BAŞLANGIÇ</label><input type="date" class="input" value="${esc(movFrom)}" onchange="App.setMovDate('from', this.value)"></div>
-          <div><label style="font-size:10px;font-weight:800;color:var(--muted)">BİTİŞ</label><input type="date" class="input" value="${esc(movTo)}" onchange="App.setMovDate('to', this.value)"></div>
+          <div><label style="font-size:10px;font-weight:800;color:var(--muted)">BAŞLANGIÇ</label><input type="date" class="input" value="${esc(movFrom || todayISO())}" onchange="App.setMovDate('from', this.value)"></div>
+          <div><label style="font-size:10px;font-weight:800;color:var(--muted)">BİTİŞ</label><input type="date" class="input" value="${esc(movTo || todayISO())}" onchange="App.setMovDate('to', this.value)"></div>
         </div>
         <div class="chip-row">
           <button class="chip ${movFilter==='all'?'active':''}" onclick="App.setMovFilter('all')">Tüm Tarih</button>
@@ -1809,7 +1811,7 @@ window.onerror = function(msg, src, line) {
         <div class="item-card">
           <div class="item-top">
             <div class="item-main">
-              <div class="item-customer"><span class="badge ${u.badgeCls}">${u.badge}</span><span>${esc(u.title)}</span></div>
+              <div class="item-customer"><span>${esc(u.title)}</span><span class="badge ${u.badgeCls}">${u.badge}</span></div>
               <div class="item-meta">${fmtDateTR(u.date)} ${u.time}${u.desc ? ' • <span style="color:var(--text)">' + esc(u.desc) + '</span>' : ''}</div>
             </div>
             <div class="item-amount ${u.sign > 0 ? 't-green' : 't-red'}">${u.sign > 0 ? '+' : '-'}${fmtMoney(u.amount)}</div>
@@ -2009,7 +2011,9 @@ window.onerror = function(msg, src, line) {
         <div class="field"><label>Gemini API Anahtarı (İsteğe Bağlı)</label><input type="password" class="input" id="setGeminiKey" value="${esc(state.geminiApiKey || '')}" placeholder="AIza..."></div>
         <div class="field"><label>Gemini Modeli</label>
           <select class="input" id="setGeminiModel">
-            <option value="gemini-2.5-flash" ${state.geminiModel==='gemini-2.5-flash'?'selected':''}>gemini-2.5-flash (Önerilen)</option>
+            <option value="gemini-3-flash-preview" ${state.geminiModel==='gemini-3-flash-preview'?'selected':''}>gemini-3-flash-preview (Yeni - Önerilen)</option>
+            <option value="gemini-3-pro-preview" ${state.geminiModel==='gemini-3-pro-preview'?'selected':''}>gemini-3-pro-preview (Yeni - Pro)</option>
+            <option value="gemini-2.5-flash" ${state.geminiModel==='gemini-2.5-flash'?'selected':''}>gemini-2.5-flash</option>
             <option value="gemini-2.5-pro" ${state.geminiModel==='gemini-2.5-pro'?'selected':''}>gemini-2.5-pro</option>
             <option value="gemini-2.0-flash" ${state.geminiModel==='gemini-2.0-flash'?'selected':''}>gemini-2.0-flash</option>
           </select>
@@ -2244,6 +2248,22 @@ window.onerror = function(msg, src, line) {
     return `Firma: ${f.name}, Para Birimi: ${state.currency}, Kasa: ${fmtMoney(tot.cashNet)}, Toplam Alacak: ${fmtMoney(tot.totalAlacak)}, Net Kâr: ${fmtMoney(tot.netProfit)}. Müşteriler: ${custs || 'yok'}.`;
   }
 
+  function speakText(text) {
+    if (!state.aiVoiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const clean = String(text || '').replace(/[*_#`•]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      const utt = new SpeechSynthesisUtterance(clean);
+      utt.lang = 'tr-TR';
+      utt.rate = 1.02;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const trVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('tr'));
+      if (trVoice) utt.voice = trVoice;
+      window.speechSynthesis.speak(utt);
+    } catch (e) {}
+  }
+
   async function askAiAssistant(promptText) {
     const text = (promptText || '').trim();
     if (!text) return;
@@ -2254,6 +2274,7 @@ window.onerror = function(msg, src, line) {
       state.aiHistory.push({ role: 'bot', text: 'Aşağıdaki işlemi onaylarsan hemen deftere işleyeceğim:', action: parsed });
       saveState();
       App.openAiModal();
+      speakText(parsed.summary + '. Onaylıyor musunuz?');
       return;
     }
 
@@ -2273,6 +2294,7 @@ window.onerror = function(msg, src, line) {
         const reply = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text)
           || (data.error && data.error.message) || 'Yanıt alınamadı.';
         state.aiHistory[state.aiHistory.length - 1] = { role: 'bot', text: reply };
+        speakText(reply);
       } catch (err) {
         state.aiHistory[state.aiHistory.length - 1] = { role: 'bot', text: 'Bağlantı hatası: ' + err.message };
       }
@@ -2286,6 +2308,7 @@ window.onerror = function(msg, src, line) {
       });
       saveState();
       App.openAiModal();
+      speakText(`Güncel özet. Kasa ${fmtMoney(tot.cashNet)}, toplam alacak ${fmtMoney(tot.totalAlacak)}, net kâr ${fmtMoney(tot.netProfit)}.`);
     }
   }
 
@@ -2422,32 +2445,80 @@ window.onerror = function(msg, src, line) {
 
     // AI Modal
     openAiModal() {
-      const msgs = state.aiHistory.slice(-20).map((m, idx) => {
+      const slice = state.aiHistory.slice(-20);
+      const msgs = slice.map((m, idx) => {
         let actHtml = '';
         if (m.action && pendingAiAction === m.action) {
           actHtml = `<div class="ai-confirm-card">
-            <div style="font-weight:800;font-size:13px;margin-bottom:7px">📌 ${esc(m.action.summary)}</div>
+            <div style="font-weight:800;font-size:12.5px;margin-bottom:6px">📌 ${esc(m.action.summary)}</div>
             <div style="display:flex;gap:6px">
               <button class="btn btn-xs btn-green" onclick="App.confirmAiAction()">✅ Onayla &amp; İşle</button>
               <button class="btn btn-xs" onclick="App.cancelAiAction()">İptal</button>
             </div>
           </div>`;
         }
-        return `<div class="ai-msg ${m.role}">${esc(m.text)}${actHtml}</div>`;
+        const replay = m.role === 'bot' ? ` <button style="border:none;background:transparent;padding:0 3px;font-size:12px" onclick="App.replayAiMsg(${idx})" title="Sesli Dinle">🔊</button>` : '';
+        return `<div class="ai-msg ${m.role}">${esc(m.text)}${replay}${actHtml}</div>`;
       }).join('');
       openModal(`
         <div class="modal-head">
           <div class="modal-title">🤖 Defter Asistanı</div>
-          <button class="modal-x" onclick="App.closeModal()">✕</button>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button class="btn btn-xs" onclick="App.toggleAiVoice()">${state.aiVoiceEnabled ? '🔊 Ses Açık' : '🔇 Ses Kapalı'}</button>
+            <button class="modal-x" onclick="App.closeModal()">✕</button>
+          </div>
         </div>
         <div class="ai-messages" id="aiMsgBox">${msgs}</div>
-        <div style="display:flex;gap:6px">
-          <input class="input" id="aiPromptInput" placeholder="Komut veya soru yazın..." onkeydown="if(event.key==='Enter') App.sendAiFromModal()">
+        <div style="display:flex;gap:5px;align-items:center">
+          <button class="btn btn-sm" id="btnAiModalMic" onclick="App.startAiModalMic()" title="Sesle Sor">🎤</button>
+          <input class="input" id="aiPromptInput" placeholder="Konuş veya yaz..." onkeydown="if(event.key==='Enter') App.sendAiFromModal()">
           <button class="btn btn-primary btn-sm" onclick="App.sendAiFromModal()">Gönder</button>
         </div>
       `);
       const box = document.getElementById('aiMsgBox');
       if (box) box.scrollTop = box.scrollHeight;
+    },
+    toggleAiVoice() {
+      state.aiVoiceEnabled = !state.aiVoiceEnabled;
+      if (!state.aiVoiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      saveState();
+      this.openAiModal();
+      showToast(state.aiVoiceEnabled ? 'Sesli yanıt açıldı' : 'Sesli yanıt kapatıldı');
+    },
+    replayAiMsg(sliceIdx) {
+      const slice = state.aiHistory.slice(-20);
+      const m = slice[sliceIdx];
+      if (m && m.text) {
+        const prev = state.aiVoiceEnabled;
+        state.aiVoiceEnabled = true;
+        speakText(m.text);
+        state.aiVoiceEnabled = prev;
+      }
+    },
+    startAiModalMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('Tarayıcı ses tanımayı desteklemiyor');
+      const btn = document.getElementById('btnAiModalMic');
+      const inp = document.getElementById('aiPromptInput');
+      try {
+        const rec = new SR();
+        rec.lang = 'tr-TR';
+        rec.interimResults = true;
+        rec.onstart = () => { if (btn) btn.style.background = '#e13c3c'; };
+        rec.onresult = (e) => {
+          let txt = '';
+          for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+          if (inp) inp.value = txt;
+          if (e.results[e.results.length - 1].isFinal && txt.trim()) {
+            setTimeout(() => App.sendAiFromModal(), 250);
+          }
+        };
+        rec.onerror = () => { if (btn) btn.style.background = ''; showToast('Mikrofon izni/HTTPS gerekir'); };
+        rec.onend = () => { if (btn) btn.style.background = ''; };
+        rec.start();
+      } catch (e) {
+        showToast('Mikrofon başlatılamadı');
+      }
     },
     sendAiFromModal() {
       const inp = document.getElementById('aiPromptInput');
@@ -3165,7 +3236,7 @@ window.onerror = function(msg, src, line) {
     },
 
     // Movements & Notes
-    setMovFilter(flt) { movFilter = flt; render(); },
+    setMovFilter(flt) { movFilter = flt; if (flt === 'all') { movFrom = ''; movTo = ''; } render(); },
     setMovDate(which, val) { if (which === 'from') movFrom = val; else movTo = val; render(); },
     setNoteFilter(flt) { noteCustomerFilter = flt; render(); },
     addNote() {
