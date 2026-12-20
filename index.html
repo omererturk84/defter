@@ -78,6 +78,58 @@ body.theme-forest {
   --border: #cde0d3;
 }
 
+body.theme-bordo {
+  --bg: #f9f1f2;
+  --surface: #ffffff;
+  --surface-2: #f1e1e4;
+  --header: #4a1520;
+  --header-text: #fff5f6;
+  --accent: #b8334a;
+  --accent-soft: #f7dce1;
+  --text: #331018;
+  --muted: #7a525b;
+  --border: #e6cfd4;
+}
+
+body.theme-lavender {
+  --bg: #f4f1fa;
+  --surface: #ffffff;
+  --surface-2: #e9e2f6;
+  --header: #2d1e4f;
+  --header-text: #f7f4ff;
+  --accent: #7b52c9;
+  --accent-soft: #e6dcf9;
+  --text: #24173f;
+  --muted: #675a82;
+  --border: #dad0ee;
+}
+
+body.theme-gold {
+  --bg: #faf6eb;
+  --surface: #fffdf7;
+  --surface-2: #f2e8cf;
+  --header: #3d2e14;
+  --header-text: #fff9ea;
+  --accent: #b8860b;
+  --accent-soft: #f5e6bc;
+  --text: #2e220d;
+  --muted: #786643;
+  --border: #e6d7b3;
+}
+
+body.theme-slate {
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --surface-2: #e0e5ec;
+  --header: #1e293b;
+  --header-text: #f8fafc;
+  --accent: #475569;
+  --accent-soft: #dbe3ec;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #cbd5e1;
+}
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   margin: 0; padding: 0;
@@ -950,15 +1002,27 @@ body.theme-dark .b-amber { color: #f4c678; }
 
 /* Print Styling */
 @media print {
-  body * { visibility: hidden !important; }
-  #printArea, #printArea * { visibility: visible !important; }
+  @page { size: A4 portrait; margin: 8mm; }
+  html, body { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  body > *:not(#printArea) { display: none !important; }
   #printArea {
-    position: fixed !important;
-    inset: 0 !important;
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
     background: #fff !important;
-    padding: 16px !important;
-    z-index: 9999 !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
+  #printArea .a4-paper {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    font-size: 10.5px !important;
+    line-height: 1.3 !important;
+  }
+  #printArea .a4-table th, #printArea .a4-table td { padding: 3.5px 5px !important; font-size: 10px !important; }
 }
 </style>
 </head>
@@ -977,6 +1041,7 @@ body.theme-dark .b-amber { color: #f4c678; }
     <div class="topbar-actions">
       <button class="icon-btn" id="btnQuickMic" onclick="App.triggerQuickMic()" title="Tek Dokunuşla Sesli Komut">🎤</button>
       <button class="icon-btn" onclick="App.openAiModal()" title="Yapay Zeka Asistanı">🤖</button>
+      <button class="icon-btn" onclick="App.quickBackup()" title="Tek Tıkla Tarih-Saat Yedek">💾</button>
       <button class="icon-btn" onclick="App.cycleTheme()" title="Tema Değiştir">🎨</button>
       <button class="icon-btn" onclick="App.navigate('settings')" title="Ayarlar">⚙️</button>
     </div>
@@ -1023,7 +1088,11 @@ window.onerror = function(msg, src, line) {
   'use strict';
 
   const STORAGE_KEY = 'defter_erturk_v5_clean';
-  const THEMES = ['cream', 'dark', 'ocean', 'forest'];
+  const THEMES = ['cream', 'dark', 'ocean', 'forest', 'bordo', 'lavender', 'gold', 'slate'];
+  const THEME_LABELS = {
+    cream: 'Krem Defter', dark: 'Gece Siyah', ocean: 'Okyanus Mavi', forest: 'Orman Yeşil',
+    bordo: 'Bordo Klasik', lavender: 'Lavanta Mor', gold: 'Altın Kum', slate: 'Antrasit Gri'
+  };
   const CLOCK_NAMES = [
     '1. Defter Teması',
     '2. Eski Zaman Gri LCD',
@@ -1131,6 +1200,7 @@ window.onerror = function(msg, src, line) {
       geminiApiKey: '',
       geminiModel: 'gemini-3-flash-preview',
       aiVoiceEnabled: true,
+      backupFolderName: 'DefterYedek',
       aiHistory: [
         { role: 'bot', text: 'Merhaba! "SP Gıda 5000 tahsilat", "SP Gıda 1500 borç yaz" veya "250 TL kargo masrafı" gibi komutları yazabilir ya da konuşabilirsin.' }
       ],
@@ -1149,6 +1219,7 @@ window.onerror = function(msg, src, line) {
       if (!merged.firms.some(f => f.id === merged.activeFirmId)) merged.activeFirmId = merged.firms[0].id;
       if (!parsed.v6SlimApplied) { merged.tileScale = 100; merged.tileFontScale = 100; merged.v6SlimApplied = true; }
       if (typeof merged.aiVoiceEnabled === 'undefined') merged.aiVoiceEnabled = true;
+      if (!merged.backupFolderName) merged.backupFolderName = 'DefterYedek';
       return merged;
     } catch (e) {
       return defaultState();
@@ -1166,6 +1237,10 @@ window.onerror = function(msg, src, line) {
   let movFilter = 'all';
   let movFrom = '';
   let movTo = '';
+  let movCustomer = 'all';
+  let movType = 'all';
+  let movSearch = '';
+  let pickedDirHandle = null;
   let noteCustomerFilter = 'all';
   let cartState = { mode: 'satis', items: [], kdvEnabled: false, kdvMode: 'dahil', kdvRate: 20 };
   let undoPayload = null;
@@ -1173,6 +1248,61 @@ window.onerror = function(msg, src, line) {
   let recognition = null;
   let isListening = false;
   let pendingAiAction = null;
+
+  // IndexedDB persistence for chosen backup folder (pick once, always save there)
+  const BackupDirStore = {
+    dbName: 'defter_backup_dir_db',
+    storeName: 'handles',
+    open() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB yok'));
+        const req = indexedDB.open(this.dbName, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(this.storeName)) db.createObjectStore(this.storeName);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async save(handle) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(this.storeName, 'readwrite');
+        tx.objectStore(this.storeName).put(handle, 'dir');
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+    async load() {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(this.storeName, 'readonly');
+        const req = tx.objectStore(this.storeName).get('dir');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async clear() {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(this.storeName, 'readwrite');
+        tx.objectStore(this.storeName).delete('dir');
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+  };
+
+  async function restoreSavedBackupDir() {
+    try {
+      const h = await BackupDirStore.load();
+      if (h) {
+        pickedDirHandle = h;
+        if (currentView === 'settings') render();
+      }
+    } catch (e) {}
+  }
 
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1287,6 +1417,15 @@ window.onerror = function(msg, src, line) {
       const kdv = sum * (r / 100);
       return { subtotal: sum, kdv: kdv, total: sum + kdv };
     }
+  }
+
+  function getTxItems(t) {
+    if (Array.isArray(t.items) && t.items.length) return t.items;
+    if (t.docNo) {
+      const inv = firm().invoices.find(i => i.no === t.docNo);
+      if (inv && Array.isArray(inv.items) && inv.items.length) return inv.items;
+    }
+    return null;
   }
 
   // Clock Renderer
@@ -1608,26 +1747,37 @@ window.onerror = function(msg, src, line) {
 
       <div class="card" style="padding:10px">
         <div class="grid-2" style="margin-bottom:6px">
-          <input type="date" class="input" value="${esc(ekstreFrom || todayISO())}" onchange="App.setEkstreFilter('from', this.value)">
-          <input type="date" class="input" value="${esc(ekstreTo || todayISO())}" onchange="App.setEkstreFilter('to', this.value)">
+          <input type="date" class="input" value="${esc(ekstreFrom)}" placeholder="Başlangıç" onchange="App.setEkstreFilter('from', this.value)">
+          <input type="date" class="input" value="${esc(ekstreTo)}" placeholder="Bitiş" onchange="App.setEkstreFilter('to', this.value)">
         </div>
         <input type="search" class="input" placeholder="🔍 Hareket açıklaması ara..." value="${esc(ekstreSearch)}" oninput="App.setEkstreFilter('q', this.value)">
       </div>
 
       <div class="card-title" style="padding-left:4px">HESAP HAREKETLERİ (${filtered.length})</div>
-      ${filtered.length ? filtered.map(t => `
-        <div class="item-card">
+      ${filtered.length ? filtered.map(t => {
+        const txItems = getTxItems(t);
+        const hasInv = !!(t.docNo && f.invoices.some(i => i.no === t.docNo));
+        const itemsHtml = txItems ? `<div style="margin-top:4px;padding:4px 6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:11px">
+          ${txItems.map(it => `<div style="display:flex;justify-content:space-between;gap:6px;padding:1.5px 0">
+            <span style="font-weight:700;color:var(--text)">• ${esc(it.name)}</span>
+            <span style="color:var(--muted);white-space:nowrap">${it.qty} ad. • ${fmtMoney(it.qty * it.price, t.currency)}</span>
+          </div>`).join('')}
+        </div>` : '';
+        return `
+        <div class="item-card" ${hasInv ? `style="cursor:pointer" onclick="App.openLinkedInvoice('${esc(t.docNo)}')"` : ''}>
           <div class="item-top">
             <div class="item-main">
               <div class="item-customer">
                 <span class="badge ${t.type === 'borc' ? 'b-red' : 'b-green'}">${t.type === 'borc' ? 'BORÇ / SATIŞ' : 'TAHSİLAT'}</span>
-                <span style="font-size:13.5px">${esc(t.desc || (t.type === 'borc' ? 'Borç kaydı' : 'Tahsilat'))}</span>
+                <span style="font-size:12.5px">${esc(txItems && t.docNo ? t.docNo : (t.desc || (t.type === 'borc' ? 'Borç kaydı' : 'Tahsilat')))}</span>
+                ${hasInv ? '<span class="badge b-blue">🧾 Faturayı Aç</span>' : ''}
               </div>
-              <div class="item-meta">📅 ${fmtDateTR(t.date)} ${t.time || ''} ${t.docNo ? '• ' + esc(t.docNo) : ''}</div>
+              <div class="item-meta">📅 ${fmtDateTR(t.date)} ${t.time || ''}</div>
+              ${itemsHtml}
             </div>
             <div class="item-amount ${t.type === 'borc' ? 't-red' : 't-green'}">${t.type === 'borc' ? '-' : '+'}${fmtMoney(t.amount)}</div>
           </div>
-          <div class="item-bottom">
+          <div class="item-bottom" onclick="event.stopPropagation()">
             <span>Yürüyen Bakiye: <b style="color:var(--text)">${fmtMoney(t.runningBalance)}</b></span>
             <span style="display:flex;gap:5px">
               <button class="btn btn-xs" onclick="App.openEditTxModal('${t.id}')">✏️ Düzenle</button>
@@ -1635,7 +1785,8 @@ window.onerror = function(msg, src, line) {
             </span>
           </div>
         </div>
-      `).join('') : '<div class="empty-state">Bu filtrede hareket yok.</div>'}
+      `;
+      }).join('') : '<div class="empty-state">Bu filtrede hareket yok.</div>'}
     `;
   }
 
@@ -1752,7 +1903,11 @@ window.onerror = function(msg, src, line) {
     f.transactions.filter(t => (t.currency || 'TRY') === cur).forEach(t => {
       unified.push({
         date: t.date, time: t.time || '00:00',
+        customerId: t.customerId || '',
+        docNo: t.docNo || '',
+        txItems: getTxItems(t),
         title: custMap[t.customerId] || 'Müşteri',
+        typeKey: t.type === 'borc' ? 'borc' : 'tahsilat',
         badge: t.type === 'borc' ? 'Borç / Satış' : 'Tahsilat',
         badgeCls: t.type === 'borc' ? 'b-red' : 'b-green',
         desc: t.desc || '',
@@ -1763,7 +1918,9 @@ window.onerror = function(msg, src, line) {
     f.cash.filter(k => (k.currency || 'TRY') === cur).forEach(k => {
       unified.push({
         date: k.date, time: k.time || '00:00',
+        customerId: k.customerId || '',
         title: k.customerName || k.category || 'Kasa',
+        typeKey: k.type === 'in' ? 'kasa_in' : 'masraf',
         badge: k.type === 'in' ? 'Kasa Giriş' : 'Masraf / Çıkış',
         badgeCls: k.type === 'in' ? 'b-green' : 'b-red',
         desc: (k.category ? k.category + ' • ' : '') + (k.desc || ''),
@@ -1772,52 +1929,103 @@ window.onerror = function(msg, src, line) {
       });
     });
 
+    const now = new Date();
     const today = todayISO();
-    const d7 = new Date(); d7.setDate(d7.getDate() - 7);
+    const d7 = new Date(now); d7.setDate(d7.getDate() - 7);
     const iso7 = d7.toISOString().slice(0, 10);
+    const d30 = new Date(now); d30.setDate(d30.getDate() - 30);
+    const iso30 = d30.toISOString().slice(0, 10);
     const monthPrefix = today.slice(0, 7);
+    const prevM = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const prevMonthPrefix = `${prevM.getFullYear()}-${String(prevM.getMonth() + 1).padStart(2, '0')}`;
+    const q = movSearch.trim().toLowerCase();
 
     const filtered = unified.filter(u => {
       if (movFilter === 'today' && u.date !== today) return false;
       if (movFilter === '7d' && u.date < iso7) return false;
+      if (movFilter === '30d' && u.date < iso30) return false;
       if (movFilter === 'month' && !u.date.startsWith(monthPrefix)) return false;
+      if (movFilter === 'prev_month' && !u.date.startsWith(prevMonthPrefix)) return false;
       if (movFrom && u.date < movFrom) return false;
       if (movTo && u.date > movTo) return false;
+      if (movCustomer !== 'all') {
+        if (movCustomer === 'general' && u.customerId) return false;
+        if (movCustomer !== 'general' && u.customerId !== movCustomer) return false;
+      }
+      if (movType !== 'all') {
+        if (movType === 'tahsilat' && !(u.typeKey === 'tahsilat' || u.typeKey === 'kasa_in')) return false;
+        if (movType === 'borc' && u.typeKey !== 'borc') return false;
+        if (movType === 'masraf' && u.typeKey !== 'masraf') return false;
+      }
+      if (q && !(u.title.toLowerCase().includes(q) || u.desc.toLowerCase().includes(q) || u.badge.toLowerCase().includes(q))) return false;
       return true;
     }).sort((a, b) => (b.date + ' ' + b.time).localeCompare(a.date + ' ' + a.time));
 
     const sumPlus = filtered.filter(x => x.sign > 0).reduce((s, x) => s + x.amount, 0);
     const sumMinus = filtered.filter(x => x.sign < 0).reduce((s, x) => s + x.amount, 0);
+    const hasFilter = movFilter !== 'all' || movFrom || movTo || movCustomer !== 'all' || movType !== 'all' || q;
 
     return `
       <div class="card">
-        <div class="grid-2" style="margin-bottom:8px">
-          <div><label style="font-size:10px;font-weight:800;color:var(--muted)">BAŞLANGIÇ</label><input type="date" class="input" value="${esc(movFrom || todayISO())}" onchange="App.setMovDate('from', this.value)"></div>
-          <div><label style="font-size:10px;font-weight:800;color:var(--muted)">BİTİŞ</label><input type="date" class="input" value="${esc(movTo || todayISO())}" onchange="App.setMovDate('to', this.value)"></div>
+        <div class="grid-2" style="margin-bottom:6px">
+          <div><label style="font-size:9.5px;font-weight:800;color:var(--muted)">FİRMA / CARİ</label>
+            <select class="input" onchange="App.setMovCustomer(this.value)">
+              <option value="all" ${movCustomer==='all'?'selected':''}>Tüm Firmalar</option>
+              <option value="general" ${movCustomer==='general'?'selected':''}>Genel / Masraf</option>
+              ${f.customers.map(c => `<option value="${c.id}" ${movCustomer===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label style="font-size:9.5px;font-weight:800;color:var(--muted)">İŞLEM TÜRÜ</label>
+            <select class="input" onchange="App.setMovType(this.value)">
+              <option value="all" ${movType==='all'?'selected':''}>Tüm İşlemler</option>
+              <option value="tahsilat" ${movType==='tahsilat'?'selected':''}>Tahsilat / Kasa Giriş</option>
+              <option value="borc" ${movType==='borc'?'selected':''}>Borç / Satış</option>
+              <option value="masraf" ${movType==='masraf'?'selected':''}>Masraf / Çıkış</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:6px">
+          <div><label style="font-size:9.5px;font-weight:800;color:var(--muted)">BAŞLANGIÇ</label><input type="date" class="input" value="${esc(movFrom || todayISO())}" onchange="App.setMovDate('from', this.value)"></div>
+          <div><label style="font-size:9.5px;font-weight:800;color:var(--muted)">BİTİŞ</label><input type="date" class="input" value="${esc(movTo || todayISO())}" onchange="App.setMovDate('to', this.value)"></div>
+        </div>
+        <div class="field" style="margin-bottom:6px">
+          <input type="search" class="input" value="${esc(movSearch)}" placeholder="🔍 Açıklama, fatura no veya kelime ara..." oninput="App.setMovSearch(this.value)">
         </div>
         <div class="chip-row">
-          <button class="chip ${movFilter==='all'?'active':''}" onclick="App.setMovFilter('all')">Tüm Tarih</button>
+          <button class="chip ${movFilter==='all'?'active':''}" onclick="App.setMovFilter('all')">Tümü</button>
           <button class="chip ${movFilter==='today'?'active':''}" onclick="App.setMovFilter('today')">Bugün</button>
           <button class="chip ${movFilter==='7d'?'active':''}" onclick="App.setMovFilter('7d')">Son 7 Gün</button>
+          <button class="chip ${movFilter==='30d'?'active':''}" onclick="App.setMovFilter('30d')">Son 1 Ay</button>
           <button class="chip ${movFilter==='month'?'active':''}" onclick="App.setMovFilter('month')">Bu Ay</button>
+          <button class="chip ${movFilter==='prev_month'?'active':''}" onclick="App.setMovFilter('prev_month')">Geçen Ay</button>
         </div>
-        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;padding-top:4px;border-top:1px dashed var(--border)">
-          <span>${filtered.length} kayıt</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;padding-top:4px;border-top:1px dashed var(--border)">
+          <span>${filtered.length} kayıt${hasFilter ? ' <button class="btn btn-xs" style="margin-left:4px" onclick="App.resetMovFilters()">✕ Temizle</button>' : ''}</span>
           <span class="t-green">+${fmtMoney(sumPlus)}</span>
           <span class="t-red">-${fmtMoney(sumMinus)}</span>
         </div>
       </div>
-      ${filtered.length ? filtered.map(u => `
-        <div class="item-card">
+      ${filtered.length ? filtered.map(u => {
+        const hasInv = !!(u.docNo && f.invoices.some(i => i.no === u.docNo));
+        const itemsHtml = u.txItems ? `<div style="margin-top:3px;padding:3px 6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:10.8px">
+          ${u.txItems.map(it => `<div style="display:flex;justify-content:space-between;gap:6px;padding:1px 0">
+            <span style="font-weight:700;color:var(--text)">• ${esc(it.name)}</span>
+            <span style="color:var(--muted);white-space:nowrap">${it.qty} ad. • ${fmtMoney(it.qty * it.price)}</span>
+          </div>`).join('')}
+        </div>` : '';
+        return `
+        <div class="item-card" ${hasInv ? `style="cursor:pointer" onclick="App.openLinkedInvoice('${esc(u.docNo)}')"` : ''}>
           <div class="item-top">
             <div class="item-main">
-              <div class="item-customer"><span>${esc(u.title)}</span><span class="badge ${u.badgeCls}">${u.badge}</span></div>
-              <div class="item-meta">${fmtDateTR(u.date)} ${u.time}${u.desc ? ' • <span style="color:var(--text)">' + esc(u.desc) + '</span>' : ''}</div>
+              <div class="item-customer"><span>${esc(u.title)}</span><span class="badge ${u.badgeCls}">${u.badge}</span>${hasInv ? '<span class="badge b-blue">🧾 Fatura</span>' : ''}</div>
+              <div class="item-meta">${fmtDateTR(u.date)} ${u.time}${(!u.txItems && u.desc) ? ' • <span style="color:var(--text)">' + esc(u.desc) + '</span>' : (u.docNo ? ' • ' + esc(u.docNo) : '')}</div>
+              ${itemsHtml}
             </div>
             <div class="item-amount ${u.sign > 0 ? 't-green' : 't-red'}">${u.sign > 0 ? '+' : '-'}${fmtMoney(u.amount)}</div>
           </div>
         </div>
-      `).join('') : '<div class="empty-state">Seçilen aralıkta hareket yok.</div>'}
+      `;
+      }).join('') : '<div class="empty-state">Seçilen filtreye uygun hareket bulunamadı.</div>'}
     `;
   }
 
@@ -1931,6 +2139,7 @@ window.onerror = function(msg, src, line) {
           </div>
           <div class="item-bottom">
             <span style="display:flex;gap:5px;flex-wrap:wrap">
+              <button class="btn btn-xs" onclick="App.openDocStudio('teklif','${q.id}')">✏️ Düzenle</button>
               <button class="btn btn-xs" onclick="App.previewDocA4('quote','${q.id}')">👁️ A4 Önizle</button>
               <button class="btn btn-xs" onclick="App.printDoc('quote','${q.id}')">📄 PDF</button>
               <button class="btn btn-xs" onclick="App.shareQuoteWhatsApp('${q.id}')">💬 WhatsApp</button>
@@ -1946,6 +2155,13 @@ window.onerror = function(msg, src, line) {
   function renderSettings() {
     const f = firm();
     return `
+      <div class="card">
+        <div class="card-title">TEMA SEÇİMİ (${THEMES.length} TEMA)</div>
+        <div class="chip-row" style="flex-wrap:wrap;margin-bottom:0">
+          ${THEMES.map(t => `<button class="chip ${state.theme===t?'active':''}" onclick="App.setTheme('${t}')">${THEME_LABELS[t]}</button>`).join('')}
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title">CANLI 3x3 KUTU &amp; YAZI ÖNİZLEME</div>
         <div class="menu-grid" style="margin-bottom:12px">
@@ -2022,10 +2238,24 @@ window.onerror = function(msg, src, line) {
       </div>
 
       <div class="card">
-        <div class="card-title">ÇEVRİMDIŞI YEDEKLEME &amp; DIŞA AKTARMA</div>
+        <div class="card-title">ÇEVRİMDIŞI YEDEKLEME &amp; KALICI KLASÖR</div>
+        <div class="field">
+          <label>Yedek Klasörü (Bir Kere Seç, Hep Oraya Yedeklesin)</label>
+          <div style="display:flex;gap:5px;align-items:center">
+            <input class="input" id="setBackupFolder" value="${esc(state.backupFolderName || 'DefterYedek')}" placeholder="DefterYedek" onchange="App.saveBackupFolder(this.value)">
+            <button class="btn btn-sm btn-primary" onclick="App.pickBackupDirectory()" title="Klasör Seç">📂 ${pickedDirHandle ? 'Değiştir' : 'Klasör Seç'}</button>
+            ${pickedDirHandle ? '<button class="btn btn-sm" style="color:var(--red)" onclick="App.clearBackupDirectory()" title="Klasörü Kaldır">✕</button>' : ''}
+          </div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.35">
+            ${pickedDirHandle
+              ? '✅ Kayıtlı Klasör: <b>' + esc(pickedDirHandle.name) + '</b> — Üstteki 💾 veya aşağıdaki butona basınca hep buraya <b>tarih-saatli</b> yedek alır.'
+              : '💡 Bilgisayarda/destekleyen tarayıcıda <b>Klasör Seç</b> ile bir kez klasör belirle (hafızada kalır). APK içinde <b>Belgeler/' + esc(state.backupFolderName || 'DefterYedek') + '</b> klasörüne kaydeder.'}
+          </div>
+        </div>
         <div class="btn-row">
-          <button class="btn btn-accent" onclick="App.exportJSON()">⬇️ JSON Yedek İndir</button>
-          <button class="btn" onclick="document.getElementById('importJsonInput').click()">⬆️ JSON Yedek Yükle</button>
+          <button class="btn btn-accent" onclick="App.exportJSON()">💾 Tarih-Saat Yedek Al</button>
+          <button class="btn" onclick="App.shareBackupFile()">📤 Paylaş / Drive</button>
+          <button class="btn" onclick="document.getElementById('importJsonInput').click()">⬆️ Yedek Yükle</button>
           <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="App.importJSON(this)">
         </div>
         <div class="btn-row" style="margin-bottom:0">
@@ -2153,37 +2383,49 @@ window.onerror = function(msg, src, line) {
     return `<div class="a4-paper">
       <div class="a4-header">
         <div>
-          <div style="font-size:15px;font-weight:900">${esc(f.name)}</div>
-          <div style="font-size:11px;color:#555">${esc(f.sub)} ${f.phone ? '• ' + esc(f.phone) : ''}</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="display:inline-flex;width:30px;height:30px;border-radius:7px;background:#2b1e16;color:#f3c87b;align-items:center;justify-content:center;font-weight:900;font-size:12px">${esc(f.short)}</span>
+            <div>
+              <div style="font-size:15px;font-weight:900">${esc(f.name)}</div>
+              <div style="font-size:11px;color:#555">${esc(f.sub)} ${f.phone ? '• ' + esc(f.phone) : ''}</div>
+            </div>
+          </div>
+          ${f.address ? `<div style="font-size:11px;color:#666;margin-top:4px">${esc(f.address)}</div>` : ''}
         </div>
         <div style="text-align:right">
-          <div style="font-size:14px;font-weight:900">CARİ HESAP EKSTRESİ</div>
+          <div style="font-size:14px;font-weight:900;color:#2b1e16">CARİ HESAP EKSTRESİ</div>
           <div style="font-size:11px;color:#555">Tarih: ${fmtDateTR(todayISO())}</div>
+          <div style="font-size:11px;color:#555">Para Birimi: ${cur}</div>
         </div>
       </div>
-      <div style="margin-bottom:10px;padding:8px;background:#f8f5ef;border-radius:7px;display:flex;justify-content:space-between">
-        <div><div style="font-size:10px;color:#666;font-weight:800">MÜŞTERİ / CARİ</div><div style="font-size:14px;font-weight:900">${esc(c.name)}</div></div>
-        <div style="text-align:right"><div style="font-size:10px;color:#666;font-weight:800">KALAN BAKİYE</div><div style="font-size:14px;font-weight:900">${fmtMoney(st.balance, cur)}</div></div>
+      <div style="margin-bottom:10px;padding:8px;background:#f8f5ef;border-radius:7px">
+        <div style="font-size:10px;color:#666;font-weight:800">SAYIN / FİRMA</div>
+        <div style="font-size:14px;font-weight:900">${esc(c.name)}</div>
+        ${c.phone ? `<div style="font-size:11px;color:#555;margin-top:2px">Tel: ${esc(c.phone)}</div>` : ''}
       </div>
       <table class="a4-table">
-        <thead><tr><th>Tarih</th><th>Açıklama</th><th class="num">Borç</th><th class="num">Tahsilat</th><th class="num">Bakiye</th></tr></thead>
+        <thead><tr><th>Tarih</th><th>Açıklama / Kalemler</th><th class="num">Borç</th><th class="num">Tahsilat</th><th class="num">Bakiye</th></tr></thead>
         <tbody>
           ${txs.map(t => {
             run += (t.type === 'borc' ? Number(t.amount) : -Number(t.amount));
+            const txItems = getTxItems(t);
+            const descCell = txItems
+              ? `<div style="font-weight:800">${esc(t.docNo || 'Satış Faturası')}</div>` + txItems.map(it => `<div style="font-size:10px;color:#333;padding-left:4px">• ${esc(it.name)} (${it.qty} ad.) — ${fmtMoney(it.qty * it.price, cur)}</div>`).join('')
+              : esc(t.desc || '-');
             return `<tr>
-              <td>${fmtDateTR(t.date)}</td>
-              <td>${esc(t.desc || '-')}</td>
-              <td class="num">${t.type==='borc' ? fmtMoney(t.amount, cur) : '-'}</td>
-              <td class="num">${t.type==='tahsilat' ? fmtMoney(t.amount, cur) : '-'}</td>
-              <td class="num"><b>${fmtMoney(run, cur)}</b></td>
+              <td style="white-space:nowrap;vertical-align:top">${fmtDateTR(t.date)}</td>
+              <td style="vertical-align:top">${descCell}</td>
+              <td class="num" style="vertical-align:top">${t.type==='borc' ? fmtMoney(t.amount, cur) : '-'}</td>
+              <td class="num" style="vertical-align:top">${t.type==='tahsilat' ? fmtMoney(t.amount, cur) : '-'}</td>
+              <td class="num" style="vertical-align:top"><b>${fmtMoney(run, cur)}</b></td>
             </tr>`;
           }).join('')}
         </tbody>
       </table>
-      <div style="display:flex;justify-content:flex-end;gap:18px;margin-top:8px;font-size:12px;font-weight:800">
-        <span>Toplam Borç: ${fmtMoney(st.borc, cur)}</span>
-        <span>Toplam Tahsilat: ${fmtMoney(st.tahsilat, cur)}</span>
-        <span>Bakiye: ${fmtMoney(st.balance, cur)}</span>
+      <div style="margin-left:auto;max-width:240px;font-size:12.5px;margin-top:8px">
+        <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Toplam Borç:</span><span>${fmtMoney(st.borc, cur)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Toplam Tahsilat:</span><span>${fmtMoney(st.tahsilat, cur)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:2px solid #2b1e16;font-weight:900;font-size:14px"><span>KALAN BAKİYE:</span><span>${fmtMoney(st.balance, cur)}</span></div>
       </div>
     </div>`;
   }
@@ -2333,7 +2575,16 @@ window.onerror = function(msg, src, line) {
       state.theme = THEMES[i];
       saveState();
       applyThemeAndScale();
-      showToast('Tema değiştirildi');
+      if (currentView === 'settings') render();
+      showToast('Tema: ' + (THEME_LABELS[state.theme] || state.theme));
+    },
+    setTheme(t) {
+      if (!THEMES.includes(t)) return;
+      state.theme = t;
+      saveState();
+      applyThemeAndScale();
+      render();
+      showToast('Tema: ' + (THEME_LABELS[t] || t));
     },
     shiftClock(delta) {
       state.clockIndex = (state.clockIndex + delta + CLOCK_NAMES.length) % CLOCK_NAMES.length;
@@ -2984,11 +3235,24 @@ window.onerror = function(msg, src, line) {
       showToast('Ürün silindi', () => { f.products.splice(idx, 0, removed); saveState(); render(); });
     },
 
-    // Doc Studio (Fatura & Görsel Teklif Stüdyosu)
-    openDocStudio(mode) {
+    // Doc Studio (Fatura & Görsel Teklif Stüdyosu — Yeni & Düzenle)
+    openDocStudio(mode, editId) {
       const f = firm();
-      cartState = { mode, items: [], kdvEnabled: false, kdvMode: 'dahil', kdvRate: state.defaultKdvRate || 20 };
-      const title = mode === 'teklif' ? '📝 Görsel Fiyat Teklifi Stüdyosu' : (mode === 'satis' ? '🧾 Yeni Satış Faturası' : '🧾 Yeni Alış Faturası');
+      const existingQuote = (mode === 'teklif' && editId) ? f.quotes.find(x => x.id === editId) : null;
+      cartState = existingQuote
+        ? {
+            mode, editId,
+            items: (existingQuote.items || []).map(i => Object.assign({}, i)),
+            kdvEnabled: !!existingQuote.kdvEnabled,
+            kdvMode: existingQuote.kdvMode || 'dahil',
+            kdvRate: existingQuote.kdvRate || state.defaultKdvRate || 20
+          }
+        : { mode, editId: '', items: [], kdvEnabled: false, kdvMode: 'dahil', kdvRate: state.defaultKdvRate || 20 };
+
+      const title = existingQuote
+        ? `✏️ Teklif Düzenle (${existingQuote.no})`
+        : (mode === 'teklif' ? '📝 Görsel Fiyat Teklifi Stüdyosu' : (mode === 'satis' ? '🧾 Yeni Satış Faturası' : '🧾 Yeni Alış Faturası'));
+
       openModal(`
         <div class="modal-head">
           <div class="modal-title">${title}</div>
@@ -3003,11 +3267,15 @@ window.onerror = function(msg, src, line) {
         <div class="grid-2">
           <div class="field"><label>Müşteri / Firma</label>
             <select class="input" id="docCust">
-              ${f.customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              ${f.customers.map(c => `<option value="${c.id}" ${existingQuote && existingQuote.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
             </select>
           </div>
           ${mode === 'teklif'
-            ? `<div class="field"><label>Geçerlilik</label><select class="input" id="docValid"><option value="7">7 Gün</option><option value="15" selected>15 Gün</option><option value="30">30 Gün</option></select></div>`
+            ? `<div class="field"><label>Geçerlilik</label><select class="input" id="docValid">
+                <option value="7" ${existingQuote && existingQuote.validDays==7?'selected':''}>7 Gün</option>
+                <option value="15" ${(!existingQuote || existingQuote.validDays==15)?'selected':''}>15 Gün</option>
+                <option value="30" ${existingQuote && existingQuote.validDays==30?'selected':''}>30 Gün</option>
+              </select></div>`
             : `<div class="field"><label>Tarih</label><input type="date" class="input" id="docDate" value="${todayISO()}"></div>`}
         </div>
         <div class="card" style="padding:10px;background:var(--bg)">
@@ -3025,13 +3293,13 @@ window.onerror = function(msg, src, line) {
         </div>
         <div class="kdv-box">
           <label class="kdv-check-row">
-            <input type="checkbox" id="docKdvChk" onchange="App.toggleDocKdv(this.checked)">
+            <input type="checkbox" id="docKdvChk" ${cartState.kdvEnabled?'checked':''} onchange="App.toggleDocKdv(this.checked)">
             <span>KDV Uygula</span>
           </label>
-          <div class="kdv-controls" id="docKdvControls" style="display:none">
+          <div class="kdv-controls" id="docKdvControls" style="display:${cartState.kdvEnabled?'grid':'none'}">
             <select class="input" id="docKdvMode" onchange="App.updateDocKdvParams()">
-              <option value="dahil">KDV Dahil</option>
-              <option value="haric">KDV Hariç</option>
+              <option value="dahil" ${cartState.kdvMode==='dahil'?'selected':''}>KDV Dahil</option>
+              <option value="haric" ${cartState.kdvMode==='haric'?'selected':''}>KDV Hariç</option>
             </select>
             <select class="input" id="docKdvRate" onchange="App.updateDocKdvParams()">
               <option value="1" ${cartState.kdvRate==1?'selected':''}>%1</option>
@@ -3044,12 +3312,13 @@ window.onerror = function(msg, src, line) {
             <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:3px"><span>GENEL TOPLAM:</span><b id="cartTotalVal">${fmtMoney(0)}</b></div>
           </div>
         </div>
-        ${mode === 'teklif' ? '<div class="field"><label>Teklif Notu</label><input class="input" id="docNote" placeholder="Örn: Fiyatlara kurulum dahildir."></div>' : ''}
+        ${mode === 'teklif' ? `<div class="field"><label>Teklif Notu</label><input class="input" id="docNote" value="${esc(existingQuote ? (existingQuote.note || '') : '')}" placeholder="Örn: Fiyatlara kurulum dahildir."></div>` : ''}
         <div class="btn-row" style="margin-bottom:0">
           <button class="btn" onclick="App.closeModal()">İptal</button>
-          <button class="btn btn-primary" onclick="App.saveCartDoc()">💾 Kaydet</button>
+          <button class="btn btn-primary" onclick="App.saveCartDoc()">💾 ${existingQuote ? 'Güncelle' : 'Kaydet'}</button>
         </div>
       `);
+      updateCartSummaryDOM();
     },
     filterStockDropdown(q) {
       const dd = document.getElementById('stockDropdown');
@@ -3117,17 +3386,33 @@ window.onerror = function(msg, src, line) {
       const year = new Date().getFullYear();
 
       if (cartState.mode === 'teklif') {
-        const no = `TK-${year}-${String(f.quotes.length + 1).padStart(3, '0')}`;
-        f.quotes.push({
-          id: uid('qt'), no, customerId: custId, customerName: cust ? cust.name : 'Müşteri',
-          date: todayISO(), validDays: Number(document.getElementById('docValid').value) || 15,
-          currency: state.currency, items: cartState.items.slice(),
-          kdvEnabled: cartState.kdvEnabled, kdvMode: cartState.kdvMode, kdvRate: cartState.kdvRate,
-          subtotal: calc.subtotal, kdvAmount: calc.kdv, total: calc.total,
-          note: (document.getElementById('docNote') || {}).value || '',
-          status: 'bekliyor'
-        });
-        showToast('Teklif oluşturuldu');
+        const validDays = Number(document.getElementById('docValid').value) || 15;
+        const noteVal = (document.getElementById('docNote') || {}).value || '';
+        if (cartState.editId) {
+          const ex = f.quotes.find(x => x.id === cartState.editId);
+          if (ex) {
+            Object.assign(ex, {
+              customerId: custId, customerName: cust ? cust.name : 'Müşteri',
+              validDays, items: cartState.items.slice(),
+              kdvEnabled: cartState.kdvEnabled, kdvMode: cartState.kdvMode, kdvRate: cartState.kdvRate,
+              subtotal: calc.subtotal, kdvAmount: calc.kdv, total: calc.total,
+              note: noteVal
+            });
+          }
+          showToast('Teklif güncellendi');
+        } else {
+          const no = `TK-${year}-${String(f.quotes.length + 1).padStart(3, '0')}`;
+          f.quotes.push({
+            id: uid('qt'), no, customerId: custId, customerName: cust ? cust.name : 'Müşteri',
+            date: todayISO(), validDays,
+            currency: state.currency, items: cartState.items.slice(),
+            kdvEnabled: cartState.kdvEnabled, kdvMode: cartState.kdvMode, kdvRate: cartState.kdvRate,
+            subtotal: calc.subtotal, kdvAmount: calc.kdv, total: calc.total,
+            note: noteVal,
+            status: 'bekliyor'
+          });
+          showToast('Teklif oluşturuldu');
+        }
       } else {
         const prefix = cartState.mode === 'satis' ? 'SF' : 'AF';
         const no = `${prefix}-${year}-${String(f.invoices.length + 1).padStart(3, '0')}`;
@@ -3141,7 +3426,8 @@ window.onerror = function(msg, src, line) {
         if (cartState.mode === 'satis' && custId) {
           f.transactions.push({
             id: uid('tx'), customerId: custId, type: 'borc', amount: calc.total, currency: state.currency,
-            date, time: nowTimeStr(), docNo: no, desc: `${no} • ${cartState.items.map(i => i.name).join(', ')}`
+            date, time: nowTimeStr(), docNo: no, items: cartState.items.slice(),
+            desc: `${no} • Satış Faturası`
           });
           // Decrement stock
           cartState.items.forEach(it => {
@@ -3154,6 +3440,12 @@ window.onerror = function(msg, src, line) {
       saveState();
       closeModal();
       render();
+    },
+    openLinkedInvoice(docNo) {
+      const f = firm();
+      const inv = f.invoices.find(i => i.no === docNo);
+      if (!inv) return showToast('İlgili fatura bulunamadı');
+      this.previewDocA4('invoice', inv.id);
     },
     previewDocA4(kind, id) {
       const f = firm();
@@ -3219,7 +3511,8 @@ window.onerror = function(msg, src, line) {
       if (q.customerId) {
         f.transactions.push({
           id: uid('tx'), customerId: q.customerId, type: 'borc', amount: q.total, currency: q.currency,
-          date: todayISO(), time: nowTimeStr(), docNo: no, desc: `${no} • Tekliften dönüştürüldü (${q.no})`
+          date: todayISO(), time: nowTimeStr(), docNo: no, items: q.items.slice(),
+          desc: `${no} • Tekliften dönüştürüldü (${q.no})`
         });
       }
       q.status = 'onaylandi';
@@ -3238,6 +3531,10 @@ window.onerror = function(msg, src, line) {
     // Movements & Notes
     setMovFilter(flt) { movFilter = flt; if (flt === 'all') { movFrom = ''; movTo = ''; } render(); },
     setMovDate(which, val) { if (which === 'from') movFrom = val; else movTo = val; render(); },
+    setMovCustomer(val) { movCustomer = val; render(); },
+    setMovType(val) { movType = val; render(); },
+    setMovSearch(val) { movSearch = val; render(); },
+    resetMovFilters() { movFilter = 'all'; movFrom = ''; movTo = ''; movCustomer = 'all'; movType = 'all'; movSearch = ''; render(); },
     setNoteFilter(flt) { noteCustomerFilter = flt; render(); },
     addNote() {
       const text = document.getElementById('noteText').value.trim();
@@ -3280,13 +3577,126 @@ window.onerror = function(msg, src, line) {
       saveState(); render();
       showToast('Genel ayarlar kaydedildi');
     },
-    exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    buildBackupFileName() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+      const fSlug = (firm().short || 'EB').replace(/[^a-zA-Z0-9_-]/g, '') || 'EB';
+      return `Defter-${fSlug}-${stamp}.json`;
+    },
+    saveBackupFolder(val) {
+      const clean = (val || 'DefterYedek').replace(/[^a-zA-Z0-9_-]/g, '') || 'DefterYedek';
+      state.backupFolderName = clean;
+      saveState();
+      render();
+      showToast('Yedek klasör adı kaydedildi: ' + clean);
+    },
+    async pickBackupDirectory() {
+      if (!window.showDirectoryPicker) {
+        showToast('Bu tarayıcı klasör seçiciyi desteklemiyor; APK Belgeler/' + (state.backupFolderName || 'DefterYedek') + ' yolunu kullanır');
+        return false;
+      }
+      try {
+        const handle = await window.showDirectoryPicker({ id: 'defter_backup', mode: 'readwrite' });
+        pickedDirHandle = handle;
+        try { await BackupDirStore.save(handle); } catch (e) {}
+        render();
+        showToast('Klasör kalıcı seçildi: ' + handle.name);
+        return true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return false;
+        showToast('Klasör seçilemedi: ' + (e && e.message ? e.message : 'Hata'));
+        return false;
+      }
+    },
+    async clearBackupDirectory() {
+      pickedDirHandle = null;
+      try { await BackupDirStore.clear(); } catch (e) {}
+      render();
+      showToast('Kayıtlı yedek klasörü kaldırıldı');
+    },
+    quickBackup() {
+      this.exportJSON();
+    },
+    async exportJSON() {
+      const folder = (state.backupFolderName || 'DefterYedek').replace(/[^a-zA-Z0-9_-]/g, '') || 'DefterYedek';
+      const fileName = this.buildBackupFileName();
+      const jsonStr = JSON.stringify(state, null, 2);
+
+      // 1) If browser supports File System Access API and no folder is picked yet, ask once
+      if (!pickedDirHandle && window.showDirectoryPicker) {
+        try {
+          const saved = await BackupDirStore.load();
+          if (saved) pickedDirHandle = saved;
+        } catch (e) {}
+      }
+      if (!pickedDirHandle && window.showDirectoryPicker) {
+        const ok = await this.pickBackupDirectory();
+        if (!ok && !pickedDirHandle) {
+          // User cancelled directory picker: fall back to direct download
+        }
+      }
+
+      // 2) Write directly into the remembered folder
+      if (pickedDirHandle) {
+        try {
+          let perm = 'granted';
+          if (pickedDirHandle.queryPermission) {
+            perm = await pickedDirHandle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted' && pickedDirHandle.requestPermission) {
+              perm = await pickedDirHandle.requestPermission({ mode: 'readwrite' });
+            }
+          }
+          if (perm === 'granted') {
+            const fh = await pickedDirHandle.getFileHandle(fileName, { create: true });
+            const wr = await fh.createWritable();
+            await wr.write(jsonStr);
+            await wr.close();
+            showToast(`✅ Yedeklendi: ${pickedDirHandle.name}/${fileName}`);
+            return;
+          }
+        } catch (e) {
+          // If handle expired or failed, continue to fallback
+        }
+      }
+
+      // 3) Capacitor APK Filesystem plugin -> Belgeler/<folder>/<fileName>
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+        try {
+          await window.Capacitor.Plugins.Filesystem.writeFile({
+            path: `${folder}/${fileName}`,
+            data: jsonStr,
+            directory: 'DOCUMENTS',
+            encoding: 'utf8',
+            recursive: true
+          });
+          showToast(`✅ APK Yedek: Belgeler/${folder}/${fileName}`);
+          return;
+        } catch (e) {}
+      }
+
+      // 4) Standard browser download fallback
+      const blob = new Blob([jsonStr], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `defter-yedek-${todayISO()}.json`;
+      a.download = fileName;
       a.click();
-      showToast('JSON yedek indirildi');
+      showToast('Tarih-saat yedeği indirildi: ' + fileName);
+    },
+    async shareBackupFile() {
+      const fileName = this.buildBackupFileName();
+      const jsonStr = JSON.stringify(state, null, 2);
+      try {
+        const file = new File([jsonStr], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Defter Yedek', text: 'ERTÜRK BİLGİSAYAR Defter Yedeği', files: [file] });
+          showToast('Yedek paylaşıldı');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      this.exportJSON();
     },
     importJSON(input) {
       const file = input.files && input.files[0];
@@ -3343,6 +3753,7 @@ window.onerror = function(msg, src, line) {
     closeModal
   };
 
+  restoreSavedBackupDir();
   render();
 })();
 </script>
