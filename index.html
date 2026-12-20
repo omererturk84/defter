@@ -2578,6 +2578,379 @@ window.onerror = function(msg, src, line) {
     </div>`;
   }
 
+
+  // Pure-JS Offline A4 PDF Generator (supports all Turkish chars & ₺ natively via Canvas)
+  function jpegDataUrlToPdfBlob(dataUrl, imgW, imgH) {
+    const b64 = dataUrl.split(',')[1];
+    const binStr = atob(b64);
+    const imgBytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+    // A4 points: 595.28 x 841.89
+    const pw = 595.28, ph = 841.89;
+    const drawW = pw;
+    const drawH = (imgH / imgW) * pw;
+    const yOff = Math.max(0, ph - drawH);
+
+    const enc = new TextEncoder();
+    const parts = [];
+    const offsets = [0];
+    let pos = 0;
+    function pushStr(s) { const b = enc.encode(s); parts.push(b); pos += b.length; }
+    function pushBytes(b) { parts.push(b); pos += b.length; }
+
+    pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+    offsets.push(pos);
+    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offsets.push(pos);
+    pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offsets.push(pos);
+    pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw.toFixed(2)} ${ph.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+    offsets.push(pos);
+    pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+    pushBytes(imgBytes);
+    pushStr('\nendstream\nendobj\n');
+    const content = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} 0 ${yOff.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+    offsets.push(pos);
+    pushStr(`5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}endstream\nendobj\n`);
+
+    const xrefPos = pos;
+    pushStr(`xref\n0 6\n0000000000 65535 f \n`);
+    for (let i = 1; i <= 5; i++) {
+      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+    pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  function wrapCanvasText(ctx, text, maxW) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+
+  function generateEkstrePdfFile(customerId) {
+    const f = firm();
+    const c = f.customers.find(x => x.id === customerId);
+    if (!c) return null;
+    const cur = state.currency;
+    const txs = f.transactions
+      .filter(t => t.customerId === c.id && (t.currency || 'TRY') === cur)
+      .sort((a, b) => (a.date + ' ' + (a.time || '00:00')).localeCompare(b.date + ' ' + (b.time || '00:00')));
+    const st = getCustomerBalance(c.id, cur);
+
+    const W = 1240, H = 1754;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    const pad = 64;
+    let y = 70;
+
+    // Header badge + firm info
+    ctx.fillStyle = '#2b1e16';
+    ctx.fillRect(pad, y, 56, 56);
+    ctx.fillStyle = '#f3c87b';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.short || 'EB', pad + 28, y + 37);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(f.name || '', pad + 72, y + 26);
+    ctx.fillStyle = '#555555';
+    ctx.font = '18px sans-serif';
+    ctx.fillText((f.sub || '') + (f.phone ? ' • ' + f.phone : ''), pad + 72, y + 52);
+    if (f.address) ctx.fillText(f.address, pad, y + 84);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#2b1e16';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('CARİ HESAP EKSTRESİ', W - pad, y + 26);
+    ctx.fillStyle = '#555555';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Tarih: ' + fmtDateTR(todayISO()), W - pad, y + 52);
+    ctx.fillText('Para Birimi: ' + cur, W - pad, y + 78);
+
+    y += 108;
+    ctx.fillStyle = '#2b1e16';
+    ctx.fillRect(pad, y, W - pad * 2, 4);
+    y += 22;
+
+    // Customer box
+    ctx.fillStyle = '#f8f5ef';
+    ctx.fillRect(pad, y, W - pad * 2, 74);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#666666';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('SAYIN / FİRMA', pad + 16, y + 24);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(c.name || '', pad + 16, y + 56);
+    if (c.phone) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#555555';
+      ctx.font = '18px sans-serif';
+      ctx.fillText('Tel: ' + c.phone, W - pad - 16, y + 52);
+    }
+    y += 96;
+
+    // Table header
+    const cols = [pad, pad + 155, W - pad - 340, W - pad - 170, W - pad];
+    ctx.fillStyle = '#2b1e16';
+    ctx.fillRect(pad, y, W - pad * 2, 38);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Tarih', cols[0] + 8, y + 25);
+    ctx.fillText('Açıklama / Kalemler', cols[1] + 6, y + 25);
+    ctx.textAlign = 'right';
+    ctx.fillText('Borç', cols[2] - 8, y + 25);
+    ctx.fillText('Tahsilat', cols[3] - 8, y + 25);
+    ctx.fillText('Bakiye', cols[4] - 8, y + 25);
+    y += 46;
+
+    let run = 0;
+    const descMaxW = (cols[2] - 24) - (cols[1] + 6);
+    const drawRow = (dateTxt, subTxt, descLines, borcTxt, tahsTxt, bakTxt) => {
+      if (y > H - 220) return;
+      const rowH = Math.max(34, descLines.length * 22 + 12);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = '16px sans-serif';
+      if (dateTxt) ctx.fillText(dateTxt, cols[0] + 8, y + 20);
+      if (subTxt) {
+        ctx.fillStyle = '#666666';
+        ctx.font = '13px sans-serif';
+        ctx.fillText(subTxt, cols[0] + 8, y + 38);
+      }
+      ctx.fillStyle = '#1a1a1a';
+      descLines.forEach((ln, i) => {
+        ctx.font = i === 0 ? 'bold 16px sans-serif' : '15px sans-serif';
+        ctx.fillStyle = i === 0 ? '#1a1a1a' : '#555555';
+        ctx.fillText(ln, cols[1] + 6, y + 20 + i * 21);
+      });
+      ctx.textAlign = 'right';
+      ctx.font = '16px sans-serif';
+      ctx.fillStyle = '#be2e2e';
+      ctx.fillText(borcTxt, cols[2] - 8, y + 20);
+      ctx.fillStyle = '#16794c';
+      ctx.fillText(tahsTxt, cols[3] - 8, y + 20);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(bakTxt, cols[4] - 8, y + 20);
+      y += rowH;
+      ctx.fillStyle = '#e5e5e5';
+      ctx.fillRect(pad, y - 4, W - pad * 2, 1);
+    };
+
+    txs.forEach(t => {
+      const txItems = getTxItems(t);
+      if (txItems && txItems.length && t.type === 'borc') {
+        let itemsSum = 0;
+        txItems.forEach((it, idx) => {
+          const qty = Number(it.qty) || 1;
+          const price = Number(it.price) || 0;
+          const lineAmt = qty * price;
+          itemsSum += lineAmt;
+          run += lineAmt;
+          ctx.font = 'bold 16px sans-serif';
+          const lines = wrapCanvasText(ctx, it.name, descMaxW);
+          lines.push(`${qty} ad. × ${fmtMoney(price, cur)}`);
+          drawRow(idx === 0 ? fmtDateTR(t.date) : '', idx === 0 ? (t.docNo || '') : '', lines, fmtMoney(lineAmt, cur), '-', fmtMoney(run, cur));
+        });
+        const diff = Math.round((Number(t.amount) - itemsSum) * 100) / 100;
+        if (Math.abs(diff) >= 0.01) {
+          run += diff;
+          drawRow('', '', [diff > 0 ? 'KDV / Ek Tutar' : 'İndirim / Fark'], fmtMoney(diff, cur), '-', fmtMoney(run, cur));
+        }
+      } else {
+        const amt = Number(t.amount) || 0;
+        run += (t.type === 'borc' ? amt : -amt);
+        ctx.font = 'bold 16px sans-serif';
+        const lines = wrapCanvasText(ctx, t.desc || '-', descMaxW);
+        drawRow(fmtDateTR(t.date), '', lines, t.type === 'borc' ? fmtMoney(amt, cur) : '-', t.type === 'tahsilat' ? fmtMoney(amt, cur) : '-', fmtMoney(run, cur));
+      }
+    });
+
+    // Totals box
+    y += 24;
+    const bx = W - pad - 360;
+    ctx.font = '19px sans-serif';
+    ctx.fillStyle = '#333333';
+    ctx.textAlign = 'left'; ctx.fillText('Toplam Borç:', bx, y);
+    ctx.textAlign = 'right'; ctx.fillText(fmtMoney(st.borc, cur), W - pad, y);
+    y += 30;
+    ctx.textAlign = 'left'; ctx.fillText('Toplam Tahsilat:', bx, y);
+    ctx.textAlign = 'right'; ctx.fillText(fmtMoney(st.tahsilat, cur), W - pad, y);
+    y += 14;
+    ctx.fillStyle = '#2b1e16';
+    ctx.fillRect(bx, y, 360, 3);
+    y += 32;
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillStyle = '#1a1a1a';
+    ctx.textAlign = 'left'; ctx.fillText('KALAN BAKİYE:', bx, y);
+    ctx.textAlign = 'right'; ctx.fillText(fmtMoney(st.balance, cur), W - pad, y);
+
+    const blob = jpegDataUrlToPdfBlob(canvas.toDataURL('image/jpeg', 0.92), W, H);
+    const safeName = (c.name || 'Cari').replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ_-]/g, '_');
+    return new File([blob], `Ekstre-${safeName}-${todayISO()}.pdf`, { type: 'application/pdf' });
+  }
+
+  function generateDocPdfFile(kind, doc) {
+    const f = firm();
+    const cur = doc.currency || state.currency;
+    const title = kind === 'quote' ? 'FİYAT TEKLİFİ' : (doc.kind === 'satis' ? 'SATIŞ FATURASI' : 'ALIŞ FATURASI');
+    const W = 1240, H = 1754;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    const pad = 64;
+    let y = 70;
+    ctx.fillStyle = '#2b1e16';
+    ctx.fillRect(pad, y, 56, 56);
+    ctx.fillStyle = '#f3c87b';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.short || 'EB', pad + 28, y + 37);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(f.name || '', pad + 72, y + 26);
+    ctx.fillStyle = '#555555';
+    ctx.font = '18px sans-serif';
+    ctx.fillText((f.sub || '') + (f.phone ? ' • ' + f.phone : ''), pad + 72, y + 52);
+    if (f.address) ctx.fillText(f.address, pad, y + 84);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#2b1e16';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(title, W - pad, y + 26);
+    ctx.fillStyle = '#333333';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(doc.no || '', W - pad, y + 52);
+    ctx.fillStyle = '#555555';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Tarih: ' + fmtDateTR(doc.date), W - pad, y + 78);
+
+    y += 108;
+    ctx.fillStyle = '#2b1e16';
+    ctx.fillRect(pad, y, W - pad * 2, 4);
+    y += 22;
+
+    ctx.fillStyle = '#f8f5ef';
+    ctx.fillRect(pad, y, W - pad * 2, 74);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#666666';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('SAYIN / FİRMA', pad + 16, y + 24);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(doc.customerName || '', pad + 16, y + 56);
+    y += 96;
+
+    const cols = [pad, W - pad - 340, W - pad - 180, W - pad];
+    ctx.fillStyle = '#2b1e16';
+    ctx.fillRect(pad, y, W - pad * 2, 38);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Ürün / Hizmet', cols[0] + 10, y + 25);
+    ctx.textAlign = 'right';
+    ctx.fillText('Adet', cols[1] - 10, y + 25);
+    ctx.fillText('Birim', cols[2] - 10, y + 25);
+    ctx.fillText('Tutar', cols[3] - 10, y + 25);
+    y += 46;
+
+    const descMaxW = (cols[1] - 30) - (cols[0] + 10);
+    (doc.items || []).forEach(it => {
+      if (y > H - 240) return;
+      ctx.font = 'bold 17px sans-serif';
+      const lines = wrapCanvasText(ctx, it.name, descMaxW);
+      const rowH = Math.max(34, lines.length * 22 + 12);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1a1a1a';
+      lines.forEach((ln, i) => ctx.fillText(ln, cols[0] + 10, y + 20 + i * 22));
+      ctx.textAlign = 'right';
+      ctx.font = '17px sans-serif';
+      ctx.fillText(String(it.qty), cols[1] - 10, y + 20);
+      ctx.fillText(fmtMoney(it.price, cur), cols[2] - 10, y + 20);
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(fmtMoney(it.qty * it.price, cur), cols[3] - 10, y + 20);
+      y += rowH;
+      ctx.fillStyle = '#e5e5e5';
+      ctx.fillRect(pad, y - 4, W - pad * 2, 1);
+    });
+
+    y += 24;
+    const bx = W - pad - 360;
+    ctx.font = '19px sans-serif';
+    ctx.fillStyle = '#333333';
+    ctx.textAlign = 'left'; ctx.fillText('Ara Toplam:', bx, y);
+    ctx.textAlign = 'right'; ctx.fillText(fmtMoney(doc.subtotal, cur), W - pad, y);
+    if (doc.kdvEnabled) {
+      y += 30;
+      ctx.textAlign = 'left'; ctx.fillText(`KDV (%${doc.kdvRate}):`, bx, y);
+      ctx.textAlign = 'right'; ctx.fillText(fmtMoney(doc.kdvAmount, cur), W - pad, y);
+    }
+    y += 14;
+    ctx.fillStyle = '#2b1e16';
+    ctx.fillRect(bx, y, 360, 3);
+    y += 32;
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillStyle = '#1a1a1a';
+    ctx.textAlign = 'left'; ctx.fillText('GENEL TOPLAM:', bx, y);
+    ctx.textAlign = 'right'; ctx.fillText(fmtMoney(doc.total, cur), W - pad, y);
+
+    if (doc.note) {
+      y += 44;
+      ctx.textAlign = 'left';
+      ctx.font = '17px sans-serif';
+      ctx.fillStyle = '#444444';
+      ctx.fillText('Not: ' + doc.note, pad, y);
+    }
+
+    const blob = jpegDataUrlToPdfBlob(canvas.toDataURL('image/jpeg', 0.92), W, H);
+    const safeNo = (doc.no || 'Belge').replace(/[^a-zA-Z0-9_-]/g, '_');
+    return new File([blob], `${safeNo}.pdf`, { type: 'application/pdf' });
+  }
+
+  async function sharePdfFile(file, titleText) {
+    if (!file) return;
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: titleText || file.name, files: [file] });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+    // Fallback for desktop browsers that don't support navigator.share({files})
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    a.click();
+    showToast('PDF indirildi: ' + file.name + ' (WhatsApp'tan dosya olarak ekleyebilirsin)');
+  }
+
   // Offline Smart Command Parser + Gemini Integration
   function parseLocalCommand(text) {
     const raw = text.trim();
@@ -3338,13 +3711,10 @@ window.onerror = function(msg, src, line) {
       window.print();
       setTimeout(() => { pa.style.display = 'none'; }, 400);
     },
-    shareEkstreWhatsApp(customerId) {
-      const f = firm();
-      const c = f.customers.find(x => x.id === customerId);
-      if (!c) return;
-      const st = getCustomerBalance(c.id);
-      const msg = `*${f.name} - Cari Hesap Özeti*\nSayın ${c.name},\nToplam Borç: ${fmtMoney(st.borc)}\nToplam Tahsilat: ${fmtMoney(st.tahsilat)}\n*Kalan Bakiye: ${fmtMoney(st.balance)}*`;
-      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    async shareEkstreWhatsApp(customerId) {
+      const file = generateEkstrePdfFile(customerId);
+      if (!file) return;
+      await sharePdfFile(file, 'Cari Hesap Ekstresi');
     },
 
     // Cash
@@ -3701,7 +4071,7 @@ window.onerror = function(msg, src, line) {
         ${buildDocA4HTML(kind, doc)}
         <div class="btn-row" style="margin-top:10px;margin-bottom:0">
           <button class="btn btn-primary" onclick="App.printDoc('${kind}','${id}')">📄 PDF / Yazdır</button>
-          ${kind==='quote' ? `<button class="btn btn-green" onclick="App.shareQuoteWhatsApp('${id}')">💬 WhatsApp</button>` : ''}
+          <button class="btn btn-green" onclick="App.shareDocWhatsApp('${kind}','${id}')">💬 WhatsApp PDF</button>
         </div>
       `);
     },
@@ -3731,13 +4101,15 @@ window.onerror = function(msg, src, line) {
       q.status = order[(order.indexOf(q.status || 'bekliyor') + 1) % order.length];
       saveState(); render();
     },
-    shareQuoteWhatsApp(id) {
+    async shareDocWhatsApp(kind, id) {
       const f = firm();
-      const q = f.quotes.find(x => x.id === id);
-      if (!q) return;
-      const lines = q.items.map(i => `• ${i.name} (${i.qty} adet): ${fmtMoney(i.qty * i.price, q.currency)}`).join('\n');
-      const msg = `*${f.name} - Fiyat Teklifi (${q.no})*\nSayın ${q.customerName},\n${lines}\n*Genel Toplam: ${fmtMoney(q.total, q.currency)}*`;
-      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      const doc = kind === 'quote' ? f.quotes.find(x => x.id === id) : f.invoices.find(x => x.id === id);
+      if (!doc) return;
+      const file = generateDocPdfFile(kind, doc);
+      await sharePdfFile(file, (doc.no || 'Belge') + ' PDF');
+    },
+    async shareQuoteWhatsApp(id) {
+      await this.shareDocWhatsApp('quote', id);
     },
     convertQuoteToInvoice(id) {
       const f = firm();
@@ -3857,8 +4229,25 @@ window.onerror = function(msg, src, line) {
       render();
       showToast('Kayıtlı yedek klasörü kaldırıldı');
     },
-    quickBackup() {
-      this.exportJSON();
+    async quickBackup() {
+      // If user picked a local folder (desktop), write directly there
+      if (pickedDirHandle) {
+        return this.exportJSON();
+      }
+      // On mobile (Android), open native Share Sheet so user can tap Google Drive -> Save in 1 tap!
+      const fileName = this.buildBackupFileName();
+      const jsonStr = JSON.stringify(state, null, 2);
+      try {
+        const file = new File([jsonStr], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Defter Yedek', text: 'ERTÜRK BİLGİSAYAR Defter Yedeği', files: [file] });
+          showToast('✅ Yedek paylaşıldı / Drive'a gönderildi');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      return this.exportJSON();
     },
     async exportJSON() {
       const folder = (state.backupFolderName || 'DefterYedek').replace(/[^a-zA-Z0-9_-]/g, '') || 'DefterYedek';
