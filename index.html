@@ -1080,6 +1080,165 @@ body.theme-dark .b-amber { color: #f4c678; }
   border-radius: 11px;
 }
 
+/* Lock Screen Overlay */
+.lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--header);
+  color: var(--header-text);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  text-align: center;
+}
+.lock-overlay.open { display: flex; }
+.lock-badge {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  border: 2px solid var(--accent);
+  background: rgba(197,139,60,0.18);
+  color: #f3c87b;
+  font-weight: 900;
+  font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 10px;
+  letter-spacing: 0.6px;
+}
+.lock-firm {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+.lock-title {
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+.lock-sub {
+  font-size: 12px;
+  opacity: 0.78;
+  margin-bottom: 18px;
+}
+.lock-dots {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 10px;
+  min-height: 18px;
+}
+.lock-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.45);
+  background: transparent;
+  transition: transform 0.12s, background 0.12s, border-color 0.12s;
+}
+.lock-dot.filled {
+  background: var(--accent);
+  border-color: #f3c87b;
+  transform: scale(1.12);
+}
+.lock-dots.shake {
+  animation: lockShake 0.34s ease;
+}
+@keyframes lockShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(9px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+.lock-err {
+  min-height: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ff8a8a;
+  margin-bottom: 14px;
+}
+.lock-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 68px);
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.lock-key {
+  width: 68px; height: 60px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.09);
+  color: var(--header-text);
+  font-size: 22px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.08s, background 0.12s;
+}
+.lock-key:active {
+  transform: scale(0.93);
+  background: var(--accent);
+  border-color: #f3c87b;
+}
+.lock-key.key-fn {
+  font-size: 18px;
+  background: rgba(255,255,255,0.05);
+}
+.lock-key.key-ok {
+  background: var(--accent);
+  border-color: #f3c87b;
+  color: #fff;
+}
+.lock-forgot {
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.72);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 6px 10px;
+}
+.lock-recover-box {
+  width: 100%;
+  max-width: 300px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 8px;
+  text-align: left;
+}
+.lock-recover-box input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  margin: 6px 0 8px;
+  outline: none;
+}
+
+/* Trash Banner */
+.trash-banner {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 6px 9px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
 /* Print Styling */
 @media print {
   @page { size: A4 portrait; margin: 8mm; }
@@ -1158,6 +1317,32 @@ body.theme-dark .b-amber { color: #f4c678; }
 <div class="toast" id="toastBox">
   <span id="toastText"></span>
   <button class="toast-undo" id="toastUndoBtn" style="display:none" onclick="App.performUndo()">Geri Al</button>
+</div>
+
+<!-- App PIN Lock Screen -->
+<div class="lock-overlay" id="lockScreenOverlay" aria-modal="true" role="dialog">
+  <div class="lock-badge" id="lockBadge">EB</div>
+  <div class="lock-firm" id="lockFirmName">ERTÜRK BİLGİSAYAR</div>
+  <div class="lock-title">🔒 Uygulama Kilitli</div>
+  <div class="lock-sub" id="lockSub">Devam etmek için şifrenizi girin</div>
+  <div class="lock-dots" id="lockDots"></div>
+  <div class="lock-err" id="lockErr"></div>
+  <div class="lock-pad">
+    <button type="button" class="lock-key" onclick="App.pinDigit('1')">1</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('2')">2</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('3')">3</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('4')">4</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('5')">5</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('6')">6</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('7')">7</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('8')">8</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('9')">9</button>
+    <button type="button" class="lock-key key-fn" onclick="App.pinBackspace()" aria-label="Sil">⌫</button>
+    <button type="button" class="lock-key" onclick="App.pinDigit('0')">0</button>
+    <button type="button" class="lock-key key-ok" onclick="App.pinSubmit()" aria-label="Giriş">✓</button>
+  </div>
+  <button type="button" class="lock-forgot" onclick="App.togglePinForgot()">Şifremi Unuttum</button>
+  <div id="lockRecoverWrap" style="display:none"></div>
 </div>
 
 <script>
@@ -1241,7 +1426,8 @@ window.onerror = function(msg, src, line) {
       cash: [],
       invoices: [],
       quotes: [],
-      notes: []
+      notes: [],
+      trash: []
     };
   }
 
@@ -1261,6 +1447,11 @@ window.onerror = function(msg, src, line) {
       aiVoiceEnabled: true,
       backupFolderName: 'DefterYedek',
       spGidaSeedCleaned: true,
+      pinEnabled: false,
+      pinHash: '',
+      pinLength: 4,
+      pinAutoLockMinutes: 0,
+      pinRecoveryHash: '',
       aiHistory: [
         { role: 'bot', text: 'Merhaba! "Müşteri Adı 5000 tahsilat", "Müşteri Adı 1500 borç yaz" veya "250 TL kargo masrafı" gibi komutları yazabilir ya da konuşabilirsin.' }
       ],
@@ -1280,19 +1471,34 @@ window.onerror = function(msg, src, line) {
       if (!parsed.v6SlimApplied) { merged.tileScale = 100; merged.tileFontScale = 100; merged.v6SlimApplied = true; }
       if (typeof merged.aiVoiceEnabled === 'undefined') merged.aiVoiceEnabled = true;
       if (!merged.backupFolderName) merged.backupFolderName = 'DefterYedek';
+      merged.firms.forEach(fm => {
+        if (!Array.isArray(fm.customers)) fm.customers = [];
+        if (!Array.isArray(fm.products)) fm.products = [];
+        if (!Array.isArray(fm.transactions)) fm.transactions = [];
+        if (!Array.isArray(fm.cash)) fm.cash = [];
+        if (!Array.isArray(fm.invoices)) fm.invoices = [];
+        if (!Array.isArray(fm.quotes)) fm.quotes = [];
+        if (!Array.isArray(fm.notes)) fm.notes = [];
+        if (!Array.isArray(fm.trash)) fm.trash = [];
+      });
+      if (typeof merged.pinEnabled !== 'boolean') merged.pinEnabled = false;
+      if (!merged.pinHash) merged.pinEnabled = false;
+      if (!merged.pinLength || merged.pinLength < 4 || merged.pinLength > 6) merged.pinLength = 4;
+      if (typeof merged.pinAutoLockMinutes !== 'number') merged.pinAutoLockMinutes = 0;
       if (!parsed.spGidaSeedCleaned) {
         merged.firms.forEach(fm => {
-          const removedInvNos = new Set(
-            (fm.invoices || [])
-              .filter(i => i.customerId === 'cust_spgida')
-              .map(i => i.no)
-          );
-          if (Array.isArray(fm.customers)) fm.customers = fm.customers.filter(c => c.id !== 'cust_spgida');
-          if (Array.isArray(fm.transactions)) fm.transactions = fm.transactions.filter(t => t.customerId !== 'cust_spgida' && !(t.docNo && removedInvNos.has(t.docNo)));
-          if (Array.isArray(fm.cash)) fm.cash = fm.cash.filter(k => k.customerId !== 'cust_spgida');
-          if (Array.isArray(fm.invoices)) fm.invoices = fm.invoices.filter(i => i.customerId !== 'cust_spgida');
-          if (Array.isArray(fm.quotes)) fm.quotes = fm.quotes.filter(q => q.customerId !== 'cust_spgida');
-          if (Array.isArray(fm.notes)) fm.notes = fm.notes.filter(n => n.customerId !== 'cust_spgida');
+          const demoCust = fm.customers.find(c => c.id === 'cust_spgida' && c.phone === '0532 111 22 33');
+          if (demoCust) {
+            const removedInvNos = new Set(
+              fm.invoices.filter(i => i.customerId === 'cust_spgida').map(i => i.no)
+            );
+            fm.customers = fm.customers.filter(c => c.id !== 'cust_spgida');
+            fm.transactions = fm.transactions.filter(t => t.customerId !== 'cust_spgida' && !(t.docNo && removedInvNos.has(t.docNo)));
+            fm.cash = fm.cash.filter(k => k.customerId !== 'cust_spgida');
+            fm.invoices = fm.invoices.filter(i => i.customerId !== 'cust_spgida');
+            fm.quotes = fm.quotes.filter(q => q.customerId !== 'cust_spgida');
+            fm.notes = fm.notes.filter(n => n.customerId !== 'cust_spgida');
+          }
         });
         if (Array.isArray(merged.aiHistory)) {
           merged.aiHistory = merged.aiHistory.map(m => (m && typeof m.text === 'string')
@@ -1332,6 +1538,12 @@ window.onerror = function(msg, src, line) {
   let isListening = false;
   let pendingAiAction = null;
   let pendingDescAction = null;
+  let trashFilter = 'all';
+  let trashBackView = 'settings';
+  let isAppLocked = false;
+  let pinBuffer = '';
+  let lastHiddenAt = 0;
+  let pinForgotOpen = false;
 
   // IndexedDB persistence for chosen backup folder (pick once, always save there)
   const BackupDirStore = {
@@ -1390,6 +1602,89 @@ window.onerror = function(msg, src, line) {
 
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function ensureTrash(f) {
+    const target = f || firm();
+    if (!Array.isArray(target.trash)) target.trash = [];
+    return target.trash;
+  }
+
+  function pushTrash(f, kind, label, detail, data) {
+    const tr = ensureTrash(f);
+    const entry = {
+      id: uid('tr'),
+      kind,
+      label: label || 'Silinen kayıt',
+      detail: detail || '',
+      deletedAt: todayISO(),
+      deletedTime: nowTimeStr(),
+      data: JSON.parse(JSON.stringify(data))
+    };
+    tr.unshift(entry);
+    // Keep up to 300 entries to prevent unbounded storage growth
+    if (tr.length > 300) tr.length = 300;
+    return entry;
+  }
+
+  function hashPin(str) {
+    const s = 'EB_DEFTER_SALT_2026:' + String(str || '');
+    let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function updateLockDots() {
+    const box = document.getElementById('lockDots');
+    if (!box) return;
+    const len = Number(state.pinLength) || 4;
+    let dots = '';
+    for (let i = 0; i < len; i++) {
+      dots += `<span class="lock-dot${i < pinBuffer.length ? ' filled' : ''}"></span>`;
+    }
+    box.innerHTML = dots;
+  }
+
+  function showLockScreen() {
+    if (!state.pinEnabled || !state.pinHash) return;
+    isAppLocked = true;
+    pinBuffer = '';
+    pinForgotOpen = false;
+    applyThemeAndScale();
+    const ov = document.getElementById('lockScreenOverlay');
+    const root = document.getElementById('appRoot');
+    const f = firm();
+    if (document.getElementById('lockBadge')) document.getElementById('lockBadge').textContent = f.short || f.name.slice(0, 2).toUpperCase();
+    if (document.getElementById('lockFirmName')) document.getElementById('lockFirmName').textContent = f.name || 'DEFTER';
+    if (document.getElementById('lockSub')) document.getElementById('lockSub').textContent = `Devam etmek için ${Number(state.pinLength) || 4} haneli şifrenizi girin`;
+    if (document.getElementById('lockErr')) document.getElementById('lockErr').textContent = '';
+    if (document.getElementById('lockRecoverWrap')) {
+      document.getElementById('lockRecoverWrap').style.display = 'none';
+      document.getElementById('lockRecoverWrap').innerHTML = '';
+    }
+    closeModal();
+    const qb = document.getElementById('quickCmdBar');
+    if (qb) qb.classList.remove('open');
+    if (isListening && recognition) { try { recognition.stop(); } catch (e) {} }
+    updateLockDots();
+    if (ov) ov.classList.add('open');
+    if (root) root.style.visibility = 'hidden';
+  }
+
+  function hideLockScreen() {
+    isAppLocked = false;
+    pinBuffer = '';
+    pinForgotOpen = false;
+    const ov = document.getElementById('lockScreenOverlay');
+    const root = document.getElementById('appRoot');
+    if (ov) ov.classList.remove('open');
+    if (root) root.style.visibility = 'visible';
   }
 
   function firm() {
@@ -1672,7 +1967,8 @@ window.onerror = function(msg, src, line) {
         takvim: ['Takvim & Not', 'Müşteri Bazlı Hatırlatıcılar'],
         karzarar: ['Kâr & Zarar', `${curSym()} ${state.currency} Finansal Özet`],
         teklif: ['Teklif Hazırla', 'Görsel PDF Fiyat Teklifi Stüdyosu'],
-        settings: ['Ayarlar', 'Ölçek, Firma, KDV, API & Yedek']
+        trash: ['Çöp Kutusu', `${ensureTrash(f).length} Silinmiş Kayıt`],
+        settings: ['Ayarlar', 'Şifre, Çöp Kutusu, Ölçek & Yedek']
       };
       const pair = map[currentView] || [f.name, ''];
       title.textContent = pair[0];
@@ -1748,7 +2044,7 @@ window.onerror = function(msg, src, line) {
         <button class="menu-tile" onclick="App.navigate('settings')">
           <div class="tile-icon">⚙️</div>
           <div class="tile-title">Ayarlar</div>
-          <div class="tile-sub">Ölçek, KDV, API</div>
+          <div class="tile-sub">Şifre, Çöp, Yedek</div>
         </button>
       </div>
       <div class="card">
@@ -1771,6 +2067,13 @@ window.onerror = function(msg, src, line) {
       <div class="field">
         <input class="input" type="search" value="${esc(searchQuery)}" placeholder="🔍 Müşteri veya telefon ara..." oninput="App.setCariSearch(this.value)">
       </div>
+      ${(() => {
+        const delCustCount = ensureTrash(f).filter(x => x.kind === 'customer' || x.kind === 'merged_customer').length;
+        return delCustCount ? `<div class="trash-banner" onclick="App.openTrash('customer', 'cari')">
+          <span>🗑️ Çöp kutusunda ${delCustCount} silinmiş / birleştirilmiş cari var</span>
+          <span style="color:var(--accent);white-space:nowrap">Gör →</span>
+        </div>` : '';
+      })()}
       ${list.length ? list.map(c => {
         const st = getCustomerBalance(c.id);
         const badge = st.balance > 0 ? '<span class="badge b-green">ALACAKLIYIZ</span>' : (st.balance < 0 ? '<span class="badge b-red">BORÇLUYUZ</span>' : '<span class="badge b-amber">HESAP KAPALI</span>');
@@ -2260,6 +2563,76 @@ window.onerror = function(msg, src, line) {
     `;
   }
 
+  function renderTrash() {
+    const f = firm();
+    const tr = ensureTrash(f);
+    const kindMeta = {
+      customer: { label: 'CARİ', cls: 'b-red', grp: 'customer' },
+      merged_customer: { label: 'BİRLEŞEN CARİ', cls: 'b-amber', grp: 'customer' },
+      tx: { label: 'HAREKET', cls: 'b-blue', grp: 'tx' },
+      cash: { label: 'KASA', cls: 'b-amber', grp: 'cash' },
+      invoice: { label: 'FATURA', cls: 'b-green', grp: 'doc' },
+      quote: { label: 'TEKLİF', cls: 'b-blue', grp: 'doc' },
+      product: { label: 'STOK', cls: 'b-amber', grp: 'product' },
+      note: { label: 'NOT', cls: 'b-blue', grp: 'note' }
+    };
+    const filtered = tr.filter(it => {
+      if (trashFilter === 'all') return true;
+      const m = kindMeta[it.kind] || { grp: 'other' };
+      return m.grp === trashFilter;
+    });
+    const cAll = tr.length;
+    const cCust = tr.filter(x => x.kind === 'customer' || x.kind === 'merged_customer').length;
+    const cTx = tr.filter(x => x.kind === 'tx').length;
+    const cCash = tr.filter(x => x.kind === 'cash').length;
+    const cDoc = tr.filter(x => x.kind === 'invoice' || x.kind === 'quote').length;
+    const cPrd = tr.filter(x => x.kind === 'product').length;
+    const cNote = tr.filter(x => x.kind === 'note').length;
+
+    return `
+      <div class="card" style="padding:8px 10px">
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.4">
+          Silinen veya birleştirilen tüm kayıtlar siz buradan <b>Kalıcı Sil</b> demedikçe saklanır. <b>Geri Yükle</b> ile cariyi ve hareketlerini tek tıkla geri alabilirsiniz.
+        </div>
+      </div>
+      <div class="chip-row">
+        <button class="chip ${trashFilter==='all'?'active':''}" onclick="App.setTrashFilter('all')">Tümü (${cAll})</button>
+        <button class="chip ${trashFilter==='customer'?'active':''}" onclick="App.setTrashFilter('customer')">Cariler (${cCust})</button>
+        <button class="chip ${trashFilter==='tx'?'active':''}" onclick="App.setTrashFilter('tx')">Hareketler (${cTx})</button>
+        <button class="chip ${trashFilter==='cash'?'active':''}" onclick="App.setTrashFilter('cash')">Kasa (${cCash})</button>
+        <button class="chip ${trashFilter==='doc'?'active':''}" onclick="App.setTrashFilter('doc')">Fatura/Teklif (${cDoc})</button>
+        <button class="chip ${trashFilter==='product'?'active':''}" onclick="App.setTrashFilter('product')">Stok (${cPrd})</button>
+        <button class="chip ${trashFilter==='note'?'active':''}" onclick="App.setTrashFilter('note')">Not (${cNote})</button>
+      </div>
+      ${tr.length ? `<div class="btn-row">
+        <button class="btn" style="color:var(--red)" onclick="App.emptyTrash()">🧹 Çöp Kutusunu Boşalt (${tr.length})</button>
+      </div>` : ''}
+      ${filtered.length ? filtered.map(it => {
+        const m = kindMeta[it.kind] || { label: 'KAYIT', cls: 'b-amber' };
+        return `<div class="item-card">
+          <div class="item-top">
+            <div class="item-main">
+              <div class="item-customer">
+                <span class="badge ${m.cls}">${m.label}</span>
+                <span>${esc(it.label)}</span>
+              </div>
+              <div class="item-meta">
+                <span>Silinme: ${fmtDateTR(it.deletedAt)} ${esc(it.deletedTime || '')}</span>
+                ${it.detail ? `<span>• ${esc(it.detail)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="item-bottom">
+            <span style="display:flex;gap:6px;width:100%">
+              <button class="btn btn-xs btn-green" style="flex:1" onclick="App.restoreTrashItem('${it.id}')">↩️ Geri Yükle</button>
+              <button class="btn btn-xs" style="color:var(--red)" onclick="App.permDeleteTrashItem('${it.id}')">🗑️ Kalıcı Sil</button>
+            </span>
+          </div>
+        </div>`;
+      }).join('') : '<div class="empty-state">Çöp kutusunda bu kategoride silinmiş kayıt yok.</div>'}
+    `;
+  }
+
   function renderSettings() {
     const f = firm();
     return `
@@ -2346,6 +2719,49 @@ window.onerror = function(msg, src, line) {
       </div>
 
       <div class="card">
+        <div class="card-title">🗑️ ÇÖP KUTUSU (SİLİNEN KAYITLAR)</div>
+        ${(() => {
+          const tr = ensureTrash(f);
+          const delCust = tr.filter(x => x.kind === 'customer' || x.kind === 'merged_customer').length;
+          return `<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.35">
+            Toplam <b>${tr.length}</b> silinmiş kayıt saklanıyor${delCust ? ` (<b>${delCust}</b> cari dahil)` : ''}. Bir cari veya hareket silindiğinde buraya düşer ve geri yüklenebilir.
+          </div>
+          <div class="btn-row" style="margin-bottom:0">
+            <button class="btn btn-primary" onclick="App.openTrash('all', 'settings')">🗑️ Çöp Kutusunu Aç (${tr.length})</button>
+            ${tr.length ? `<button class="btn" style="color:var(--red)" onclick="App.emptyTrash()">🧹 Boşalt</button>` : ''}
+          </div>`;
+        })()}
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔒 ŞİFRE &amp; GİRİŞ KİLİDİ</div>
+        ${state.pinEnabled && state.pinHash ? `
+          <div style="font-size:11.5px;color:var(--green);font-weight:800;margin-bottom:8px">
+            ✅ Aktif (${Number(state.pinLength) || 4} haneli PIN) ${state.pinRecoveryHash ? '• Kurtarma kelimesi ayarlı' : '• Kurtarma kelimesi yok'}
+          </div>
+          <div class="field">
+            <label>Otomatik Kilitleme</label>
+            <select class="input" onchange="App.setPinAutoLock(this.value)">
+              <option value="0" ${state.pinAutoLockMinutes==0?'selected':''}>Her açılışta / arka plana geçince</option>
+              <option value="1" ${state.pinAutoLockMinutes==1?'selected':''}>1 dakika sonra</option>
+              <option value="5" ${state.pinAutoLockMinutes==5?'selected':''}>5 dakika sonra</option>
+              <option value="15" ${state.pinAutoLockMinutes==15?'selected':''}>15 dakika sonra</option>
+            </select>
+          </div>
+          <div class="btn-row" style="margin-bottom:0">
+            <button class="btn btn-primary" onclick="App.lockNow()">🔒 Şimdi Kilitle</button>
+            <button class="btn" onclick="App.openPinSetupModal('change')">✏️ Değiştir</button>
+            <button class="btn" style="color:var(--red)" onclick="App.openPinSetupModal('disable')">🔓 Kaldır</button>
+          </div>
+        ` : `
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.35">
+            Kapalı — Uygulama şifresiz açılıyor. İstersen 4–6 haneli giriş şifresi (PIN) belirleyebilirsin.
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="App.openPinSetupModal('set')">🔐 Şifre / PIN Oluştur</button>
+        `}
+      </div>
+
+      <div class="card">
         <div class="card-title">ÇEVRİMDIŞI YEDEKLEME &amp; KALICI KLASÖR</div>
         <div class="field">
           <label>Yedek Klasörü (Bir Kere Seç, Hep Oraya Yedeklesin)</label>
@@ -2389,6 +2805,7 @@ window.onerror = function(msg, src, line) {
       takvim: renderTakvim,
       karzarar: renderKarZarar,
       teklif: renderTeklif,
+      trash: renderTrash,
       settings: renderSettings
     };
     view.innerHTML = (views[currentView] || renderHome)();
@@ -3214,6 +3631,7 @@ window.onerror = function(msg, src, line) {
     },
     goHome() {
       if (currentView === 'ekstre') currentView = 'cari';
+      else if (currentView === 'trash') currentView = trashBackView || 'settings';
       else currentView = 'home';
       window.scrollTo(0, 0);
       render();
@@ -3519,7 +3937,7 @@ window.onerror = function(msg, src, line) {
       const nf = {
         id: uid('firm'), name: name.toUpperCase(), short: name.slice(0, 2).toUpperCase(),
         sub: '', phone: '', address: '',
-        customers: [], products: [], transactions: [], cash: [], invoices: [], quotes: [], notes: []
+        customers: [], products: [], transactions: [], cash: [], invoices: [], quotes: [], notes: [], trash: []
       };
       state.firms.push(nf);
       state.activeFirmId = nf.id;
@@ -3578,19 +3996,24 @@ window.onerror = function(msg, src, line) {
       showToast(editId ? 'Cari güncellendi' : 'Yeni cari eklendi');
     },
     deleteCustomer(id) {
-      if (!confirm('Bu cari hesabı ve hareketlerini silmek istiyor musunuz?')) return;
       const f = firm();
-      const backup = JSON.parse(JSON.stringify(f));
+      const cust = f.customers.find(c => c.id === id);
+      if (!cust) return;
+      if (!confirm(`"${cust.name}" cari hesabı ve hareketleri çöp kutusuna taşınacak. Devam edilsin mi?`)) return;
+      const custTxs = f.transactions.filter(t => t.customerId === id);
+      const entry = pushTrash(
+        f,
+        'customer',
+        cust.name,
+        `${custTxs.length} hareket${cust.phone ? ' • ' + cust.phone : ''}`,
+        { customer: cust, transactions: custTxs }
+      );
       f.customers = f.customers.filter(c => c.id !== id);
       f.transactions = f.transactions.filter(t => t.customerId !== id);
       saveState();
       currentView = 'cari';
       render();
-      showToast('Cari silindi', () => {
-        const idx = state.firms.findIndex(x => x.id === f.id);
-        if (idx >= 0) state.firms[idx] = backup;
-        saveState(); render();
-      });
+      showToast('Cari çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
     openMergeCustomerModal(sourceId) {
       const f = firm();
@@ -3617,14 +4040,30 @@ window.onerror = function(msg, src, line) {
     confirmMergeCustomer(sourceId) {
       const targetId = document.getElementById('mergeTargetId').value;
       const f = firm();
-      f.transactions.forEach(t => { if (t.customerId === sourceId) t.customerId = targetId; });
-      f.notes.forEach(n => { if (n.customerId === sourceId) n.customerId = targetId; });
+      const src = f.customers.find(c => c.id === sourceId);
+      const tgt = f.customers.find(c => c.id === targetId);
+      if (!src || !tgt) return;
+      const movedTxIds = [];
+      const movedNoteIds = [];
+      f.transactions.forEach(t => {
+        if (t.customerId === sourceId) { movedTxIds.push(t.id); t.customerId = targetId; }
+      });
+      f.notes.forEach(n => {
+        if (n.customerId === sourceId) { movedNoteIds.push(n.id); n.customerId = targetId; }
+      });
+      const entry = pushTrash(
+        f,
+        'merged_customer',
+        src.name,
+        `"${tgt.name}" carisiyle birleştirildi • ${movedTxIds.length} hareket`,
+        { customer: src, targetId, targetName: tgt.name, movedTxIds, movedNoteIds }
+      );
       f.customers = f.customers.filter(c => c.id !== sourceId);
       activeCustomerId = targetId;
       saveState();
       closeModal();
       render();
-      showToast('Cariler birleştirildi');
+      showToast('Cariler birleştirildi (kaynak çöpte)', () => App.restoreTrashItem(entry.id, true));
     },
 
     // Quick Borç / Tahsilat (KDV unchecked by default!)
@@ -3842,12 +4281,18 @@ window.onerror = function(msg, src, line) {
       const idx = f.transactions.findIndex(x => x.id === txId);
       if (idx < 0) return;
       const removed = f.transactions.splice(idx, 1)[0];
+      const cust = f.customers.find(c => c.id === removed.customerId);
+      const custName = cust ? cust.name : 'Müşteri';
+      const entry = pushTrash(
+        f,
+        'tx',
+        `${custName} • ${removed.type === 'borc' ? 'Borç/Satış' : 'Tahsilat'}`,
+        `${fmtMoney(removed.amount, removed.currency)} • ${fmtDateTR(removed.date)}${removed.desc ? ' • ' + removed.desc : ''}`,
+        { tx: removed, customerName: custName }
+      );
       saveState();
       render();
-      showToast('Hareket silindi', () => {
-        f.transactions.splice(idx, 0, removed);
-        saveState(); render();
-      });
+      showToast('Hareket çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
     previewEkstreA4(customerId) {
       openModal(`
@@ -3931,9 +4376,16 @@ window.onerror = function(msg, src, line) {
       const idx = f.cash.findIndex(k => k.id === id);
       if (idx < 0) return;
       const removed = f.cash.splice(idx, 1)[0];
+      const entry = pushTrash(
+        f,
+        'cash',
+        `${removed.type === 'in' ? 'Kasa Giriş' : 'Masraf/Çıkış'} • ${removed.customerName || removed.category || ''}`,
+        `${fmtMoney(removed.amount, removed.currency)} • ${fmtDateTR(removed.date)}${removed.desc ? ' • ' + removed.desc : ''}`,
+        removed
+      );
       saveState();
       render();
-      showToast('Kasa kaydı silindi', () => { f.cash.splice(idx, 0, removed); saveState(); render(); });
+      showToast('Kasa kaydı çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
 
     // Stock / Products (KDV unchecked by default!)
@@ -4000,9 +4452,16 @@ window.onerror = function(msg, src, line) {
       const idx = f.products.findIndex(p => p.id === id);
       if (idx < 0) return;
       const removed = f.products.splice(idx, 1)[0];
+      const entry = pushTrash(
+        f,
+        'product',
+        removed.name || 'Ürün',
+        `Stok: ${removed.stock} Adet • ${fmtMoney(removed.price, removed.currency)}`,
+        removed
+      );
       saveState();
       render();
-      showToast('Ürün silindi', () => { f.products.splice(idx, 0, removed); saveState(); render(); });
+      showToast('Ürün çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
 
     // Doc Studio (Fatura & Görsel Teklif Stüdyosu — Yeni & Düzenle)
@@ -4248,8 +4707,15 @@ window.onerror = function(msg, src, line) {
       const idx = f.invoices.findIndex(x => x.id === id);
       if (idx < 0) return;
       const removed = f.invoices.splice(idx, 1)[0];
+      const entry = pushTrash(
+        f,
+        'invoice',
+        `${removed.no || 'Fatura'} • ${removed.customerName || ''}`,
+        `${removed.kind === 'satis' ? 'Satış' : 'Alış'} • ${fmtMoney(removed.total, removed.currency)} • ${fmtDateTR(removed.date)}`,
+        removed
+      );
       saveState(); render();
-      showToast('Fatura silindi', () => { f.invoices.splice(idx, 0, removed); saveState(); render(); });
+      showToast('Fatura çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
     cycleQuoteStatus(id) {
       const f = firm();
@@ -4296,8 +4762,15 @@ window.onerror = function(msg, src, line) {
       const idx = f.quotes.findIndex(x => x.id === id);
       if (idx < 0) return;
       const removed = f.quotes.splice(idx, 1)[0];
+      const entry = pushTrash(
+        f,
+        'quote',
+        `${removed.no || 'Teklif'} • ${removed.customerName || ''}`,
+        `${fmtMoney(removed.total, removed.currency)} • ${fmtDateTR(removed.date)}`,
+        removed
+      );
       saveState(); render();
-      showToast('Teklif silindi', () => { f.quotes.splice(idx, 0, removed); saveState(); render(); });
+      showToast('Teklif çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
 
     // Movements & Notes
@@ -4326,8 +4799,15 @@ window.onerror = function(msg, src, line) {
       const idx = f.notes.findIndex(x => x.id === id);
       if (idx < 0) return;
       const removed = f.notes.splice(idx, 1)[0];
+      const entry = pushTrash(
+        f,
+        'note',
+        removed.text || 'Not',
+        fmtDateTR(removed.date),
+        removed
+      );
       saveState(); render();
-      showToast('Not silindi', () => { f.notes.splice(idx, 0, removed); saveState(); render(); });
+      showToast('Not çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
 
     // Settings & Backup
@@ -4495,7 +4975,17 @@ window.onerror = function(msg, src, line) {
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed.firms) throw new Error('Geçersiz yedek dosyası');
-          state = Object.assign(defaultState(), parsed);
+          const keepPin = (typeof parsed.pinEnabled === 'undefined') ? {
+            pinEnabled: state.pinEnabled,
+            pinHash: state.pinHash,
+            pinLength: state.pinLength,
+            pinAutoLockMinutes: state.pinAutoLockMinutes,
+            pinRecoveryHash: state.pinRecoveryHash
+          } : {};
+          state = Object.assign(defaultState(), parsed, keepPin);
+          if (Array.isArray(state.firms)) {
+            state.firms.forEach(fm => { if (!Array.isArray(fm.trash)) fm.trash = []; });
+          }
           saveState();
           currentView = 'home';
           render();
@@ -4539,11 +5029,267 @@ window.onerror = function(msg, src, line) {
         showToast('İşlem geri alındı');
       }
     },
+    // Çöp Kutusu (Trash / Recycle Bin)
+    openTrash(filter, fromView) {
+      trashFilter = filter || 'all';
+      trashBackView = fromView || (currentView !== 'trash' ? currentView : 'settings');
+      this.navigate('trash');
+    },
+    setTrashFilter(flt) {
+      trashFilter = flt || 'all';
+      render();
+    },
+    restoreTrashItem(trashId, silentUndo) {
+      const f = firm();
+      const tr = ensureTrash(f);
+      const idx = tr.findIndex(x => x.id === trashId);
+      if (idx < 0) return;
+      const item = tr[idx];
+      const d = item.data;
+      let extraMsg = '';
+      if (item.kind === 'customer' && d && d.customer) {
+        if (!f.customers.some(c => c.id === d.customer.id)) f.customers.push(d.customer);
+        (d.transactions || []).forEach(tx => {
+          if (!f.transactions.some(t => t.id === tx.id)) f.transactions.push(tx);
+        });
+      } else if (item.kind === 'merged_customer' && d && d.customer) {
+        if (!f.customers.some(c => c.id === d.customer.id)) f.customers.push(d.customer);
+        const txSet = new Set(d.movedTxIds || []);
+        const ntSet = new Set(d.movedNoteIds || []);
+        f.transactions.forEach(t => { if (txSet.has(t.id)) t.customerId = d.customer.id; });
+        f.notes.forEach(n => { if (ntSet.has(n.id)) n.customerId = d.customer.id; });
+      } else if (item.kind === 'tx' && d && d.tx) {
+        if (!f.transactions.some(t => t.id === d.tx.id)) f.transactions.push(d.tx);
+        if (d.tx.customerId && !f.customers.some(c => c.id === d.tx.customerId)) {
+          extraMsg = ' (cari hâlâ çöpteyse onu da geri yükleyin)';
+        }
+      } else if (item.kind === 'cash' && d) {
+        if (!f.cash.some(k => k.id === d.id)) f.cash.push(d);
+      } else if (item.kind === 'product' && d) {
+        if (!f.products.some(p => p.id === d.id)) f.products.push(d);
+      } else if (item.kind === 'invoice' && d) {
+        if (!f.invoices.some(i => i.id === d.id)) f.invoices.push(d);
+      } else if (item.kind === 'quote' && d) {
+        if (!f.quotes.some(q => q.id === d.id)) f.quotes.push(d);
+      } else if (item.kind === 'note' && d) {
+        if (!f.notes.some(n => n.id === d.id)) f.notes.push(d);
+      }
+      tr.splice(idx, 1);
+      saveState();
+      render();
+      if (!silentUndo) showToast('✅ Geri yüklendi: ' + item.label + extraMsg);
+    },
+    permDeleteTrashItem(trashId) {
+      const f = firm();
+      const tr = ensureTrash(f);
+      const item = tr.find(x => x.id === trashId);
+      if (!item) return;
+      if (!confirm(`"${item.label}" kaydı kalıcı olarak silinecek. Geri alınamaz! Emin misiniz?`)) return;
+      f.trash = tr.filter(x => x.id !== trashId);
+      saveState();
+      render();
+      showToast('Kayıt kalıcı olarak silindi');
+    },
+    emptyTrash() {
+      const f = firm();
+      const tr = ensureTrash(f);
+      if (!tr.length) return;
+      if (!confirm(`Çöp kutusundaki ${tr.length} kaydın tamamı kalıcı olarak silinecek. Geri alınamaz! Emin misiniz?`)) return;
+      f.trash = [];
+      saveState();
+      render();
+      showToast('Çöp kutusu boşaltıldı');
+    },
+
+    // Uygulama Şifre / PIN Kilidi
+    lockNow() {
+      if (!state.pinEnabled || !state.pinHash) return showToast('Önce şifre oluşturun');
+      showLockScreen();
+    },
+    setPinAutoLock(val) {
+      state.pinAutoLockMinutes = Math.max(0, Number(val) || 0);
+      saveState();
+      showToast('Otomatik kilitleme güncellendi');
+    },
+    openPinSetupModal(mode) {
+      if (mode === 'disable') {
+        openModal(`
+          <div class="modal-head">
+            <div class="modal-title">🔓 Şifreyi Kaldır</div>
+            <button class="modal-x" onclick="App.closeModal()">✕</button>
+          </div>
+          <div class="field"><label>Mevcut PIN</label><input type="password" inputmode="numeric" maxlength="6" class="input" id="pinCurInp" placeholder="Mevcut şifreniz"></div>
+          <div class="btn-row" style="margin-bottom:0">
+            <button class="btn" onclick="App.closeModal()">İptal</button>
+            <button class="btn btn-red" onclick="App.disablePinLock()">Şifreyi Kaldır</button>
+          </div>
+        `, true);
+        return;
+      }
+      const isChange = mode === 'change';
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${isChange ? '✏️ Şifre / PIN Değiştir' : '🔐 Yeni Şifre / PIN Oluştur'}</div>
+          <button class="modal-x" onclick="App.closeModal()">✕</button>
+        </div>
+        ${isChange ? `<div class="field"><label>Mevcut PIN</label><input type="password" inputmode="numeric" maxlength="6" class="input" id="pinCurInp" placeholder="Mevcut şifreniz"></div>` : ''}
+        <div class="grid-2">
+          <div class="field"><label>Yeni PIN (4–6 rakam)</label><input type="password" inputmode="numeric" maxlength="6" class="input" id="pinNewInp" placeholder="Örn: 1234"></div>
+          <div class="field"><label>Yeni PIN Tekrar</label><input type="password" inputmode="numeric" maxlength="6" class="input" id="pinRepInp" placeholder="Tekrar yazın"></div>
+        </div>
+        <div class="field">
+          <label>Kurtarma Kelimesi (İsteğe Bağlı)</label>
+          <input type="text" class="input" id="pinRecInp" placeholder="Şifreyi unutursanız sıfırlamak için (örn: gaziantep)">
+        </div>
+        <div class="field">
+          <label>Otomatik Kilitleme</label>
+          <select class="input" id="pinAutoSel">
+            <option value="0" ${state.pinAutoLockMinutes==0?'selected':''}>Her açılışta / arka plana geçince</option>
+            <option value="1" ${state.pinAutoLockMinutes==1?'selected':''}>1 dakika sonra</option>
+            <option value="5" ${state.pinAutoLockMinutes==5?'selected':''}>5 dakika sonra</option>
+            <option value="15" ${state.pinAutoLockMinutes==15?'selected':''}>15 dakika sonra</option>
+          </select>
+        </div>
+        <div class="btn-row" style="margin-bottom:0">
+          <button class="btn" onclick="App.closeModal()">İptal</button>
+          <button class="btn btn-primary" onclick="App.savePinSetup(${isChange ? 'true' : 'false'})">💾 Kaydet</button>
+        </div>
+      `, true);
+    },
+    savePinSetup(isChange) {
+      if (isChange) {
+        const cur = (document.getElementById('pinCurInp').value || '').trim();
+        if (hashPin(cur) !== state.pinHash) return showToast('Mevcut PIN hatalı');
+      }
+      const p1 = (document.getElementById('pinNewInp').value || '').trim();
+      const p2 = (document.getElementById('pinRepInp').value || '').trim();
+      if (!/^[0-9]{4,6}$/.test(p1)) return showToast('PIN sadece 4 ile 6 arası rakam olmalıdır');
+      if (p1 !== p2) return showToast('Girilen PIN kodları eşleşmiyor');
+      const rec = normTR((document.getElementById('pinRecInp').value || '').trim());
+      const autoMin = Number(document.getElementById('pinAutoSel').value) || 0;
+      state.pinEnabled = true;
+      state.pinHash = hashPin(p1);
+      state.pinLength = p1.length;
+      state.pinAutoLockMinutes = autoMin;
+      if (rec) state.pinRecoveryHash = hashPin(rec);
+      else if (!isChange) state.pinRecoveryHash = '';
+      saveState();
+      closeModal();
+      render();
+      showToast('✅ Giriş şifresi kaydedildi');
+    },
+    disablePinLock() {
+      const cur = (document.getElementById('pinCurInp').value || '').trim();
+      if (hashPin(cur) !== state.pinHash) return showToast('Mevcut PIN hatalı');
+      state.pinEnabled = false;
+      state.pinHash = '';
+      state.pinRecoveryHash = '';
+      saveState();
+      closeModal();
+      render();
+      showToast('Şifre kilidi kaldırıldı');
+    },
+    pinDigit(d) {
+      if (!isAppLocked) return;
+      const maxLen = Number(state.pinLength) || 4;
+      if (pinBuffer.length >= maxLen) return;
+      pinBuffer += String(d);
+      const err = document.getElementById('lockErr');
+      if (err) err.textContent = '';
+      updateLockDots();
+      if (pinBuffer.length === maxLen) {
+        setTimeout(() => App.pinSubmit(), 90);
+      }
+    },
+    pinBackspace() {
+      if (!isAppLocked) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      updateLockDots();
+    },
+    pinSubmit() {
+      if (!isAppLocked) return;
+      if (!pinBuffer) return;
+      if (hashPin(pinBuffer) === state.pinHash) {
+        hideLockScreen();
+      } else {
+        pinBuffer = '';
+        updateLockDots();
+        const dots = document.getElementById('lockDots');
+        const err = document.getElementById('lockErr');
+        if (err) err.textContent = 'Hatalı şifre, tekrar deneyin';
+        if (dots) {
+          dots.classList.remove('shake');
+          void dots.offsetWidth;
+          dots.classList.add('shake');
+        }
+      }
+    },
+    togglePinForgot() {
+      const wrap = document.getElementById('lockRecoverWrap');
+      if (!wrap) return;
+      pinForgotOpen = !pinForgotOpen;
+      if (!pinForgotOpen) {
+        wrap.style.display = 'none';
+        return;
+      }
+      if (state.pinRecoveryHash) {
+        wrap.innerHTML = `<div class="lock-recover-box">
+          <div style="font-size:11.5px;font-weight:800">Kurtarma kelimesini girerek şifreyi kaldırabilirsiniz:</div>
+          <input type="text" id="lockRecInput" placeholder="Kurtarma kelimesi..." onkeydown="if(event.key==='Enter') App.verifyPinRecovery()">
+          <button type="button" class="btn btn-accent" style="width:100%" onclick="App.verifyPinRecovery()">🔓 Doğrula &amp; Kilidi Kaldır</button>
+        </div>`;
+      } else {
+        wrap.innerHTML = `<div class="lock-recover-box">
+          <div style="font-size:11.5px;line-height:1.4;opacity:0.9">Kurtarma kelimesi tanımlanmamış. Şifreyi hatırlamıyorsanız yedek dosyanız varsa tarayıcı verilerini temizleyip yedeği geri yükleyebilirsiniz.</div>
+        </div>`;
+      }
+      wrap.style.display = 'block';
+    },
+    verifyPinRecovery() {
+      const inp = document.getElementById('lockRecInput');
+      const val = normTR((inp ? inp.value : '').trim());
+      if (!val) return;
+      if (hashPin(val) === state.pinRecoveryHash) {
+        state.pinEnabled = false;
+        state.pinHash = '';
+        state.pinRecoveryHash = '';
+        saveState();
+        hideLockScreen();
+        render();
+        showToast('✅ Kurtarma doğrulandı, şifre kaldırıldı');
+      } else {
+        const err = document.getElementById('lockErr');
+        if (err) err.textContent = 'Kurtarma kelimesi eşleşmedi';
+      }
+    },
+
     closeModal
   };
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      lastHiddenAt = Date.now();
+    } else if (state.pinEnabled && state.pinHash && !isAppLocked) {
+      const waitMs = (Number(state.pinAutoLockMinutes) || 0) * 60000;
+      if (waitMs === 0 || (lastHiddenAt > 0 && (Date.now() - lastHiddenAt) >= waitMs)) {
+        showLockScreen();
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!isAppLocked) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key >= '0' && e.key <= '9') { App.pinDigit(e.key); e.preventDefault(); }
+    else if (e.key === 'Backspace') { App.pinBackspace(); e.preventDefault(); }
+    else if (e.key === 'Enter') { App.pinSubmit(); e.preventDefault(); }
+  });
+
   restoreSavedBackupDir();
   render();
+  if (state.pinEnabled && state.pinHash) {
+    showLockScreen();
+  }
 })();
 </script>
 </body>
