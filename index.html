@@ -1338,6 +1338,7 @@ window.onerror = function(msg, src, line) {
   let recognition = null;
   let isListening = false;
   let pendingAiAction = null;
+  let pendingDescAction = null;
 
   // IndexedDB persistence for chosen backup folder (pick once, always save there)
   const BackupDirStore = {
@@ -3066,33 +3067,114 @@ window.onerror = function(msg, src, line) {
     return `Firma: ${f.name}, Para Birimi: ${state.currency}, Kasa: ${fmtMoney(tot.cashNet)}, Toplam Alacak: ${fmtMoney(tot.totalAlacak)}, Net Kâr: ${fmtMoney(tot.netProfit)}. Müşteriler: ${custs || 'yok'}.`;
   }
 
-  function speakText(text) {
-    if (!state.aiVoiceEnabled || !('speechSynthesis' in window)) return;
+  function speakText(text, onDone) {
+    let called = false;
+    const finish = () => {
+      if (called) return;
+      called = true;
+      if (typeof onDone === 'function') setTimeout(onDone, 300);
+    };
+    if (!state.aiVoiceEnabled || !('speechSynthesis' in window)) {
+      finish();
+      return;
+    }
     try {
       window.speechSynthesis.cancel();
       const clean = String(text || '').replace(/[*_#`•]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!clean) return;
+      if (!clean) { finish(); return; }
       const utt = new SpeechSynthesisUtterance(clean);
       utt.lang = 'tr-TR';
       utt.rate = 1.02;
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       const trVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('tr'));
       if (trVoice) utt.voice = trVoice;
+      utt.onend = finish;
+      utt.onerror = finish;
       window.speechSynthesis.speak(utt);
-    } catch (e) {}
+    } catch (e) {
+      finish();
+    }
   }
 
   async function askAiAssistant(promptText) {
     const text = (promptText || '').trim();
     if (!text) return;
     state.aiHistory.push({ role: 'user', text });
+
+    // If waiting for final confirmation ("Onaylıyor musunuz?"), accept voice "evet / onayla / tamam" or "iptal / hayır"
+    if (pendingAiAction) {
+      const lowConf = normTR(text);
+      if (/\b(evet|onayla|onayliyorum|tamam|olur|isle|kaydet)\b/.test(lowConf)) {
+        App.confirmAiAction();
+        speakText('İşlem deftere kaydedildi.');
+        return;
+      }
+      if (/\b(hayir|iptal|vazgec)\b/.test(lowConf)) {
+        pendingAiAction = null;
+        state.aiHistory.push({ role: 'bot', text: 'İşlem iptal edildi.' });
+        saveState();
+        App.openAiModal();
+        speakText('İşlem iptal edildi.');
+        return;
+      }
+    }
+
+    // If waiting for description ("Ne olarak gireyim?"), attach user's reply as desc!
+    if (pendingDescAction) {
+      const lowReply = normTR(text);
+      if (lowReply === 'iptal' || lowReply === 'vazgec' || lowReply === 'hayir') {
+        pendingDescAction = null;
+        state.aiHistory.push({ role: 'bot', text: 'İşlem iptal edildi.' });
+        saveState();
+        App.openAiModal();
+        speakText('İşlem iptal edildi.');
+        return;
+      }
+      const act = pendingDescAction;
+      pendingDescAction = null;
+      act.desc = text;
+      if (act.kind === 'cash_out') {
+        act.summary = `Kasa Çıkışı (Masraf): ${fmtMoney(act.amount)} — ${text}`;
+      } else if (act.kind === 'tx_tahsilat') {
+        act.summary = `Tahsilat (+Kasa): ${act.customerName} — ${fmtMoney(act.amount)} (${text})`;
+      } else if (act.kind === 'tx_borc') {
+        act.summary = `Borç / Satış Yaz: ${act.customerName} — ${fmtMoney(act.amount)} (${text})`;
+      }
+      pendingAiAction = act;
+      state.aiHistory.push({ role: 'bot', text: 'Harika! "Onayla" diyerek veya butona basarak deftere işleyebilirsin:', action: act });
+      saveState();
+      App.openAiModal();
+      speakText(act.summary + '. Onaylıyor musunuz?', () => {
+        if (pendingAiAction === act) App.startAiModalMic();
+      });
+      return;
+    }
+
     const parsed = parseLocalCommand(text);
     if (parsed) {
+      if (parsed.kind === 'tx_borc' || parsed.kind === 'tx_tahsilat' || parsed.kind === 'cash_out') {
+        pendingDescAction = parsed;
+        const label = parsed.kind === 'tx_borc'
+          ? `${parsed.customerName} için ${fmtMoney(parsed.amount)} borç`
+          : (parsed.kind === 'tx_tahsilat'
+            ? `${parsed.customerName} için ${fmtMoney(parsed.amount)} tahsilat`
+            : `${fmtMoney(parsed.amount)} masraf`);
+        const qMsg = `${label} — Ne olarak gireyim? (Dinliyorum: örn. program, toner, işçilik)`;
+        state.aiHistory.push({ role: 'bot', text: qMsg });
+        saveState();
+        App.openAiModal();
+        speakText(`${label}. Ne olarak gireyim?`, () => {
+          if (pendingDescAction === parsed) App.startAiModalMic();
+        });
+        return;
+      }
       pendingAiAction = parsed;
       state.aiHistory.push({ role: 'bot', text: 'Aşağıdaki işlemi onaylarsan hemen deftere işleyeceğim:', action: parsed });
       saveState();
       App.openAiModal();
-      speakText(parsed.summary + '. Onaylıyor musunuz?');
+      speakText(parsed.summary + '. Onaylıyor musunuz?', () => {
+        if (pendingAiAction === parsed) App.startAiModalMic();
+      });
       return;
     }
 
@@ -3404,6 +3486,7 @@ window.onerror = function(msg, src, line) {
     },
     cancelAiAction() {
       pendingAiAction = null;
+      pendingDescAction = null;
       this.openAiModal();
     },
 
