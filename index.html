@@ -3173,20 +3173,18 @@ window.onerror = function(msg, src, line) {
         recognition = new SR();
         recognition.lang = 'tr-TR';
         recognition.interimResults = true;
-        recognition.continuous = false;
+        recognition.continuous = true;
 
+        const baseText = inp.value.trim();
         recognition.onstart = () => {
           isListening = true;
           btn.classList.add('mic-active');
-          st.textContent = '🎙️ Dinleniyor... Konuşun, susunca otomatik gönderilir.';
+          st.textContent = '🎙️ Dinleniyor... Lafınız bitince ➤ Gönder tuşuna basın.';
         };
         recognition.onresult = (e) => {
-          let txt = '';
-          for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
-          inp.value = txt;
-          if (e.results[e.results.length - 1].isFinal && txt.trim()) {
-            setTimeout(() => App.submitQuickCmd(), 250);
-          }
+          let spoken = '';
+          for (let i = 0; i < e.results.length; i++) spoken += e.results[i][0].transcript;
+          inp.value = (baseText ? baseText + ' ' : '') + spoken.trim();
         };
         recognition.onerror = () => {
           isListening = false;
@@ -3196,6 +3194,7 @@ window.onerror = function(msg, src, line) {
         recognition.onend = () => {
           isListening = false;
           btn.classList.remove('mic-active');
+          if (inp.value.trim()) st.textContent = '✅ Yazıldı — devam etmek için 🎤 veya göndermek için ➤ basın.';
         };
         recognition.start();
       } catch (e) {
@@ -3276,14 +3275,13 @@ window.onerror = function(msg, src, line) {
         const rec = new SR();
         rec.lang = 'tr-TR';
         rec.interimResults = true;
-        rec.onstart = () => { if (btn) btn.style.background = '#e13c3c'; };
+        rec.continuous = true;
+        const baseText = inp ? inp.value.trim() : '';
+        rec.onstart = () => { if (btn) btn.style.background = '#e13c3c'; showToast('🎙️ Dinleniyor... Bitince Gönder\'e basın'); };
         rec.onresult = (e) => {
-          let txt = '';
-          for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
-          if (inp) inp.value = txt;
-          if (e.results[e.results.length - 1].isFinal && txt.trim()) {
-            setTimeout(() => App.sendAiFromModal(), 250);
-          }
+          let spoken = '';
+          for (let i = 0; i < e.results.length; i++) spoken += e.results[i][0].transcript;
+          if (inp) inp.value = (baseText ? baseText + ' ' : '') + spoken.trim();
         };
         rec.onerror = () => { if (btn) btn.style.background = ''; showToast('Mikrofon izni/HTTPS gerekir'); };
         rec.onend = () => { if (btn) btn.style.background = ''; };
