@@ -1135,7 +1135,7 @@ body.theme-dark .b-amber { color: #f4c678; }
   <!-- Single-Tap Quick Voice / Command Bar -->
   <div class="quick-cmd-bar" id="quickCmdBar">
     <div class="quick-cmd-row">
-      <input type="text" class="quick-cmd-input" id="quickCmdInput" placeholder="Konuş veya yaz... (örn: SP Gıda 5000 tahsilat)" onkeydown="if(event.key==='Enter') App.submitQuickCmd()">
+      <input type="text" class="quick-cmd-input" id="quickCmdInput" placeholder="Konuş veya yaz... (örn: Müşteri Adı 5000 tahsilat)" onkeydown="if(event.key==='Enter') App.submitQuickCmd()">
       <button class="quick-cmd-send" onclick="App.submitQuickCmd()" title="Gönder">➤</button>
       <button class="quick-cmd-close" onclick="App.closeQuickCmd()" title="Kapat">✕</button>
     </div>
@@ -1228,50 +1228,20 @@ window.onerror = function(msg, src, line) {
   }
 
   function createSeedFirm() {
-    const c1 = 'cust_spgida';
-    const c2 = 'cust_tedarikci';
     return {
       id: 'firm_erturk',
       name: 'ERTÜRK BİLGİSAYAR',
       short: 'EB',
       sub: 'erturkbilgisayar.com.tr',
-      phone: '0532 000 00 00',
-      address: 'Şehitkamil / Gaziantep',
-      customers: [
-        { id: c1, name: 'SP GIDA', phone: '0532 111 22 33', note: 'Kurumsal müşteri', currency: 'TRY' },
-        { id: c2, name: 'Tedarikçi Bilgisayar A.Ş.', phone: '0342 222 33 44', note: 'Donanım tedarikçisi', currency: 'TRY' }
-      ],
-      products: [
-        { id: 'prd_1', name: 'MF455 Yazıcı', stock: 3, price: 27500, currency: 'TRY', kdvEnabled: false, kdvMode: 'dahil', kdvRate: 20 },
-        { id: 'prd_2', name: '259X Toner', stock: 12, price: 750, currency: 'TRY', kdvEnabled: false, kdvMode: 'dahil', kdvRate: 20 }
-      ],
-      transactions: [
-        { id: 'tx_1', customerId: c1, type: 'borc', amount: 27500, currency: 'TRY', date: '2026-12-15', time: '14:20', desc: 'SF-2026-001 • MF455 Yazıcı', docNo: 'SF-2026-001' },
-        { id: 'tx_2', customerId: c1, type: 'tahsilat', amount: 10000, currency: 'TRY', date: '2026-12-17', time: '11:10', desc: 'Havale tahsilat' },
-        { id: 'tx_3', customerId: c1, type: 'borc', amount: 1500, currency: 'TRY', date: '2026-12-19', time: '10:30', desc: '2 adet 259X toner' }
-      ],
-      cash: [
-        { id: 'cs_1', type: 'in', amount: 10000, currency: 'TRY', category: 'Tahsilat', customerId: c1, customerName: 'SP GIDA', desc: 'Havale tahsilat', date: '2026-12-17', time: '11:10' },
-        { id: 'cs_2', type: 'out', amount: 250, currency: 'TRY', category: 'Kargo / Nakliye', customerId: '', customerName: 'Kargo / Nakliye', desc: 'Yazıcı kargo ücreti', date: '2026-12-19', time: '16:00' }
-      ],
-      invoices: [
-        {
-          id: 'inv_1', kind: 'satis', no: 'SF-2026-001', customerId: c1, customerName: 'SP GIDA',
-          date: '2026-12-15', currency: 'TRY',
-          items: [{ name: 'MF455 Yazıcı', qty: 1, price: 27500 }],
-          kdvEnabled: true, kdvMode: 'dahil', kdvRate: 20, kdvAmount: 4583.33, subtotal: 22916.67, total: 27500
-        },
-        {
-          id: 'inv_2', kind: 'alis', no: 'AF-2026-001', customerId: c2, customerName: 'Tedarikçi Bilgisayar A.Ş.',
-          date: '2026-12-14', currency: 'TRY',
-          items: [{ name: '259X Toner', qty: 6, price: 750 }],
-          kdvEnabled: true, kdvMode: 'dahil', kdvRate: 20, kdvAmount: 750, subtotal: 3750, total: 4500
-        }
-      ],
+      phone: '',
+      address: '',
+      customers: [],
+      products: [],
+      transactions: [],
+      cash: [],
+      invoices: [],
       quotes: [],
-      notes: [
-        { id: 'nt_1', date: '2026-12-20', customerId: c1, text: 'SP GIDA kalan bakiye aranacak', done: false }
-      ]
+      notes: []
     };
   }
 
@@ -1290,8 +1260,9 @@ window.onerror = function(msg, src, line) {
       geminiModel: 'gemini-3-flash-preview',
       aiVoiceEnabled: true,
       backupFolderName: 'DefterYedek',
+      spGidaSeedCleaned: true,
       aiHistory: [
-        { role: 'bot', text: 'Merhaba! "SP Gıda 5000 tahsilat", "SP Gıda 1500 borç yaz" veya "250 TL kargo masrafı" gibi komutları yazabilir ya da konuşabilirsin.' }
+        { role: 'bot', text: 'Merhaba! "Müşteri Adı 5000 tahsilat", "Müşteri Adı 1500 borç yaz" veya "250 TL kargo masrafı" gibi komutları yazabilir ya da konuşabilirsin.' }
       ],
       firms: [createSeedFirm()]
     };
@@ -1309,6 +1280,28 @@ window.onerror = function(msg, src, line) {
       if (!parsed.v6SlimApplied) { merged.tileScale = 100; merged.tileFontScale = 100; merged.v6SlimApplied = true; }
       if (typeof merged.aiVoiceEnabled === 'undefined') merged.aiVoiceEnabled = true;
       if (!merged.backupFolderName) merged.backupFolderName = 'DefterYedek';
+      if (!parsed.spGidaSeedCleaned) {
+        merged.firms.forEach(fm => {
+          const removedInvNos = new Set(
+            (fm.invoices || [])
+              .filter(i => i.customerId === 'cust_spgida')
+              .map(i => i.no)
+          );
+          if (Array.isArray(fm.customers)) fm.customers = fm.customers.filter(c => c.id !== 'cust_spgida');
+          if (Array.isArray(fm.transactions)) fm.transactions = fm.transactions.filter(t => t.customerId !== 'cust_spgida' && !(t.docNo && removedInvNos.has(t.docNo)));
+          if (Array.isArray(fm.cash)) fm.cash = fm.cash.filter(k => k.customerId !== 'cust_spgida');
+          if (Array.isArray(fm.invoices)) fm.invoices = fm.invoices.filter(i => i.customerId !== 'cust_spgida');
+          if (Array.isArray(fm.quotes)) fm.quotes = fm.quotes.filter(q => q.customerId !== 'cust_spgida');
+          if (Array.isArray(fm.notes)) fm.notes = fm.notes.filter(n => n.customerId !== 'cust_spgida');
+        });
+        if (Array.isArray(merged.aiHistory)) {
+          merged.aiHistory = merged.aiHistory.map(m => (m && typeof m.text === 'string')
+            ? Object.assign({}, m, { text: m.text.replace(/SP G[ıi]da/gi, 'Müşteri Adı') })
+            : m);
+        }
+        merged.spGidaSeedCleaned = true;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
+      }
       return merged;
     } catch (e) {
       return defaultState();
@@ -3204,7 +3197,7 @@ window.onerror = function(msg, src, line) {
       const tot = getTotals();
       state.aiHistory.push({
         role: 'bot',
-        text: `Güncel Özet (${state.currency}):\n• Kasa: ${fmtMoney(tot.cashNet)}\n• Toplam Alacak: ${fmtMoney(tot.totalAlacak)}\n• Gerçek Net Kâr: ${fmtMoney(tot.netProfit)}\n\nİşlem yaptırmak için örn: "SP Gıda 5000 tahsilat" veya "300 kargo masrafı" yazabilirsin. Serbest sohbet için Ayarlar'dan Gemini API anahtarı ekleyebilirsin.`
+        text: `Güncel Özet (${state.currency}):\n• Kasa: ${fmtMoney(tot.cashNet)}\n• Toplam Alacak: ${fmtMoney(tot.totalAlacak)}\n• Gerçek Net Kâr: ${fmtMoney(tot.netProfit)}\n\nİşlem yaptırmak için örn: "Müşteri Adı 5000 tahsilat" veya "300 kargo masrafı" yazabilirsin. Serbest sohbet için Ayarlar'dan Gemini API anahtarı ekleyebilirsin.`
       });
       saveState();
       App.openAiModal();
