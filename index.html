@@ -2952,17 +2952,67 @@ window.onerror = function(msg, src, line) {
   }
 
   // Offline Smart Command Parser + Gemini Integration
+  function normTR(str) {
+    return String(str || '')
+      .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+      .replace(/Ğ/g, 'g').replace(/ğ/g, 'g')
+      .replace(/Ü/g, 'u').replace(/ü/g, 'u')
+      .replace(/Ş/g, 's').replace(/ş/g, 's')
+      .replace(/Ö/g, 'o').replace(/ö/g, 'o')
+      .replace(/Ç/g, 'c').replace(/ç/g, 'c')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function findBestCustomer(rawText) {
+    const f = firm();
+    const normInput = normTR(rawText);
+    if (!normInput || !f.customers.length) return null;
+    // 1. Exact full-name substring match (Turkish-insensitive)
+    let best = f.customers.find(c => {
+      const cn = normTR(c.name);
+      return cn && normInput.includes(cn);
+    });
+    if (best) return best;
+    // 2. Word-based match (e.g. "İbrahim" matches "KEMERCİ İBRAHİM")
+    const inputWords = normInput.split(' ').filter(w => w.length >= 3);
+    let bestScore = 0;
+    f.customers.forEach(c => {
+      const cWords = normTR(c.name).split(' ').filter(w => w.length >= 3);
+      let score = 0;
+      cWords.forEach(cw => {
+        if (inputWords.some(iw => iw === cw || iw.startsWith(cw) || cw.startsWith(iw))) score++;
+      });
+      if (score > bestScore) { bestScore = score; best = c; }
+    });
+    return bestScore > 0 ? best : null;
+  }
+
   function parseLocalCommand(text) {
     const raw = text.trim();
-    const low = raw.toLowerCase();
-    const numMatch = raw.match(/(\d+(?:[.,]\d+)?)/);
-    const amount = numMatch ? parseFloat(numMatch[1].replace(/\./g, '').replace(',', '.')) : 0;
+    const low = normTR(raw);
+    // Support "5000", "5.000", "5 000", "5 bin", "1,5 bin"
+    let amount = 0;
+    const binMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*bin\b/i);
+    if (binMatch) {
+      amount = parseFloat(binMatch[1].replace(',', '.')) * 1000;
+    } else {
+      const numMatch = raw.match(/(\d{1,3}(?:[.\s]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/);
+      if (numMatch) {
+        let s = numMatch[1].replace(/\s+/g, '');
+        if (s.includes('.') && s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+        else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+        else s = s.replace(',', '.');
+        amount = parseFloat(s) || 0;
+      }
+    }
     const f = firm();
+    const matchedCust = findBestCustomer(raw);
 
     if (amount > 0) {
-      // Find matching customer
-      const matchedCust = f.customers.find(c => low.includes(c.name.toLowerCase()));
-      if (low.includes('masraf') || low.includes('gider') || low.includes('kargo') || low.includes('yemek') || low.includes('yakıt') || low.includes('mazot')) {
+      if (low.includes('masraf') || low.includes('gider') || low.includes('kargo') || low.includes('yemek') || low.includes('yakit') || low.includes('mazot')) {
         return {
           kind: 'cash_out',
           amount,
@@ -2971,29 +3021,34 @@ window.onerror = function(msg, src, line) {
           summary: `Kasa Çıkışı (Masraf): ${fmtMoney(amount)} — "${raw}"`
         };
       }
-      if (low.includes('tahsilat') || low.includes('ödedi') || low.includes('aldım') || low.includes('giriş')) {
+      if (low.includes('tahsilat') || low.includes('odedi') || low.includes('aldim') || low.includes('giris') || low.includes('odeme al')) {
+        const target = matchedCust || f.customers[0];
+        if (!target) return null;
         return {
           kind: 'tx_tahsilat',
-          customerId: matchedCust ? matchedCust.id : (f.customers[0] ? f.customers[0].id : ''),
-          customerName: matchedCust ? matchedCust.name : (f.customers[0] ? f.customers[0].name : 'Genel'),
+          customerId: target.id,
+          customerName: target.name,
+          matched: !!matchedCust,
           amount,
           desc: raw,
-          summary: `Tahsilat (+Kasa): ${matchedCust ? matchedCust.name : (f.customers[0] ? f.customers[0].name : 'Genel')} — ${fmtMoney(amount)}`
+          summary: `Tahsilat (+Kasa): ${target.name} — ${fmtMoney(amount)}`
         };
       }
-      if (low.includes('borç') || low.includes('borc') || low.includes('satış') || low.includes('satis') || matchedCust) {
+      if (low.includes('borc') || low.includes('satis') || low.includes('yaz') || matchedCust) {
+        const target = matchedCust || f.customers[0];
+        if (!target) return null;
         return {
           kind: 'tx_borc',
-          customerId: matchedCust ? matchedCust.id : (f.customers[0] ? f.customers[0].id : ''),
-          customerName: matchedCust ? matchedCust.name : (f.customers[0] ? f.customers[0].name : 'Genel'),
+          customerId: target.id,
+          customerName: target.name,
+          matched: !!matchedCust,
           amount,
           desc: raw,
-          summary: `Borç / Satış Yaz: ${matchedCust ? matchedCust.name : (f.customers[0] ? f.customers[0].name : 'Genel')} — ${fmtMoney(amount)}`
+          summary: `Borç / Satış Yaz: ${target.name} — ${fmtMoney(amount)}`
         };
       }
     }
-    if (low.includes('not') || low.includes('hatırlat')) {
-      const matchedCust = f.customers.find(c => low.includes(c.name.toLowerCase()));
+    if (low.includes('not') || low.includes('hatirlat')) {
       return {
         kind: 'note',
         customerId: matchedCust ? matchedCust.id : '',
@@ -3050,7 +3105,7 @@ window.onerror = function(msg, src, line) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: `Sen ERTÜRK BİLGİSAYAR muhasebe asistanısın. Kısa ve net Türkçe yanıt ver.\nGüncel Veriler: ${buildLiveContextForGemini()}\nSoru: ${text}` }] }]
+            contents: [{ role: 'user', parts: [{ text: `Sen ERTÜRK BİLGİSAYAR muhasebe asistanısın. Kısa ve net Türkçe yanıt ver. ÖNEMLİ: Sen doğrudan kayıt ekleyemezsin; kullanıcı borç/tahsilat/masraf yazdırmak isterse asla 'işlendi' deme, bunun yerine 'Müşteri Adı + Tutar + borç/tahsilat' formatında söylemesini iste.\nGüncel Veriler: ${buildLiveContextForGemini()}\nSoru: ${text}` }] }]
           })
         });
         const data = await resp.json();
@@ -3176,17 +3231,26 @@ window.onerror = function(msg, src, line) {
         recognition.continuous = true;
 
         const baseText = inp.value.trim();
+        let silenceTimer = null;
         recognition.onstart = () => {
           isListening = true;
           btn.classList.add('mic-active');
-          st.textContent = '🎙️ Dinleniyor... Lafınız bitince ➤ Gönder tuşuna basın.';
+          st.textContent = '🎙️ Dinleniyor... Susunca 2 saniye bekleyip otomatik gönderir.';
         };
         recognition.onresult = (e) => {
           let spoken = '';
           for (let i = 0; i < e.results.length; i++) spoken += e.results[i][0].transcript;
           inp.value = (baseText ? baseText + ' ' : '') + spoken.trim();
+          clearTimeout(silenceTimer);
+          if (inp.value.trim()) {
+            silenceTimer = setTimeout(() => {
+              try { recognition.stop(); } catch (err) {}
+              App.submitQuickCmd();
+            }, 2000);
+          }
         };
         recognition.onerror = () => {
+          clearTimeout(silenceTimer);
           isListening = false;
           btn.classList.remove('mic-active');
           st.textContent = 'Mikrofon erişilemedi (HTTPS/APK gerekir) — klavyeden yazabilirsin.';
@@ -3194,7 +3258,6 @@ window.onerror = function(msg, src, line) {
         recognition.onend = () => {
           isListening = false;
           btn.classList.remove('mic-active');
-          if (inp.value.trim()) st.textContent = '✅ Yazıldı — devam etmek için 🎤 veya göndermek için ➤ basın.';
         };
         recognition.start();
       } catch (e) {
@@ -3220,8 +3283,13 @@ window.onerror = function(msg, src, line) {
       const msgs = slice.map((m, idx) => {
         let actHtml = '';
         if (m.action && pendingAiAction === m.action) {
+          const isCustAct = m.action.kind === 'tx_borc' || m.action.kind === 'tx_tahsilat';
+          const custSelect = isCustAct ? `<div style="margin-bottom:6px"><select class="input" style="padding:5px 7px;font-size:12px" id="aiActionCustSel" onchange="App.setPendingAiCustomer(this.value)">
+            ${firm().customers.map(c => `<option value="${c.id}" ${c.id===m.action.customerId?'selected':''}>👤 ${esc(c.name)}</option>`).join('')}
+          </select></div>` : '';
           actHtml = `<div class="ai-confirm-card">
             <div style="font-weight:800;font-size:12.5px;margin-bottom:6px">📌 ${esc(m.action.summary)}</div>
+            ${custSelect}
             <div style="display:flex;gap:6px">
               <button class="btn btn-xs btn-green" onclick="App.confirmAiAction()">✅ Onayla &amp; İşle</button>
               <button class="btn btn-xs" onclick="App.cancelAiAction()">İptal</button>
@@ -3277,13 +3345,21 @@ window.onerror = function(msg, src, line) {
         rec.interimResults = true;
         rec.continuous = true;
         const baseText = inp ? inp.value.trim() : '';
-        rec.onstart = () => { if (btn) btn.style.background = '#e13c3c'; showToast('🎙️ Dinleniyor... Bitince Gönder\'e basın'); };
+        let modalSilenceTimer = null;
+        rec.onstart = () => { if (btn) btn.style.background = '#e13c3c'; showToast('🎙️ Dinleniyor... Susunca 2 sn sonra gönderir'); };
         rec.onresult = (e) => {
           let spoken = '';
           for (let i = 0; i < e.results.length; i++) spoken += e.results[i][0].transcript;
           if (inp) inp.value = (baseText ? baseText + ' ' : '') + spoken.trim();
+          clearTimeout(modalSilenceTimer);
+          if (inp && inp.value.trim()) {
+            modalSilenceTimer = setTimeout(() => {
+              try { rec.stop(); } catch (err) {}
+              App.sendAiFromModal();
+            }, 2000);
+          }
         };
-        rec.onerror = () => { if (btn) btn.style.background = ''; showToast('Mikrofon izni/HTTPS gerekir'); };
+        rec.onerror = () => { clearTimeout(modalSilenceTimer); if (btn) btn.style.background = ''; showToast('Mikrofon izni/HTTPS gerekir'); };
         rec.onend = () => { if (btn) btn.style.background = ''; };
         rec.start();
       } catch (e) {
@@ -3296,6 +3372,14 @@ window.onerror = function(msg, src, line) {
       const q = inp.value.trim();
       inp.value = '';
       askAiAssistant(q);
+    },
+    setPendingAiCustomer(custId) {
+      if (!pendingAiAction) return;
+      const c = firm().customers.find(x => x.id === custId);
+      if (c) {
+        pendingAiAction.customerId = c.id;
+        pendingAiAction.customerName = c.name;
+      }
     },
     confirmAiAction() {
       const act = pendingAiAction;
