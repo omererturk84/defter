@@ -6739,8 +6739,12 @@ window.onerror = function(msg, src, line) {
       if (act.kind === 'cash_out') {
         f.cash.push({ id: uid('cs'), type: 'out', amount: act.amount, currency: state.currency, category: act.category, customerName: act.category, desc: act.desc, date: todayISO(), time: nowTimeStr() });
       } else if (act.kind === 'tx_tahsilat') {
-        f.transactions.push({ id: uid('tx'), customerId: act.customerId, type: 'tahsilat', amount: act.amount, currency: state.currency, date: todayISO(), time: nowTimeStr(), desc: act.desc });
-        f.cash.push({ id: uid('cs'), type: 'in', amount: act.amount, currency: state.currency, category: 'Tahsilat', customerId: act.customerId, customerName: act.customerName, desc: act.desc, date: todayISO(), time: nowTimeStr() });
+        const txId = uid('tx');
+        const csId = uid('cs');
+        const nowD = todayISO();
+        const nowT = nowTimeStr();
+        f.transactions.push({ id: txId, customerId: act.customerId, type: 'tahsilat', amount: act.amount, currency: state.currency, date: nowD, time: nowT, desc: act.desc, linkedCashId: csId });
+        f.cash.push({ id: csId, type: 'in', amount: act.amount, currency: state.currency, category: 'Tahsilat', paymentMethod: 'Nakit', customerId: act.customerId, customerName: act.customerName, desc: act.desc, date: nowD, time: nowT, linkedTxId: txId });
       } else if (act.kind === 'tx_borc') {
         f.transactions.push({ id: uid('tx'), customerId: act.customerId, type: 'borc', amount: act.amount, currency: state.currency, date: todayISO(), time: nowTimeStr(), desc: act.desc });
       } else if (act.kind === 'note') {
@@ -6996,21 +7000,27 @@ window.onerror = function(msg, src, line) {
         }
       }
 
-      f.transactions.push({
-        id: uid('tx'), customerId: custId, type, amount, currency: state.currency,
-        date, time: nowTimeStr(), desc: desc || (type === 'borc' ? 'Borç kaydı' : 'Tahsilat')
-      });
+      const txId = uid('tx');
+      const finalDesc = desc || (type === 'borc' ? 'Borç kaydı' : 'Tahsilat');
+      const txObj = {
+        id: txId, customerId: custId, type, amount, currency: state.currency,
+        date, time: nowTimeStr(), desc: finalDesc
+      };
 
       if (type === 'tahsilat') {
         const addCash = document.getElementById('txAddCash') && document.getElementById('txAddCash').checked;
         if (addCash) {
+          const csId = uid('cs');
+          txObj.linkedCashId = csId;
           f.cash.push({
-            id: uid('cs'), type: 'in', amount, currency: state.currency,
-            category: 'Tahsilat', customerId: custId, customerName: cust ? cust.name : 'Müşteri',
-            desc: desc || 'Tahsilat', date, time: nowTimeStr()
+            id: csId, type: 'in', amount, currency: state.currency,
+            category: 'Tahsilat', paymentMethod: 'Nakit', customerId: custId,
+            customerName: cust ? cust.name : 'Müşteri',
+            desc: finalDesc, date, time: nowTimeStr(), linkedTxId: txId
           });
         }
       }
+      f.transactions.push(txObj);
       saveState();
       closeModal();
       render();
@@ -7138,6 +7148,14 @@ window.onerror = function(msg, src, line) {
         t.amount = amt;
         t.date = document.getElementById('edTxDate').value || t.date;
         t.desc = document.getElementById('edTxDesc').value.trim();
+        if (t.linkedCashId) {
+          const cs = f.cash.find(k => k.id === t.linkedCashId);
+          if (cs) {
+            cs.amount = amt;
+            cs.date = t.date;
+            cs.desc = t.desc;
+          }
+        }
       }
       saveState();
       closeModal();
@@ -7149,18 +7167,23 @@ window.onerror = function(msg, src, line) {
       const idx = f.transactions.findIndex(x => x.id === txId);
       if (idx < 0) return;
       const removed = f.transactions.splice(idx, 1)[0];
+      let removedCash = null;
+      if (removed.linkedCashId) {
+        const cIdx = f.cash.findIndex(k => k.id === removed.linkedCashId);
+        if (cIdx >= 0) removedCash = f.cash.splice(cIdx, 1)[0];
+      }
       const cust = f.customers.find(c => c.id === removed.customerId);
       const custName = cust ? cust.name : 'Müşteri';
       const entry = pushTrash(
         f,
         'tx',
         `${custName} • ${removed.type === 'borc' ? 'Borç/Satış' : 'Tahsilat'}`,
-        `${fmtMoney(removed.amount, removed.currency)} • ${fmtDateTR(removed.date)}${removed.desc ? ' • ' + removed.desc : ''}`,
-        { tx: removed, customerName: custName }
+        `${fmtMoney(removed.amount, removed.currency)} • ${fmtDateTR(removed.date)}${removed.desc ? ' • ' + removed.desc : ''}${removedCash ? ' (kasa kaydı da taşındı)' : ''}`,
+        { tx: removed, customerName: custName, linkedCash: removedCash }
       );
       saveState();
       render();
-      showToast('Hareket çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
+      showToast(removedCash ? 'Hareket ve kasa kaydı çöpe taşındı' : 'Hareket çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
     previewEkstreA4(customerId) {
       openModal(`
@@ -7243,37 +7266,82 @@ window.onerror = function(msg, src, line) {
       const desc = document.getElementById('csDesc').value.trim();
       const f = firm();
       const cust = f.customers.find(c => c.id === custId);
+      const shouldLinkCari = (type === 'in' && category === 'Tahsilat' && !!custId);
+      const txDesc = desc || `Tahsilat (${paymentMethod})`;
+      let msg = '';
+
       if (editId) {
         const ex = f.cash.find(x => x.id === editId);
-        if (ex) Object.assign(ex, { amount: amt, date, category, paymentMethod, customerId: custId, customerName: cust ? cust.name : category, desc });
-        showToast('Kasa kaydı güncellendi');
+        if (ex) {
+          Object.assign(ex, { amount: amt, date, category, paymentMethod, customerId: custId, customerName: cust ? cust.name : category, desc });
+          if (shouldLinkCari) {
+            const linkedTx = ex.linkedTxId ? f.transactions.find(t => t.id === ex.linkedTxId) : null;
+            if (linkedTx) {
+              Object.assign(linkedTx, { customerId: custId, amount: amt, date, desc: txDesc });
+            } else {
+              const newTxId = uid('tx');
+              ex.linkedTxId = newTxId;
+              f.transactions.push({
+                id: newTxId, customerId: custId, type: 'tahsilat', amount: amt,
+                currency: ex.currency || state.currency, date, time: ex.time || nowTimeStr(),
+                desc: txDesc, linkedCashId: ex.id
+              });
+            }
+            msg = 'Kasa ve cari tahsilat güncellendi';
+          } else if (ex.linkedTxId) {
+            f.transactions = f.transactions.filter(t => t.id !== ex.linkedTxId);
+            delete ex.linkedTxId;
+            msg = 'Kasa güncellendi (eski cari bağı kaldırıldı)';
+          } else {
+            msg = 'Kasa kaydı güncellendi';
+          }
+        }
       } else {
-        f.cash.push({
-          id: uid('cs'), type, amount: amt, currency: state.currency,
+        const csId = uid('cs');
+        const cashObj = {
+          id: csId, type, amount: amt, currency: state.currency,
           category, paymentMethod, customerId: custId, customerName: cust ? cust.name : category,
           desc, date, time: nowTimeStr()
-        });
-        showToast('Kasa kaydı eklendi');
+        };
+        if (shouldLinkCari) {
+          const txId = uid('tx');
+          cashObj.linkedTxId = txId;
+          f.transactions.push({
+            id: txId, customerId: custId, type: 'tahsilat', amount: amt,
+            currency: state.currency, date, time: cashObj.time,
+            desc: txDesc, linkedCashId: csId
+          });
+          msg = `✅ Tahsilat kasaya eklendi ve ${cust ? cust.name : 'cari'} bakiyesinden düşüldü`;
+        } else {
+          msg = 'Kasa kaydı eklendi';
+        }
+        f.cash.push(cashObj);
       }
       saveState();
       closeModal();
       render();
+      showToast(msg);
     },
     deleteCash(id) {
       const f = firm();
       const idx = f.cash.findIndex(k => k.id === id);
       if (idx < 0) return;
       const removed = f.cash.splice(idx, 1)[0];
+      let removedTx = null;
+      if (removed.linkedTxId) {
+        const tIdx = f.transactions.findIndex(t => t.id === removed.linkedTxId);
+        if (tIdx >= 0) removedTx = f.transactions.splice(tIdx, 1)[0];
+      }
       const entry = pushTrash(
         f,
         'cash',
         `${removed.type === 'in' ? 'Kasa Giriş' : 'Masraf/Çıkış'} • ${removed.customerName || removed.category || ''}`,
-        `${fmtMoney(removed.amount, removed.currency)} • ${fmtDateTR(removed.date)}${removed.desc ? ' • ' + removed.desc : ''}`,
-        removed
+        `${fmtMoney(removed.amount, removed.currency)} • ${fmtDateTR(removed.date)}${removed.desc ? ' • ' + removed.desc : ''}${removedTx ? ' (cari hareketi de taşındı)' : ''}`,
+        removedTx ? { cash: removed, linkedTx: removedTx } : removed
       );
       saveState();
       render();
-      showToast('Kasa kaydı çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
+      showToast(removedTx ? 'Kasa ve bağlı cari kaydı çöpe taşındı' : 'Kasa kaydı çöp kutusuna taşındı', () => App.restoreTrashItem(entry.id, true));
     },
 
     // Stock / Products (KDV unchecked by default!)
@@ -7636,7 +7704,9 @@ window.onerror = function(msg, src, line) {
       const idx = f.invoices.findIndex(x => x.id === id);
       if (idx < 0) return;
       const removed = f.invoices.splice(idx, 1)[0];
+      let removedTxs = [];
       if (removed.no) {
+        removedTxs = f.transactions.filter(t => t.docNo === removed.no);
         f.transactions = f.transactions.filter(t => t.docNo !== removed.no);
       }
       if (Array.isArray(removed.items)) {
@@ -7653,7 +7723,7 @@ window.onerror = function(msg, src, line) {
         'invoice',
         `${removed.no || 'Fatura'} • ${removed.customerName || ''}`,
         `${removed.kind === 'satis' ? 'Satış' : 'Alış'} • ${fmtMoney(removed.total, removed.currency)} • ${fmtDateTR(removed.date)} (stok/cari geri alındı)`,
-        removed
+        { invoice: removed, linkedTxs: removedTxs }
       );
       saveState(); render();
       showToast('Fatura silindi (cari & stok güncellendi)', () => App.restoreTrashItem(entry.id, true));
@@ -8063,15 +8133,33 @@ window.onerror = function(msg, src, line) {
         f.notes.forEach(n => { if (ntSet.has(n.id)) n.customerId = d.customer.id; });
       } else if (item.kind === 'tx' && d && d.tx) {
         if (!f.transactions.some(t => t.id === d.tx.id)) f.transactions.push(d.tx);
+        if (d.linkedCash && !f.cash.some(k => k.id === d.linkedCash.id)) f.cash.push(d.linkedCash);
         if (d.tx.customerId && !f.customers.some(c => c.id === d.tx.customerId)) {
           extraMsg = ' (cari hâlâ çöpteyse onu da geri yükleyin)';
         }
       } else if (item.kind === 'cash' && d) {
-        if (!f.cash.some(k => k.id === d.id)) f.cash.push(d);
+        const cashRec = d.cash ? d.cash : d;
+        if (cashRec && !f.cash.some(k => k.id === cashRec.id)) f.cash.push(cashRec);
+        if (d.linkedTx && !f.transactions.some(t => t.id === d.linkedTx.id)) f.transactions.push(d.linkedTx);
       } else if (item.kind === 'product' && d) {
         if (!f.products.some(p => p.id === d.id)) f.products.push(d);
       } else if (item.kind === 'invoice' && d) {
-        if (!f.invoices.some(i => i.id === d.id)) f.invoices.push(d);
+        const invRec = d.invoice ? d.invoice : d;
+        if (invRec && !f.invoices.some(i => i.id === invRec.id)) {
+          f.invoices.push(invRec);
+          if (Array.isArray(d.linkedTxs)) {
+            d.linkedTxs.forEach(tx => { if (!f.transactions.some(t => t.id === tx.id)) f.transactions.push(tx); });
+          }
+          if (Array.isArray(invRec.items)) {
+            invRec.items.forEach(it => {
+              const prd = f.products.find(p => p.name.toLowerCase() === String(it.name || '').toLowerCase());
+              if (prd) {
+                if (invRec.kind === 'satis') prd.stock = Math.max(0, (Number(prd.stock) || 0) - (Number(it.qty) || 0));
+                else if (invRec.kind === 'alis') prd.stock = (Number(prd.stock) || 0) + (Number(it.qty) || 0);
+              }
+            });
+          }
+        }
       } else if (item.kind === 'quote' && d) {
         if (!f.quotes.some(q => q.id === d.id)) f.quotes.push(d);
       } else if (item.kind === 'note' && d) {
