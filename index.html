@@ -361,6 +361,40 @@ button { cursor: pointer; }
   color: #16191f;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255,255,255,0.9);
 }
+/* V31: Clock top brand watermark & pending logo preview */
+.clock-brand-top {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  opacity: 0.78;
+  margin-bottom: 3px;
+  line-height: 1.1;
+}
+.clock-card.style-defter .clock-brand-top,
+.clock-card.style-dark .clock-brand-top,
+.clock-card.style-flip .clock-brand-top,
+.clock-card.style-neon .clock-brand-top,
+.clock-card.style-gold .clock-brand-top,
+.clock-card.style-nixie .clock-brand-top,
+.clock-card.style-diver .clock-brand-top,
+.clock-card.style-matrix .clock-brand-top,
+.clock-card.style-lcd-black .clock-brand-top,
+.clock-card.style-lcd-amber .clock-brand-top,
+.clock-card.style-lcd-emerald .clock-brand-top,
+.clock-card.style-lcd-bordo .clock-brand-top {
+  color: #f3c87b;
+  opacity: 0.88;
+}
+.clock-card.style-sky-day .clock-brand-top,
+.clock-card.style-sky-sunset .clock-brand-top,
+.clock-card.style-sky-night .clock-brand-top,
+.clock-card.style-market .clock-brand-top,
+.clock-card.style-pulse .clock-brand-top {
+  color: #ffffff;
+  opacity: 0.86;
+}
 .clock-stage {
   display: flex;
   align-items: center;
@@ -2632,6 +2666,8 @@ window.onerror = function(msg, src, line) {
   let licFilter = 'active';
   let licSearch = '';
   let startupAlertShown = false;
+  let pendingLogoData = null;
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let isFetchingRates = false;
   let isFetchingNews = false;
   let newsLastError = '';
@@ -3771,6 +3807,7 @@ window.onerror = function(msg, src, line) {
     }
 
     return `<div class="${cardClass}" id="clockWidget">
+      <div class="clock-brand-top">ERTÜRK BİLGİSAYAR</div>
       <div class="clock-stage">
         <button class="clock-nav" onclick="App.shiftClock(-1)" aria-label="Önceki Saat">◀</button>
         <div class="clock-body" onclick="App.shiftClock(1)">
@@ -3812,7 +3849,8 @@ window.onerror = function(msg, src, line) {
     if (currentView === 'home') {
       back.style.display = 'none';
       logo.style.display = 'flex';
-      logo.textContent = f.short || f.name.slice(0, 2).toUpperCase();
+      logo.textContent = 'EB';
+      logo.title = 'ERTÜRK BİLGİSAYAR';
       title.textContent = f.name + ' ▾';
       sub.textContent = f.sub || 'Defter Muhasebe';
     } else {
@@ -4947,12 +4985,17 @@ window.onerror = function(msg, src, line) {
         <div class="field"><label>IBAN (Teklif &amp; Ekstrede Görünür)</label><input class="input" id="setFirmIban" value="${esc(f.iban || '')}" placeholder="TR00 0000 0000 0000 0000 0000 00"></div>
         <div class="field">
           <label>Firma Logo Görseli (PNG/JPG — İsteğe Bağlı)</label>
-          <div style="display:flex;align-items:center;gap:6px">
-            ${f.logoData ? `<img src="${esc(f.logoData)}" alt="Logo" style="width:32px;height:32px;border-radius:7px;object-fit:contain;border:1px solid var(--border);background:#fff">` : ''}
-            <button type="button" class="btn btn-sm" onclick="document.getElementById('firmLogoFile').click()">🖼️ Logo Yükle</button>
-            ${f.logoData ? `<button type="button" class="btn btn-sm" style="color:var(--red)" onclick="App.clearFirmLogo()">Kaldır</button>` : ''}
-            <input type="file" id="firmLogoFile" accept="image/*" style="display:none" onchange="App.uploadFirmLogo(this)">
-          </div>
+          ${(() => {
+            const shownLogo = pendingLogoData !== null ? pendingLogoData : (f.logoData || '');
+            return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              ${shownLogo ? `<img src="${esc(shownLogo)}" alt="Logo" style="width:40px;height:40px;border-radius:8px;object-fit:contain;border:1.5px solid var(--accent);background:#fff;padding:2px">` : ''}
+              <button type="button" class="btn btn-sm" onclick="document.getElementById('firmLogoFile').click()">🖼️ Logo Seç</button>
+              ${pendingLogoData ? `<button type="button" class="btn btn-sm btn-green" onclick="App.saveFirmLogo()">💾 Logoyu Kaydet</button>` : ''}
+              ${shownLogo ? `<button type="button" class="btn btn-sm" style="color:var(--red)" onclick="App.clearFirmLogo()">Kaldır</button>` : ''}
+              <input type="file" id="firmLogoFile" accept="image/png,image/jpeg,image/webp,image/*" style="display:none" onchange="App.uploadFirmLogo(this)">
+            </div>
+            ${pendingLogoData ? `<div style="font-size:10.5px;color:var(--accent);font-weight:700;margin-top:4px">Logo seçildi — onaylamak için <b>Logoyu Kaydet</b> butonuna basın.</div>` : ''}`;
+          })()}
         </div>
         <div class="btn-row" style="margin-bottom:0">
           <button class="btn btn-primary" onclick="App.saveFirmSettings()">💾 Firma Bilgilerini Kaydet</button>
@@ -5125,6 +5168,10 @@ window.onerror = function(msg, src, line) {
           <button class="btn" onclick="App.exportCSV()">📊 CSV Dışa Aktar</button>
           <button class="btn" style="color:var(--red)" onclick="App.resetApp()">⚠️ Verileri Sıfırla</button>
         </div>
+      </div>
+
+      <div class="card" style="padding:10px;border-color:var(--accent);background:var(--accent-soft)">
+        <button type="button" class="btn btn-primary" style="width:100%;padding:10px 12px;font-size:13px" onclick="App.saveAllSettings()">💾 Tüm Ayarları Kaydet</button>
       </div>
     `;
   }
@@ -6593,7 +6640,7 @@ window.onerror = function(msg, src, line) {
         recognition = new SR();
         recognition.lang = 'tr-TR';
         recognition.interimResults = true;
-        recognition.continuous = true;
+        recognition.continuous = !IS_IOS;
 
         const baseText = inp.value.trim();
         let silenceTimer = null;
@@ -6614,11 +6661,14 @@ window.onerror = function(msg, src, line) {
             }, 2000);
           }
         };
-        recognition.onerror = () => {
+        recognition.onerror = (ev) => {
           clearTimeout(silenceTimer);
           isListening = false;
           btn.classList.remove('mic-active');
-          st.textContent = 'Mikrofon erişilemedi (HTTPS/APK gerekir) — klavyeden yazabilirsin.';
+          const code = (ev && ev.error) || '';
+          st.textContent = IS_IOS
+            ? `iPhone mikrofon/dikte açılamadı (${code || 'izin'}). Safari'de HTTPS kullanın ve iOS Ayarlar > Klavye > Dikte'yi açın; veya klavye mikrofonuyla yazın.`
+            : 'Mikrofon erişilemedi (HTTPS/APK gerekir) — klavyeden yazabilirsin.';
         };
         recognition.onend = () => {
           isListening = false;
@@ -6708,7 +6758,7 @@ window.onerror = function(msg, src, line) {
         const rec = new SR();
         rec.lang = 'tr-TR';
         rec.interimResults = true;
-        rec.continuous = true;
+        rec.continuous = !IS_IOS;
         const baseText = inp ? inp.value.trim() : '';
         let modalSilenceTimer = null;
         rec.onstart = () => { if (btn) btn.style.background = '#e13c3c'; showToast('🎙️ Dinleniyor... Susunca 2 sn sonra gönderir'); };
@@ -6796,42 +6846,51 @@ window.onerror = function(msg, src, line) {
         </div>
         ${state.firms.map(fm => `
           <div class="item-card" style="cursor:pointer;border-color:${fm.id===state.activeFirmId?'var(--accent)':'var(--border)'}" onclick="App.switchFirm('${fm.id}')">
-            <div class="item-top">
+            <div class="item-top" style="align-items:center">
+              ${fm.logoData ? `<img src="${esc(fm.logoData)}" alt="Logo" style="width:30px;height:30px;border-radius:7px;object-fit:contain;background:#fff;border:1px solid var(--border);margin-right:8px;flex-shrink:0">` : `<div class="logo-badge" style="width:30px;height:30px;font-size:11px;margin-right:8px">${esc(fm.short || (fm.name||'F').slice(0,2).toUpperCase())}</div>`}
               <div class="item-main">
                 <div class="item-customer">${esc(fm.name)} ${fm.id===state.activeFirmId?'<span class="badge b-green">AKTİF</span>':''}</div>
-                <div class="item-meta">${esc(fm.sub || '')}</div>
+                <div class="item-meta">${esc(fm.sub || 'Alt başlık yok')}</div>
               </div>
             </div>
           </div>
         `).join('')}
-        <div class="field" style="margin-top:10px"><label>Yeni Firma Adı</label><input class="input" id="newFirmName" placeholder="Örn: Şube 2"></div>
-        <button class="btn btn-primary" style="width:100%" onclick="App.addFirm()">+ Yeni Firma Ekle</button>
+        <div class="card" style="margin-top:10px;margin-bottom:0;background:var(--bg)">
+          <div class="card-title">YENİ FİRMA EKLE</div>
+          <div class="field"><label>Firma Adı</label><input class="input" id="newFirmName" placeholder="Örn: Şube 2 / Kendi Firmam"></div>
+          <div class="field"><label>Alt Başlık / Web (İsteğe Bağlı)</label><input class="input" id="newFirmSub" placeholder="Örn: www.firmam.com"></div>
+          <button type="button" class="btn btn-primary" style="width:100%" onclick="App.addFirm()">💾 Kaydet ve Bu Firmaya Geç</button>
+        </div>
       `, true);
     },
     switchFirm(id) {
       state.activeFirmId = id;
+      pendingLogoData = null;
       saveState();
       closeModal();
       currentView = 'home';
       render();
-      showToast('Firma değiştirildi');
+      showToast('Firma değiştirildi: ' + firm().name);
     },
     addFirm() {
       const inp = document.getElementById('newFirmName');
+      const subInp = document.getElementById('newFirmSub');
       const name = inp ? inp.value.trim() : '';
-      if (!name) return;
+      if (!name) return showToast('Lütfen firma adı girin');
+      const sub = subInp ? subInp.value.trim() : '';
       const nf = {
         id: uid('firm'), name: name.toUpperCase(), short: name.slice(0, 2).toUpperCase(),
-        sub: '', phone: '', address: '',
-        customers: [], products: [], transactions: [], cash: [], invoices: [], quotes: [], notes: [], jobs: [], trash: []
+        sub, phone: '', address: '', taxOffice: '', taxNo: '', iban: '', logoData: '',
+        customers: [], products: [], transactions: [], cash: [], invoices: [], quotes: [], notes: [], jobs: [], licenses: [], trash: []
       };
       state.firms.push(nf);
       state.activeFirmId = nf.id;
+      pendingLogoData = null;
       saveState();
       closeModal();
       currentView = 'home';
       render();
-      showToast('Yeni firma eklendi');
+      showToast('✅ Firma kaydedildi: ' + nf.name);
     },
 
     // Cari & Ekstre
@@ -7883,16 +7942,51 @@ window.onerror = function(msg, src, line) {
     // Settings & Backup
     saveFirmSettings() {
       const f = firm();
-      f.name = document.getElementById('setFirmName').value.trim() || f.name;
-      f.short = document.getElementById('setFirmShort').value.trim().toUpperCase() || f.short;
-      f.sub = document.getElementById('setFirmSub').value.trim();
-      f.phone = document.getElementById('setFirmPhone').value.trim();
-      f.address = document.getElementById('setFirmAddr').value.trim();
-      f.taxOffice = (document.getElementById('setFirmTaxOffice') || {}).value ? document.getElementById('setFirmTaxOffice').value.trim() : '';
-      f.taxNo = (document.getElementById('setFirmTaxNo') || {}).value ? document.getElementById('setFirmTaxNo').value.trim() : '';
-      f.iban = (document.getElementById('setFirmIban') || {}).value ? document.getElementById('setFirmIban').value.trim() : '';
+      f.name = (document.getElementById('setFirmName') || {}).value ? document.getElementById('setFirmName').value.trim() || f.name : f.name;
+      f.short = (document.getElementById('setFirmShort') || {}).value ? document.getElementById('setFirmShort').value.trim().toUpperCase() || f.short : f.short;
+      f.sub = (document.getElementById('setFirmSub') || {}).value !== undefined ? document.getElementById('setFirmSub').value.trim() : f.sub;
+      f.phone = (document.getElementById('setFirmPhone') || {}).value !== undefined ? document.getElementById('setFirmPhone').value.trim() : f.phone;
+      f.address = (document.getElementById('setFirmAddr') || {}).value !== undefined ? document.getElementById('setFirmAddr').value.trim() : f.address;
+      f.taxOffice = (document.getElementById('setFirmTaxOffice') || {}).value !== undefined ? document.getElementById('setFirmTaxOffice').value.trim() : (f.taxOffice || '');
+      f.taxNo = (document.getElementById('setFirmTaxNo') || {}).value !== undefined ? document.getElementById('setFirmTaxNo').value.trim() : (f.taxNo || '');
+      f.iban = (document.getElementById('setFirmIban') || {}).value !== undefined ? document.getElementById('setFirmIban').value.trim() : (f.iban || '');
+      if (pendingLogoData !== null) {
+        f.logoData = pendingLogoData;
+        pendingLogoData = null;
+      }
       saveState(); render();
       showToast('Firma bilgileri kaydedildi');
+    },
+    saveAllSettings() {
+      const f = firm();
+      const el = (id) => document.getElementById(id);
+      if (el('setFirmName')) f.name = el('setFirmName').value.trim() || f.name;
+      if (el('setFirmShort')) f.short = el('setFirmShort').value.trim().toUpperCase() || f.short;
+      if (el('setFirmSub')) f.sub = el('setFirmSub').value.trim();
+      if (el('setFirmPhone')) f.phone = el('setFirmPhone').value.trim();
+      if (el('setFirmAddr')) f.address = el('setFirmAddr').value.trim();
+      if (el('setFirmTaxOffice')) f.taxOffice = el('setFirmTaxOffice').value.trim();
+      if (el('setFirmTaxNo')) f.taxNo = el('setFirmTaxNo').value.trim();
+      if (el('setFirmIban')) f.iban = el('setFirmIban').value.trim();
+      if (pendingLogoData !== null) { f.logoData = pendingLogoData; pendingLogoData = null; }
+      if (el('setKdvRate')) state.defaultKdvRate = Number(el('setKdvRate').value) || 20;
+      if (el('setUsdRate')) {
+        const u = parseFloat(String(el('setUsdRate').value).replace(',', '.'));
+        if (!isNaN(u) && u > 0) state.usdRate = Math.round(u * 100) / 100;
+      }
+      if (el('setEurRate')) {
+        const e = parseFloat(String(el('setEurRate').value).replace(',', '.'));
+        if (!isNaN(e) && e > 0) state.eurRate = Math.round(e * 100) / 100;
+      }
+      if (el('setGeminiKey')) state.geminiApiKey = el('setGeminiKey').value.trim();
+      if (el('setGeminiModel')) state.geminiModel = el('setGeminiModel').value;
+      if (el('setBackupFolder')) {
+        const clean = (el('setBackupFolder').value || 'DefterYedek').replace(/[^a-zA-Z0-9_-]/g, '') || 'DefterYedek';
+        state.backupFolderName = clean;
+      }
+      saveState();
+      render();
+      showToast('✅ Tüm ayarlar kaydedildi');
     },
     saveGeneralSettings() {
       state.defaultKdvRate = Number(document.getElementById('setKdvRate').value) || 20;
@@ -8426,7 +8520,7 @@ window.onerror = function(msg, src, line) {
         activeInlineRec = rec;
         rec.lang = 'tr-TR';
         rec.interimResults = true;
-        rec.continuous = true;
+        rec.continuous = !IS_IOS;
         let finalBuf = '';
         let silTimer = null;
 
@@ -8836,28 +8930,54 @@ window.onerror = function(msg, src, line) {
       window.open(waPhone.length >= 10 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     },
     uploadFirmLogo(input) {
-      const file = input.files && input.files[0];
+      const file = input && input.files && input.files[0];
       if (!file) return;
+      const resetInp = () => { try { input.value = ''; } catch (e) {} };
       const reader = new FileReader();
+      reader.onerror = () => {
+        resetInp();
+        showToast('Logo dosyası okunamadı. PNG veya JPG deneyin.');
+      };
       reader.onload = () => {
+        const rawUrl = reader.result;
         const img = new Image();
-        img.onload = () => {
-          const maxS = 160;
-          const sc = Math.min(1, maxS / Math.max(img.width, img.height));
-          const cv = document.createElement('canvas');
-          cv.width = Math.max(1, Math.round(img.width * sc));
-          cv.height = Math.max(1, Math.round(img.height * sc));
-          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          firm().logoData = cv.toDataURL('image/png', 0.9);
-          saveState();
-          render();
-          showToast('Firma logosu yüklendi');
+        img.onerror = () => {
+          resetInp();
+          showToast('Bu görsel formatı desteklenmiyor. PNG veya JPG seçin.');
         };
-        img.src = reader.result;
+        img.onload = () => {
+          try {
+            const maxS = 220;
+            const w = img.naturalWidth || img.width || 160;
+            const h = img.naturalHeight || img.height || 160;
+            const sc = Math.min(1, maxS / Math.max(w, h));
+            const cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(w * sc));
+            cv.height = Math.max(1, Math.round(h * sc));
+            const ctx = cv.getContext('2d');
+            ctx.drawImage(img, 0, 0, cv.width, cv.height);
+            pendingLogoData = cv.toDataURL('image/png', 0.9);
+          } catch (err) {
+            pendingLogoData = String(rawUrl || '');
+          }
+          resetInp();
+          render();
+          showToast('Logo seçildi — kaydetmek için "Logoyu Kaydet" butonuna basın.');
+        };
+        img.src = rawUrl;
       };
       reader.readAsDataURL(file);
     },
+    saveFirmLogo() {
+      if (pendingLogoData === null) return showToast('Önce bir logo seçin');
+      firm().logoData = pendingLogoData;
+      pendingLogoData = null;
+      saveState();
+      render();
+      showToast('✅ Firma logosu kaydedildi');
+    },
     clearFirmLogo() {
+      pendingLogoData = null;
       firm().logoData = '';
       saveState();
       render();
