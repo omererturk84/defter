@@ -2294,6 +2294,9 @@ body.theme-dark .b-amber { color: #f4c678; }
     border: 1px solid #dfd8cd !important;
     border-radius: 10px !important;
     max-width: 100% !important;
+    min-height: 278mm !important;
+    display: flex !important;
+    flex-direction: column !important;
     font-size: 10.5px !important;
     line-height: 1.38 !important;
   }
@@ -2306,7 +2309,9 @@ body.theme-dark .b-amber { color: #f4c678; }
   #printArea .doc-type-pill { font-size: 11px !important; padding: 4px 12px !important; }
   #printArea .doc-no-txt { font-size: 14px !important; }
   #printArea .doc-meta-txt { font-size: 10.5px !important; }
-  #printArea .doc-body { padding: 16px 22px 16px !important; }
+  #printArea .doc-body { padding: 16px 22px 16px !important; flex: 1 !important; display: flex !important; flex-direction: column !important; }
+  #printArea .doc-bottom-grid { margin-top: auto !important; padding-top: 18px !important; }
+  #printArea .doc-footer-bar { margin-top: 12px !important; }
   #printArea .doc-info-lbl { font-size: 9px !important; }
   #printArea .doc-info-val { font-size: 14px !important; }
   #printArea .doc-info-sub, #printArea .doc-info-line { font-size: 10.5px !important; }
@@ -2348,6 +2353,7 @@ body.theme-dark .b-amber { color: #f4c678; }
       <button class="icon-btn" id="btnQuickMic" onclick="App.triggerQuickMic()" title="Tek Dokunuşla Sesli Komut">🎤</button>
       <button class="icon-btn" onclick="App.openAiModal()" title="Yapay Zeka Asistanı">🤖</button>
       <button class="icon-btn" onclick="App.quickBackup()" title="Tek Tıkla Tarih-Saat Yedek">💾</button>
+      <button class="icon-btn" onclick="App.quickWhatsAppBackup()" title="Tek Tıkla WhatsApp Yedek">📤</button>
       <button class="icon-btn" onclick="App.cycleTheme()" title="Tema Değiştir">🎨</button>
       <button class="icon-btn" onclick="App.navigate('settings')" title="Ayarlar">⚙️</button>
     </div>
@@ -4088,6 +4094,7 @@ window.onerror = function(msg, src, line) {
           <button class="ekstre-act-btn" onclick="App.previewEkstreA4('${c.id}')"><span>👁️</span><span>A4 Önizle</span></button>
           <button class="ekstre-act-btn" onclick="App.printEkstre('${c.id}')"><span>📄</span><span>PDF</span></button>
           <button class="ekstre-act-btn" onclick="App.shareEkstreWhatsApp('${c.id}')"><span>💬</span><span>PDF Paylaş</span></button>
+          <button class="ekstre-act-btn" style="grid-column:span 3;flex-direction:row;justify-content:center;gap:6px;padding:6px 8px;border-color:var(--accent);background:var(--accent-soft)" onclick="App.openIbanShareModal('${c.id}')"><span>🏦</span><span>IBAN &amp; Ödeme Kartı Paylaş</span></button>
         </div>
       </div>
 
@@ -4995,7 +5002,13 @@ window.onerror = function(msg, src, line) {
           <div class="field"><label>Vergi Dairesi</label><input class="input" id="setFirmTaxOffice" value="${esc(f.taxOffice || '')}" placeholder="Örn: Şehitkamil"></div>
           <div class="field"><label>Vergi No / TCKN</label><input class="input" id="setFirmTaxNo" value="${esc(f.taxNo || '')}" placeholder="1234567890"></div>
         </div>
-        <div class="field"><label>IBAN (Teklif &amp; Ekstrede Görünür)</label><input class="input" id="setFirmIban" value="${esc(f.iban || '')}" placeholder="TR00 0000 0000 0000 0000 0000 00"></div>
+        <div class="field">
+          <label>IBAN (Teklif, Ekstre &amp; Ödeme Kartında Görünür)</label>
+          <div style="display:flex;gap:5px;align-items:center">
+            <input class="input" id="setFirmIban" value="${esc(f.iban || '')}" placeholder="TR00 0000 0000 0000 0000 0000 00">
+            <button type="button" class="btn btn-sm btn-accent" onclick="App.openIbanShareModal('')" title="IBAN Paylaş">🏦 Paylaş</button>
+          </div>
+        </div>
         <div class="field">
           <label>Firma Logo Görseli (PNG/JPG — İsteğe Bağlı)</label>
           ${(() => {
@@ -5177,7 +5190,8 @@ window.onerror = function(msg, src, line) {
         </div>
         <div class="btn-row">
           <button class="btn btn-accent" onclick="App.exportJSON()">💾 Tarih-Saat Yedek Al</button>
-          <button class="btn" onclick="App.shareBackupFile()">📤 Paylaş / Drive</button>
+          <button class="btn btn-green" onclick="App.quickWhatsAppBackup()">📲 WhatsApp Yedek</button>
+          <button class="btn" onclick="App.shareBackupFile()">📤 Drive</button>
           <button class="btn" onclick="document.getElementById('importJsonInput').click()">⬆️ Yedek Yükle</button>
           <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="App.importJSON(this)">
         </div>
@@ -6019,11 +6033,22 @@ window.onerror = function(msg, src, line) {
       rowIndex++;
     });
 
-    if (y > H - 310) {
+    if (y > H - 430) {
       pages.push({ canvas });
       startPage(false);
     }
-    y += 28;
+    // Stretch empty body neatly so the A4 page looks full, balanced and executive
+    const bottomAnchorY = H - 420;
+    if (y < bottomAnchorY) {
+      ctx.fillStyle = '#faf8f4';
+      ctx.fillRect(pad, y, innerW, bottomAnchorY - y - 16);
+      ctx.strokeStyle = '#ece6dc';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad, y, innerW, bottomAnchorY - y - 16);
+      y = bottomAnchorY;
+    } else {
+      y += 28;
+    }
 
     const noteW = 590;
     const noteText = doc.note || (isQuote
@@ -6077,6 +6102,124 @@ window.onerror = function(msg, src, line) {
     const blob = imagesToPdfBlob(renderedPages);
     const safeNo = (doc.no || 'Belge').replace(/[^a-zA-Z0-9_-]/g, '_');
     return new File([blob], `${safeNo}.pdf`, { type: 'application/pdf' });
+  }
+
+  function findLastSaleInfo(productName, customerId) {
+    const q = String(productName || '').trim().toLowerCase();
+    if (!q || q.length < 2) return null;
+    const f = firm();
+    const hits = [];
+    (f.invoices || []).forEach(inv => {
+      if (inv.kind !== 'satis' || !Array.isArray(inv.items)) return;
+      inv.items.forEach(it => {
+        const nm = String(it.name || '').trim().toLowerCase();
+        if (nm === q) {
+          hits.push({
+            price: Number(it.price) || 0,
+            date: inv.date || '',
+            currency: inv.currency || state.currency,
+            customerId: inv.customerId || '',
+            customerName: inv.customerName || ''
+          });
+        }
+      });
+    });
+    (f.transactions || []).forEach(t => {
+      if (t.type !== 'borc' || !Array.isArray(t.items)) return;
+      t.items.forEach(it => {
+        const nm = String(it.name || '').trim().toLowerCase();
+        if (nm === q) {
+          const cObj = f.customers.find(c => c.id === t.customerId);
+          hits.push({
+            price: Number(it.price) || 0,
+            date: t.date || '',
+            currency: t.currency || state.currency,
+            customerId: t.customerId || '',
+            customerName: cObj ? cObj.name : ''
+          });
+        }
+      });
+    });
+    if (!hits.length) return null;
+    hits.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    if (customerId) {
+      const custHit = hits.find(h => h.customerId === customerId && h.price > 0);
+      if (custHit) return Object.assign({ sameCustomer: true }, custHit);
+    }
+    const anyHit = hits.find(h => h.price > 0);
+    return anyHit ? Object.assign({ sameCustomer: false }, anyHit) : null;
+  }
+
+  function generateIbanCardPdfFile(customerId) {
+    const f = firm();
+    const iban = (f.iban || '').trim();
+    const c = customerId ? f.customers.find(x => x.id === customerId) : null;
+    const bal = c ? getCustomerBalance(c.id, state.currency).balance : 0;
+
+    const W = 1240, H = 820, pad = 64;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#faf7f2';
+    ctx.fillRect(0, 0, W, H);
+
+    const bh = 210;
+    const grad = ctx.createLinearGradient(0, 0, W, bh);
+    grad.addColorStop(0, '#1a1310');
+    grad.addColorStop(0.6, '#31231b');
+    grad.addColorStop(1, '#442f22');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, bh);
+    ctx.fillStyle = '#c8913a';
+    ctx.fillRect(0, bh, W, 10);
+
+    rrect(ctx, pad, 50, 110, 110, 20);
+    ctx.fillStyle = '#261b14'; ctx.fill();
+    ctx.lineWidth = 3.5; ctx.strokeStyle = '#dfb15f'; ctx.stroke();
+    ctx.fillStyle = '#f4d078'; ctx.font = 'bold 42px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.short || (f.name || 'EB').slice(0,2).toUpperCase(), pad + 55, 118);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif';
+    ctx.fillText(f.name || 'ERTÜRK BİLGİSAYAR', pad + 138, 96);
+    ctx.fillStyle = '#e5cfa5'; ctx.font = '22px sans-serif';
+    ctx.fillText((f.sub || '') + (f.phone ? '  •  ' + f.phone : ''), pad + 138, 134);
+
+    ctx.fillStyle = '#8c6632'; ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('ÖDEME / IBAN BİLGİLERİ', pad, bh + 72);
+
+    rrect(ctx, pad, bh + 94, W - pad * 2, 160, 16);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#c8913a'; ctx.stroke();
+
+    ctx.fillStyle = '#6b6158'; ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('IBAN', pad + 32, bh + 138);
+    ctx.fillStyle = '#1c1917'; ctx.font = 'bold 34px ui-monospace, monospace';
+    ctx.fillText(iban || 'Ayarlar ekranından IBAN giriniz', pad + 32, bh + 196);
+
+    if (c) {
+      rrect(ctx, pad, bh + 286, W - pad * 2, 120, 14);
+      ctx.fillStyle = '#271c16'; ctx.fill();
+      ctx.fillStyle = '#f0cf88'; ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('SAYIN: ' + (c.name || ''), pad + 32, bh + 332);
+      ctx.fillStyle = '#ffffff'; ctx.font = '22px sans-serif';
+      ctx.fillText('Güncel Bakiye (' + state.currency + '):', pad + 32, bh + 372);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#f7da92'; ctx.font = 'bold 36px sans-serif';
+      ctx.fillText(fmtMoney(Math.max(0, bal), state.currency), W - pad - 32, bh + 372);
+      ctx.textAlign = 'left';
+    }
+
+    ctx.fillStyle = '#6d6156'; ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(f.address || '', pad, H - 56);
+    ctx.textAlign = 'right';
+    ctx.fillText('Teşekkür ederiz • ' + fmtDateTR(todayISO()), W - pad, H - 56);
+
+    const dataUrl = cv.toDataURL('image/jpeg', 0.94);
+    const blob = jpegDataUrlToPdfBlob(dataUrl, W, H);
+    const safeName = (f.short || 'EB').replace(/[^a-zA-Z0-9_-]/g, '_');
+    return new File([blob], `IBAN-${safeName}.pdf`, { type: 'application/pdf' });
   }
 
   async function sharePdfFile(file, titleText) {
@@ -7562,9 +7705,10 @@ window.onerror = function(msg, src, line) {
             </select>
           </div>
           <div class="field stock-dropdown-wrap">
-            <input type="text" class="input" id="docItemName" placeholder="✏️ Veya ürün / hizmet adını elle yazın..." onfocus="App.filterStockDropdown(this.value)" oninput="App.filterStockDropdown(this.value)" autocomplete="off">
+            <input type="text" class="input" id="docItemName" placeholder="✏️ Veya ürün / hizmet adını elle yazın..." onfocus="App.filterStockDropdown(this.value)" oninput="App.filterStockDropdown(this.value); App.refreshLastSaleHint();" autocomplete="off">
             <div class="stock-dropdown" id="stockDropdown"></div>
           </div>
+          <div id="lastSaleHint" style="display:none;margin:-2px 0 6px;font-size:11px;font-weight:800;cursor:pointer" onclick="App.applyLastSalePrice()"></div>
           <div class="grid-2" style="margin-bottom:8px">
             <input type="number" class="input" id="docItemQty" value="1" min="1" placeholder="Adet">
             <input type="number" step="0.01" class="input" id="docItemPrice" placeholder="Birim Fiyat">
@@ -7619,6 +7763,7 @@ window.onerror = function(msg, src, line) {
       if (!custId) return;
       const c = firm().customers.find(x => x.id === custId);
       if (c) nameInp.value = c.name;
+      this.refreshLastSaleHint();
     },
     onDocCustManualInput() {
       const sel = document.getElementById('docCust');
@@ -7627,6 +7772,7 @@ window.onerror = function(msg, src, line) {
       const typed = nameInp.value.trim().toLowerCase();
       const match = typed ? firm().customers.find(c => c.name.trim().toLowerCase() === typed) : null;
       sel.value = match ? match.id : '';
+      this.refreshLastSaleHint();
     },
     onDocStockSelect(prdId) {
       if (!prdId) return;
@@ -7638,6 +7784,7 @@ window.onerror = function(msg, src, line) {
       if (pInp) pInp.value = p.price;
       const dd = document.getElementById('stockDropdown');
       if (dd) dd.classList.remove('open');
+      this.refreshLastSaleHint();
     },
     filterStockDropdown(q) {
       const dd = document.getElementById('stockDropdown');
@@ -7668,6 +7815,7 @@ window.onerror = function(msg, src, line) {
       document.getElementById('docItemPrice').value = p.price;
       const dd = document.getElementById('stockDropdown');
       if (dd) dd.classList.remove('open');
+      this.refreshLastSaleHint();
     },
     addCartItem() {
       const name = document.getElementById('docItemName').value.trim();
@@ -7680,6 +7828,8 @@ window.onerror = function(msg, src, line) {
       document.getElementById('docItemPrice').value = '';
       const stSel = document.getElementById('docStockSelect');
       if (stSel) stSel.value = '';
+      const hint = document.getElementById('lastSaleHint');
+      if (hint) { hint.style.display = 'none'; hint.dataset.price = ''; }
       const dd = document.getElementById('stockDropdown');
       if (dd) dd.classList.remove('open');
       updateCartSummaryDOM();
@@ -8106,6 +8256,136 @@ window.onerror = function(msg, src, line) {
       try { await BackupDirStore.clear(); } catch (e) {}
       render();
       showToast('Kayıtlı yedek klasörü kaldırıldı');
+    },
+    refreshLastSaleHint() {
+      const hint = document.getElementById('lastSaleHint');
+      const nameInp = document.getElementById('docItemName');
+      const custSel = document.getElementById('docCust');
+      if (!hint || !nameInp) return;
+      const itemName = nameInp.value.trim();
+      const custId = (custSel && custSel.value) ? custSel.value : '';
+      const info = findLastSaleInfo(itemName, custId);
+      if (!info) {
+        hint.style.display = 'none';
+        hint.dataset.price = '';
+        return;
+      }
+      hint.dataset.price = String(info.price);
+      hint.style.display = 'block';
+      if (info.sameCustomer) {
+        hint.innerHTML = `<span class="badge b-green">🏷️ Bu müşteriye son satış: ${fmtMoney(info.price, info.currency)} • ${fmtDateTR(info.date)} (Uygulamak için dokun)</span>`;
+      } else {
+        hint.innerHTML = `<span class="badge b-amber">🏷️ En son satış: ${fmtMoney(info.price, info.currency)}${info.customerName ? ' • ' + esc(info.customerName) : ''} • ${fmtDateTR(info.date)} (Uygulamak için dokun)</span>`;
+      }
+    },
+    applyLastSalePrice() {
+      const hint = document.getElementById('lastSaleHint');
+      const pInp = document.getElementById('docItemPrice');
+      if (!hint || !pInp || !hint.dataset.price) return;
+      pInp.value = hint.dataset.price;
+      showToast('Son satış fiyatı uygulandı');
+    },
+    openIbanShareModal(customerId) {
+      const f = firm();
+      const setIbanInp = document.getElementById('setFirmIban');
+      const iban = (setIbanInp ? setIbanInp.value.trim() : '') || (f.iban || '').trim();
+      if (setIbanInp && iban && iban !== f.iban) {
+        f.iban = iban;
+        saveState();
+      }
+      const c = customerId ? f.customers.find(x => x.id === customerId) : null;
+      const bal = c ? getCustomerBalance(c.id, state.currency).balance : 0;
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">🏦 IBAN &amp; Ödeme Kartı Paylaş</div>
+          <button class="modal-x" onclick="App.closeModal()">✕</button>
+        </div>
+        <div style="background:linear-gradient(135deg,#1b1411,#31231b);color:#fdf8ef;border-radius:12px;padding:12px;border-bottom:3px solid #c8913a;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div class="logo-badge" style="width:36px;height:36px;font-size:13px">${esc(f.short || 'EB')}</div>
+            <div>
+              <div style="font-weight:900;font-size:13.5px">${esc(f.name)}</div>
+              <div style="font-size:10px;color:#e2cfa9">${esc(f.sub || '')}${f.phone ? ' • ' + esc(f.phone) : ''}</div>
+            </div>
+          </div>
+          <div style="background:#fff;color:#1c1917;border-radius:8px;padding:8px 10px;font-family:ui-monospace,monospace;font-weight:900;font-size:12.5px;word-break:break-all">
+            ${iban ? esc(iban) : '<span style="color:#be2e2e">Ayarlar ekranından IBAN giriniz</span>'}
+          </div>
+          ${c ? `<div style="margin-top:8px;display:flex;justify-content:space-between;font-size:11.5px;color:#f7da92;font-weight:800">
+            <span>Sayın: ${esc(c.name)}</span>
+            <span>Bakiye: ${fmtMoney(Math.max(0, bal), state.currency)}</span>
+          </div>` : ''}
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="App.sendIbanWA('${customerId || ''}')">💬 WhatsApp Mesaj</button>
+          <button class="btn btn-primary" onclick="App.shareIbanPdf('${customerId || ''}')">📄 Kart PDF Paylaş</button>
+        </div>
+        <button class="btn" style="width:100%" onclick="App.copyIbanText()">📋 IBAN Kopyala</button>
+      `, true);
+    },
+    copyIbanText() {
+      const iban = (firm().iban || '').trim();
+      if (!iban) return showToast('Önce Ayarlar ekranından IBAN girin');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(iban).then(() => showToast('✅ IBAN kopyalandı')).catch(() => showToast(iban));
+      } else {
+        showToast(iban);
+      }
+    },
+    sendIbanWA(customerId) {
+      const f = firm();
+      const iban = (f.iban || '').trim();
+      if (!iban) return showToast('Önce Ayarlar ekranından IBAN girin');
+      const c = customerId ? f.customers.find(x => x.id === customerId) : null;
+      const bal = c ? getCustomerBalance(c.id, state.currency).balance : 0;
+      const msg = `*${f.name} — Banka / IBAN Bilgileri*
+`
+        + (c ? `Sayın: ${c.name}
+` : '')
+        + (c && bal > 0 ? `Güncel Bakiye: *${fmtMoney(bal, state.currency)}*
+` : '')
+        + `IBAN:
+${iban}`;
+      const digits = (c && c.phone ? c.phone : '').replace(/\D/g, '');
+      const waPhone = digits.startsWith('0') ? '90' + digits.slice(1) : (digits.length === 10 ? '90' + digits : digits);
+      const url = waPhone.length >= 10
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    },
+    async shareIbanPdf(customerId) {
+      const f = firm();
+      if (!(f.iban || '').trim()) return showToast('Önce Ayarlar ekranından IBAN girin');
+      const file = generateIbanCardPdfFile(customerId);
+      await sharePdfFile(file, 'IBAN Ödeme Kartı');
+    },
+    async quickWhatsAppBackup() {
+      const fileName = this.buildBackupFileName();
+      const jsonStr = JSON.stringify(state, null, 2);
+      try {
+        const file = new File([jsonStr], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Defter Yedek', text: `${firm().name} Yedek (${fmtDateTR(todayISO())})`, files: [file] });
+          state.lastBackupAt = new Date().toISOString();
+          saveState();
+          showToast("✅ Yedek paylaşıldı (WhatsApp'ı seçin)");
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      // Desktop / fallback: download file and open WhatsApp Web
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      a.click();
+      state.lastBackupAt = new Date().toISOString();
+      saveState();
+      showToast('Yedek indirildi — WhatsApp açılıyor, dosyayı ekleyip gönderin');
+      setTimeout(() => {
+        window.open(`https://wa.me/?text=${encodeURIComponent(`${firm().name} Defter Yedeği: ${fileName}`)}`, '_blank');
+      }, 350);
     },
     async quickBackup() {
       // If user picked a local folder (desktop), write directly there
