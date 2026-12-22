@@ -28,7 +28,7 @@
   --shadow: 0 1px 6px rgba(43, 30, 22, 0.05);
   --tile-gap: 6px;
   --tile-radius: 11px;
-  --tile-aspect: 0.92;
+  --tile-aspect: 0.72;
   --tile-font-scale: 1;
 }
 
@@ -2535,6 +2535,7 @@ window.onerror = function(msg, src, line) {
       notificationsEnabled: false,
       startupAlertsEnabled: true,
       licensesEnabled: false,
+      showHeroSummary: true,
       lastNotifiedMap: {},
       spGidaSeedCleaned: true,
       pinEnabled: false,
@@ -2565,6 +2566,7 @@ window.onerror = function(msg, src, line) {
       if (typeof merged.notificationsEnabled !== 'boolean') merged.notificationsEnabled = false;
       if (typeof merged.startupAlertsEnabled !== 'boolean') merged.startupAlertsEnabled = true;
       if (typeof merged.licensesEnabled !== 'boolean') merged.licensesEnabled = false;
+      if (typeof merged.showHeroSummary !== 'boolean') merged.showHeroSummary = true;
       if (!merged.lastNotifiedMap || typeof merged.lastNotifiedMap !== 'object') merged.lastNotifiedMap = {};
       if (typeof merged.autoRateEnabled !== 'boolean') merged.autoRateEnabled = true;
       if (!merged.eurRate || isNaN(Number(merged.eurRate))) merged.eurRate = Math.round((Number(merged.usdRate) || 51.44) * 1.07 * 100) / 100;
@@ -3511,7 +3513,7 @@ window.onerror = function(msg, src, line) {
     const sc = Math.max(75, Math.min(135, Number(state.tileScale) || 100));
     const fsc = Math.max(85, Math.min(135, Number(state.tileFontScale) || 100));
     // Grid stays 100% flush with page edges; aspect ratio & gap scale smoothly
-    const aspect = (0.72 + ((sc - 75) / 60) * 0.34).toFixed(3);
+    const aspect = (0.62 + ((sc - 75) / 60) * 0.28).toFixed(3);
     const gapPx = Math.max(2, Math.round(9 - ((sc - 75) / 60) * 7));
     const radPx = Math.max(8, Math.round(13 - ((sc - 75) / 60) * 4));
     document.documentElement.style.setProperty('--tile-aspect', aspect);
@@ -3919,10 +3921,10 @@ window.onerror = function(msg, src, line) {
         <button class="q-pill tahsilat" onclick="App.openQuickTxModal('tahsilat')">💰 Hızlı Tahsilat</button>
         <button class="q-pill masraf" onclick="App.openCashModal('out')">💸 Hızlı Masraf</button>
       </div>
-      <div class="hero-summary" onclick="App.navigate('cari')">
+      ${state.showHeroSummary ? `<div class="hero-summary" onclick="App.navigate('cari')">
         <div class="hero-summary-title">${f.customers.length} Müşteri</div>
         <div class="hero-summary-sub">Alacak <span class="c-green">${fmtMoney(tot.totalAlacak)}</span> &nbsp;•&nbsp; Borç <span class="c-red">${fmtMoney(tot.totalBorc)}</span></div>
-      </div>
+      </div>` : ''}
       <div class="menu-grid">
         <button class="menu-tile" onclick="App.navigate('cari')">
           <div class="tile-icon">👥</div>
@@ -5081,6 +5083,10 @@ window.onerror = function(msg, src, line) {
 
       <div class="card">
         <div class="card-title">🧩 EK MODÜL GÖRÜNÜRLÜĞÜ</div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;margin-bottom:8px;cursor:pointer">
+          <input type="checkbox" ${state.showHeroSummary ? 'checked' : ''} onchange="App.toggleHeroSummary(this.checked)" style="width:16px;height:16px;accent-color:var(--header)">
+          <span>Ana ekranda "Müşteri / Alacak-Borç" özetini göster</span>
+        </label>
         <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;cursor:pointer">
           <input type="checkbox" ${state.licensesEnabled ? 'checked' : ''} onchange="App.toggleLicensesEnabled(this.checked)" style="width:16px;height:16px;accent-color:var(--header)">
           <span>Lisans, Domain &amp; Bakım Takibi'ni göster</span>
@@ -8827,6 +8833,12 @@ window.onerror = function(msg, src, line) {
     setKzPeriod(p) { kzPeriod = p || 'all'; render(); },
     setLicFilter(flt) { licFilter = flt || 'active'; render(); },
     setLicSearch(val) { licSearch = val || ''; render(); },
+    toggleHeroSummary(on) {
+      state.showHeroSummary = !!on;
+      saveState();
+      render();
+      showToast(state.showHeroSummary ? 'Müşteri özeti kutusu açıldı' : 'Müşteri özeti kutusu gizlendi');
+    },
     toggleLicensesEnabled(on) {
       state.licensesEnabled = !!on;
       saveState();
