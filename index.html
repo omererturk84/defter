@@ -1790,19 +1790,28 @@ body.theme-dark .b-amber { color: #f4c678; }
   min-width: 0;
 }
 .doc-logo {
-  width: 36px; height: 36px;
-  border-radius: 9px;
+  width: 52px; height: 52px;
+  border-radius: 11px;
   background: linear-gradient(145deg, #2e2119, #18110d);
   border: 1.5px solid #dfb15f;
   color: #f4d078;
   font-weight: 900;
-  font-size: 13px;
+  font-size: 18px;
   letter-spacing: 0.6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   box-shadow: inset 0 0 8px rgba(223,177,95,0.22);
+}
+.doc-logo-img {
+  width: 52px; height: 52px;
+  border-radius: 11px;
+  object-fit: contain;
+  background: #fff;
+  padding: 2px;
+  border: 1.5px solid #dfb15f;
+  flex-shrink: 0;
 }
 .doc-firm-name { font-size: 13.5px; font-weight: 900; letter-spacing: 0.3px; color: #ffffff; }
 .doc-firm-sub { font-size: 9px; color: #e2cfa9; margin-top: 1px; }
@@ -2289,7 +2298,8 @@ body.theme-dark .b-amber { color: #f4c678; }
     line-height: 1.38 !important;
   }
   #printArea .doc-banner { padding: 18px 22px 16px !important; }
-  #printArea .doc-logo { width: 46px !important; height: 46px !important; font-size: 17px !important; }
+  #printArea .doc-logo { width: 68px !important; height: 68px !important; font-size: 23px !important; }
+  #printArea .doc-logo-img { width: 68px !important; height: 68px !important; }
   #printArea .doc-firm-name { font-size: 19px !important; }
   #printArea .doc-firm-sub { font-size: 11px !important; }
   #printArea .doc-firm-addr { font-size: 10px !important; }
@@ -5260,7 +5270,7 @@ window.onerror = function(msg, src, line) {
     return `<div class="a4-paper">
       <div class="doc-banner">
         <div class="doc-brand-row">
-          ${f.logoData ? `<img src="${esc(f.logoData)}" alt="Logo" style="width:36px;height:36px;border-radius:9px;object-fit:contain;background:#fff;padding:2px;border:1.5px solid #dfb15f;flex-shrink:0">` : `<div class="doc-logo">${esc(f.short || (f.name || 'EB').slice(0,2).toUpperCase())}</div>`}
+          ${f.logoData ? `<img src="${esc(f.logoData)}" alt="Logo" class="doc-logo-img">` : `<div class="doc-logo">${esc(f.short || (f.name || 'EB').slice(0,2).toUpperCase())}</div>`}
           <div>
             <div class="doc-firm-name">${esc(f.name)}</div>
             <div class="doc-firm-sub">${esc(f.sub || '')}${f.phone ? ' • ' + esc(f.phone) : ''}</div>
@@ -5363,9 +5373,6 @@ window.onerror = function(msg, src, line) {
       .sort((a, b) => (a.date + ' ' + (a.time || '00:00')).localeCompare(b.date + ' ' + (b.time || '00:00')));
     let run = 0;
     const st = getCustomerBalance(c.id, cur);
-    const balBadge = st.balance > 0
-      ? ['ALACAKLIYIZ', 'doc-st-ok']
-      : (st.balance < 0 ? ['BORÇLUYUZ', 'doc-st-no'] : ['HESAP KAPALI', 'doc-st-wait']);
 
     const rowsHtml = [];
     txs.forEach(t => {
@@ -5420,7 +5427,7 @@ window.onerror = function(msg, src, line) {
     return `<div class="a4-paper">
       <div class="doc-banner">
         <div class="doc-brand-row">
-          ${f.logoData ? `<img src="${esc(f.logoData)}" alt="Logo" style="width:36px;height:36px;border-radius:9px;object-fit:contain;background:#fff;padding:2px;border:1.5px solid #dfb15f;flex-shrink:0">` : `<div class="doc-logo">${esc(f.short || (f.name || 'EB').slice(0,2).toUpperCase())}</div>`}
+          ${f.logoData ? `<img src="${esc(f.logoData)}" alt="Logo" class="doc-logo-img">` : `<div class="doc-logo">${esc(f.short || (f.name || 'EB').slice(0,2).toUpperCase())}</div>`}
           <div>
             <div class="doc-firm-name">${esc(f.name)}</div>
             <div class="doc-firm-sub">${esc(f.sub || '')}${f.phone ? ' • ' + esc(f.phone) : ''}</div>
@@ -5443,7 +5450,6 @@ window.onerror = function(msg, src, line) {
             <div class="doc-info-val">${esc(c.name)}</div>
             ${(c.phone || c.note) ? `<div class="doc-info-sub">${c.phone ? 'Tel: ' + esc(c.phone) : ''}${c.phone && c.note ? ' • ' : ''}${c.note ? esc(c.note) : ''}</div>` : ''}
           </div>
-          <span class="doc-status-pill ${balBadge[1]}">${balBadge[0]}</span>
         </div>
 
         <div class="doc-kpi-row">
@@ -5565,7 +5571,7 @@ window.onerror = function(msg, src, line) {
   }
 
   function drawPdfBanner(ctx, W, pad, f, pillTitle, line1, line2, line3) {
-    const bh = 166;
+    const bh = 184;
     const grad = ctx.createLinearGradient(0, 0, W, bh);
     grad.addColorStop(0, '#1a1310');
     grad.addColorStop(0.6, '#31231b');
@@ -5575,28 +5581,28 @@ window.onerror = function(msg, src, line) {
     ctx.fillStyle = '#c8913a';
     ctx.fillRect(0, bh, W, 8);
 
-    rrect(ctx, pad, 42, 78, 78, 16);
+    rrect(ctx, pad, 36, 112, 112, 20);
     ctx.fillStyle = '#261b14';
     ctx.fill();
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.strokeStyle = '#dfb15f';
     ctx.stroke();
     ctx.fillStyle = '#f4d078';
-    ctx.font = 'bold 31px sans-serif';
+    ctx.font = 'bold 44px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(f.short || (f.name || 'EB').slice(0,2).toUpperCase(), pad + 39, 92);
+    ctx.fillText(f.short || (f.name || 'EB').slice(0,2).toUpperCase(), pad + 56, 108);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 34px sans-serif';
-    ctx.fillText(f.name || 'ERTÜRK BİLGİSAYAR', pad + 98, 72);
+    ctx.fillText(f.name || 'ERTÜRK BİLGİSAYAR', pad + 134, 78);
     ctx.fillStyle = '#e5cfa5';
     ctx.font = '20px sans-serif';
-    ctx.fillText((f.sub || '') + (f.phone ? '  •  ' + f.phone : ''), pad + 98, 102);
+    ctx.fillText((f.sub || '') + (f.phone ? '  •  ' + f.phone : ''), pad + 134, 110);
     if (f.address) {
       ctx.fillStyle = 'rgba(253,248,239,0.74)';
       ctx.font = '18px sans-serif';
-      ctx.fillText(f.address, pad + 98, 128);
+      ctx.fillText(f.address, pad + 134, 138);
     }
 
     ctx.font = 'bold 19px sans-serif';
@@ -5750,15 +5756,6 @@ window.onerror = function(msg, src, line) {
           ctx.fillStyle = '#5c534c'; ctx.font = '17px sans-serif';
           ctx.fillText((c.phone ? 'Tel: ' + c.phone : '') + (c.phone && c.note ? '  •  ' : '') + (c.note || ''), pad + 24, y + 83);
         }
-        const balTxt = st.balance > 0 ? 'ALACAKLIYIZ' : (st.balance < 0 ? 'BORÇLUYUZ' : 'HESAP KAPALI');
-        const balBg = st.balance > 0 ? '#e2f5ea' : (st.balance < 0 ? '#fce8e8' : '#fbf0da');
-        const balFg = st.balance > 0 ? '#137a4b' : (st.balance < 0 ? '#b92b2b' : '#8c5c19');
-        ctx.font = 'bold 16px sans-serif';
-        const sw = ctx.measureText(balTxt).width + 32;
-        rrect(ctx, W - pad - sw - 20, y + 29, sw, 34, 17);
-        ctx.fillStyle = balBg; ctx.fill();
-        ctx.fillStyle = balFg; ctx.textAlign = 'center';
-        ctx.fillText(balTxt, W - pad - sw / 2 - 20, y + 52);
         y += 110;
 
         const gap = 16, kw = (innerW - gap * 2) / 3, kh = 84;
