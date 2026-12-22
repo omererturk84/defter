@@ -2490,6 +2490,7 @@ window.onerror = function(msg, src, line) {
       lastBackupAt: '',
       notificationsEnabled: false,
       startupAlertsEnabled: true,
+      licensesEnabled: false,
       lastNotifiedMap: {},
       spGidaSeedCleaned: true,
       pinEnabled: false,
@@ -2519,6 +2520,7 @@ window.onerror = function(msg, src, line) {
       if (typeof merged.lastBackupAt !== 'string') merged.lastBackupAt = '';
       if (typeof merged.notificationsEnabled !== 'boolean') merged.notificationsEnabled = false;
       if (typeof merged.startupAlertsEnabled !== 'boolean') merged.startupAlertsEnabled = true;
+      if (typeof merged.licensesEnabled !== 'boolean') merged.licensesEnabled = false;
       if (!merged.lastNotifiedMap || typeof merged.lastNotifiedMap !== 'object') merged.lastNotifiedMap = {};
       if (typeof merged.autoRateEnabled !== 'boolean') merged.autoRateEnabled = true;
       if (!merged.eurRate || isNaN(Number(merged.eurRate))) merged.eurRate = Math.round((Number(merged.usdRate) || 51.44) * 1.07 * 100) / 100;
@@ -3286,7 +3288,7 @@ window.onerror = function(msg, src, line) {
     const todayJobs = dueJobs.filter(j => jobDateOf(j) === td);
     const dueNotes = f.notes.filter(n => noteStatusGroup(n) === 'open' && n.date && n.date <= td);
     const critStock = f.products.filter(p => Number(p.stock) <= 2);
-    const expLicenses = ensureLicenses(f).filter(l => (l.status || 'aktif') === 'aktif' && daysUntilISO(l.dueDate) <= 30);
+    const expLicenses = state.licensesEnabled ? ensureLicenses(f).filter(l => (l.status || 'aktif') === 'aktif' && daysUntilISO(l.dueDate) <= 30) : [];
     const backupDays = daysSinceISO(state.lastBackupAt);
     const backupOld = backupDays < 0 || backupDays >= 7;
     return { dueJobs, overdueJobs, todayJobs, dueNotes, critStock, expLicenses, backupDays, backupOld };
@@ -3922,13 +3924,13 @@ window.onerror = function(msg, src, line) {
           <div class="tile-sub">Şifre, Çöp, Yedek</div>
         </button>
       </div>
-      <div class="license-shortcut-card" onclick="App.navigate('lisanslar')">
+      ${state.licensesEnabled ? `<div class="license-shortcut-card" onclick="App.navigate('lisanslar')">
         <div>
           <div style="font-size:12px;font-weight:900">🔑 Lisans, Domain &amp; Bakım Takibi</div>
           <div style="font-size:10px;color:var(--muted);margin-top:1px">${ensureLicenses(f).filter(l => (l.status||'aktif')==='aktif').length} aktif${al.expLicenses.length ? ' • <b style="color:var(--red)">' + al.expLicenses.length + ' yaklaşıyor</b>' : ' • Bitiş tarihi uyarıları'}</div>
         </div>
         <span style="font-size:12px;font-weight:900;color:var(--accent)">Aç →</span>
-      </div>
+      </div>` : ''}
       <div class="card">
         <div class="card-title">ÖZET (${curSym()} ${cur})</div>
         <div class="kv-row"><span>Gerçek Net Kâr</span><span class="kv-val ${tot.netProfit >= 0 ? 't-green' : 't-red'}">${fmtMoney(tot.netProfit)}</span></div>
@@ -5023,6 +5025,18 @@ window.onerror = function(msg, src, line) {
         </div>
       </div>
 
+
+      <div class="card">
+        <div class="card-title">🧩 EK MODÜL GÖRÜNÜRLÜĞÜ</div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;cursor:pointer">
+          <input type="checkbox" ${state.licensesEnabled ? 'checked' : ''} onchange="App.toggleLicensesEnabled(this.checked)" style="width:16px;height:16px;accent-color:var(--header)">
+          <span>Lisans, Domain &amp; Bakım Takibi'ni göster</span>
+        </label>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.35">
+          Kapalıyken ana ekrandaki kart ve ilgili uyarı/bildirimler gizlenir. Verileriniz silinmez; istediğiniz zaman tekrar açabilirsiniz.
+        </div>
+        ${state.licensesEnabled ? `<button type="button" class="btn btn-sm btn-primary" style="margin-top:8px;width:100%" onclick="App.navigate('lisanslar')">🔑 Lisans &amp; Bakım Ekranını Aç</button>` : ''}
+      </div>
 
       <div class="card">
         <div class="card-title">🔔 BİLDİRİM &amp; UYARI AYARLARI</div>
@@ -8722,6 +8736,12 @@ window.onerror = function(msg, src, line) {
     setKzPeriod(p) { kzPeriod = p || 'all'; render(); },
     setLicFilter(flt) { licFilter = flt || 'active'; render(); },
     setLicSearch(val) { licSearch = val || ''; render(); },
+    toggleLicensesEnabled(on) {
+      state.licensesEnabled = !!on;
+      saveState();
+      render();
+      showToast(state.licensesEnabled ? 'Lisans & Bakım takibi açıldı' : 'Lisans & Bakım takibi gizlendi');
+    },
     toggleStartupAlerts(on) {
       state.startupAlertsEnabled = !!on;
       saveState();
