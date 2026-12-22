@@ -6222,6 +6222,27 @@ window.onerror = function(msg, src, line) {
     return new File([blob], `IBAN-${safeName}.pdf`, { type: 'application/pdf' });
   }
 
+  function openWhatsAppDirect(phoneDigits, message) {
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    const encoded = encodeURIComponent(message || '');
+    const cleanPhone = String(phoneDigits || '').replace(/\D/g, '');
+    const waPhone = cleanPhone.startsWith('0')
+      ? '90' + cleanPhone.slice(1)
+      : (cleanPhone.length === 10 ? '90' + cleanPhone : cleanPhone);
+
+    if (isMobile) {
+      const appUrl = waPhone.length >= 10
+        ? `whatsapp://send?phone=${waPhone}&text=${encoded}`
+        : `whatsapp://send?text=${encoded}`;
+      window.location.href = appUrl;
+    } else {
+      const webUrl = waPhone.length >= 10
+        ? `https://wa.me/${waPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+      window.open(webUrl, '_blank');
+    }
+  }
+
   async function sharePdfFile(file, titleText) {
     if (!file) return;
     try {
@@ -8346,12 +8367,7 @@ window.onerror = function(msg, src, line) {
 ` : '')
         + `IBAN:
 ${iban}`;
-      const digits = (c && c.phone ? c.phone : '').replace(/\D/g, '');
-      const waPhone = digits.startsWith('0') ? '90' + digits.slice(1) : (digits.length === 10 ? '90' + digits : digits);
-      const url = waPhone.length >= 10
-        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
+      openWhatsAppDirect(c && c.phone ? c.phone : '', msg);
     },
     async shareIbanPdf(customerId) {
       const f = firm();
@@ -8384,7 +8400,7 @@ ${iban}`;
       saveState();
       showToast('Yedek indirildi — WhatsApp açılıyor, dosyayı ekleyip gönderin');
       setTimeout(() => {
-        window.open(`https://wa.me/?text=${encodeURIComponent(`${firm().name} Defter Yedeği: ${fileName}`)}`, '_blank');
+        openWhatsAppDirect('', `${firm().name} Defter Yedeği: ${fileName}`);
       }, 350);
     },
     async quickBackup() {
@@ -9141,12 +9157,7 @@ ${iban}`;
         + (j.detail ? `\nNot: ${j.detail}` : '')
         + (Number(j.amount) > 0 ? `\nTutar: *${fmtMoney(j.amount, j.currency || state.currency)}*` : '');
       const cust = j.customerId ? f.customers.find(c => c.id === j.customerId) : null;
-      const phoneDigits = (cust && cust.phone ? cust.phone : '').replace(/\D/g, '');
-      const waPhone = phoneDigits.startsWith('0') ? '90' + phoneDigits.slice(1) : (phoneDigits.length === 10 ? '90' + phoneDigits : phoneDigits);
-      const url = waPhone.length >= 10
-        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
+      openWhatsAppDirect(cust && cust.phone ? cust.phone : '', msg);
     },
     deleteJob(id) {
       const f = firm();
@@ -9273,9 +9284,7 @@ ${iban}`;
         + `*Kalan Bakiye: ${fmtMoney(st.balance)}*`
         + (f.iban && st.balance > 0 ? `\n\nIBAN: ${f.iban}` : '')
         + `\nİyi çalışmalar dileriz.`;
-      const digits = (c.phone || '').replace(/\D/g, '');
-      const waPhone = digits.startsWith('0') ? '90' + digits.slice(1) : (digits.length === 10 ? '90' + digits : digits);
-      window.open(waPhone.length >= 10 ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      openWhatsAppDirect(c.phone || '', msg);
     },
     uploadFirmLogo(input) {
       const file = input && input.files && input.files[0];
