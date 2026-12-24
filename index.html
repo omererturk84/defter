@@ -2335,6 +2335,606 @@ body.theme-dark .b-amber { color: #f4c678; }
   #printArea .doc-sign-box { font-size: 9.5px !important; padding-top: 6px !important; }
   #printArea .doc-footer-bar { padding: 8px 22px !important; font-size: 9.5px !important; }
 }
+
+/* === V40: Floating Glass Dock, Executive UI & 10/10 Bespoke Clocks === */
+.app-shell { padding-bottom: 84px !important; }
+.topbar {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.modal-card {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 52px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.page { animation: pageFadeIn 0.16s ease-out; }
+@keyframes pageFadeIn {
+  from { opacity: 0.72; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Floating Glass Dock (No '+' button; smart '← Geri' pill on sub-pages) */
+.floating-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 444px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--header) 86%, transparent);
+  background-color: var(--header);
+  border: 1.5px solid rgba(223, 177, 95, 0.45);
+  box-shadow: 0 12px 30px rgba(15, 10, 7, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  z-index: 65;
+}
+.fdock-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 6px 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  transition: transform 0.12s, background 0.18s, color 0.18s;
+}
+.fdock-btn:active { transform: scale(0.94); }
+.fdock-ico { font-size: 14.5px; line-height: 1; }
+.fdock-lbl { line-height: 1; letter-spacing: 0.15px; }
+.fdock-btn.active {
+  background: rgba(223, 177, 95, 0.22);
+  color: #f9df9e;
+  box-shadow: inset 0 0 0 1px rgba(223, 177, 95, 0.48);
+}
+.fdock-btn.is-back {
+  background: linear-gradient(135deg, var(--accent), #a97024);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.fdock-btn.is-back .fdock-ico { font-size: 15px; font-weight: 900; }
+.toast { bottom: 72px !important; }
+@media print { .floating-dock { display: none !important; } }
+
+/* 10/10 Clock Card Housing */
+.clock-card {
+  border-radius: 20px;
+  padding: 10px 10px 8px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 14px 32px rgba(24, 16, 10, 0.2), inset 0 1.5px 0 rgba(255,255,255,0.52), inset 0 -1.5px 0 rgba(0,0,0,0.12);
+}
+.clock-card::after {
+  content: "";
+  position: absolute;
+  top: -48%; left: -16%;
+  width: 58%; height: 125%;
+  background: linear-gradient(120deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 44%, transparent 64%);
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.clock-card.style-defter::after,
+.clock-card.style-dark::after,
+.clock-card.style-gold::after,
+.clock-card.style-neon::after,
+.clock-card.style-nixie::after,
+.clock-card.style-diver::after,
+.clock-card.style-matrix::after {
+  background: linear-gradient(120deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.015) 44%, transparent 64%);
+}
+.clock-brand-top {
+  letter-spacing: 2.4px;
+  font-size: 8.6px;
+  margin-bottom: 4px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.22);
+}
+.clock-stage { min-height: 74px; }
+
+/* Signature Defter Plaque */
+.defter-plaque {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 18px 6px;
+  border-radius: 13px;
+  border: 1px solid rgba(230, 188, 106, 0.42);
+  background: radial-gradient(circle at 50% 0%, rgba(230,188,106,0.16) 0%, rgba(18,12,8,0.45) 75%);
+  box-shadow: inset 0 1px 0 rgba(255,236,190,0.24), 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* Authentic 7-Segment LCD Housing */
+.lcd-bezel {
+  padding: 5px 14px 6px;
+  border-radius: 13px;
+  border-width: 2.5px;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.025) 0px, rgba(0,0,0,0.025) 1px, transparent 1px, transparent 3px),
+    linear-gradient(180deg, #cad7c4 0%, #a8b7a1 100%);
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.32), inset 0 -1px 0 rgba(255,255,255,0.4), 0 3px 8px rgba(0,0,0,0.2);
+}
+.clock-card.style-lcd-black .lcd-bezel {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px),
+    linear-gradient(180deg, #0e141c 0%, #05070a 100%);
+  border-color: #4f5c6e;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.92), 0 0 18px rgba(130,200,255,0.16);
+}
+.clock-card.style-lcd-amber .lcd-bezel {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,200,90,0.03) 0px, rgba(255,200,90,0.03) 1px, transparent 1px, transparent 3px),
+    linear-gradient(180deg, #2d1a09 0%, #160c04 100%);
+  border-color: #dba043;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.86), 0 0 20px rgba(255,185,60,0.22);
+}
+.clock-card.style-lcd-emerald .lcd-bezel {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(79,245,190,0.03) 0px, rgba(79,245,190,0.03) 1px, transparent 1px, transparent 3px),
+    linear-gradient(180deg, #06251c 0%, #03120e 100%);
+  border-color: #34a684;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.9), 0 0 20px rgba(79,245,190,0.22);
+}
+.clock-card.style-lcd-bordo .lcd-bezel {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,110,138,0.03) 0px, rgba(255,110,138,0.03) 1px, transparent 1px, transparent 3px),
+    linear-gradient(180deg, #28060e 0%, #140307 100%);
+  border-color: #d43f5c;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.9), 0 0 20px rgba(255,110,138,0.24);
+}
+.lcd-svg-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0;
+}
+
+/* Enhanced 3D Split-Flap, Nixie, Gold & Neon */
+.flip-box {
+  background: linear-gradient(180deg, #353c4a 0%, #1f242d 48.5%, #0a0c10 50%, #191d25 51.5%, #2a303c 100%);
+  border: 1.5px solid #525d70;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 27px;
+  min-width: 54px;
+  box-shadow: 0 7px 16px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.nixie-tube {
+  background:
+    repeating-linear-gradient(45deg, rgba(255,160,80,0.06) 0px, rgba(255,160,80,0.06) 1px, transparent 1px, transparent 4px),
+    linear-gradient(180deg, rgba(255,185,110,0.16) 0%, #1f1009 42%, #32160a 100%);
+  border: 1.5px solid #825236;
+  border-radius: 17px 17px 6px 6px;
+  padding: 6px 11px 4px;
+  font-size: 26px;
+  min-width: 48px;
+  box-shadow: inset 0 3px 9px rgba(255,205,135,0.28), inset 0 -5px 12px rgba(255,95,0,0.24), 0 5px 14px rgba(0,0,0,0.62);
+}
+.neon-hud {
+  display: inline-block;
+  padding: 5px 18px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(126,247,255,0.5);
+  background: radial-gradient(circle at 50% 50%, rgba(16,38,58,0.75), rgba(8,14,24,0.85));
+  box-shadow: 0 0 20px rgba(0,195,255,0.26), inset 0 0 14px rgba(255,106,213,0.16);
+}
+.gold-frame {
+  border: 1.5px solid rgba(244, 208, 120, 0.58);
+  outline: 1px solid rgba(244, 208, 120, 0.22);
+  outline-offset: 3px;
+  padding: 5px 18px 6px;
+  background: radial-gradient(circle at 50% 0%, rgba(244,208,120,0.18), rgba(0,0,0,0.26));
+  box-shadow: 0 6px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,240,190,0.3);
+}
+.ekg-line {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 0;
+  animation: ekgSweep 2.2s linear infinite;
+  filter: drop-shadow(0 0 4px rgba(255, 92, 114, 0.85));
+}
+@keyframes ekgSweep {
+  0% { stroke-dashoffset: 110; }
+  100% { stroke-dashoffset: -110; }
+}
+.matrix-dot.on-amber { background: #ffc857; box-shadow: 0 0 4px rgba(255,200,87,0.85); }
+.matrix-dot.on-red { background: #ff5c72; box-shadow: 0 0 4px rgba(255,92,114,0.85); }
+
+/* Elevated 3x3 Tiles & Quick Pills */
+.menu-tile {
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 160%);
+  box-shadow: 0 3px 10px rgba(43, 30, 22, 0.07), inset 0 1px 0 rgba(255,255,255,0.65);
+}
+body.theme-dark .menu-tile {
+  background: linear-gradient(180deg, var(--surface) 0%, #15191e 100%);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.tile-icon {
+  width: calc(36px * var(--tile-font-scale));
+  height: calc(36px * var(--tile-font-scale));
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(18px * var(--tile-font-scale)) !important;
+  margin-bottom: 4px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.65), 0 2px 6px rgba(0,0,0,0.06);
+}
+.menu-tile[data-mod="cari"] .tile-icon { background: rgba(35, 94, 168, 0.14); border: 1px solid rgba(35,94,168,0.18); }
+.menu-tile[data-mod="fatura"] .tile-icon { background: rgba(22, 121, 76, 0.14); border: 1px solid rgba(22,121,76,0.18); }
+.menu-tile[data-mod="kasa"] .tile-icon { background: rgba(197, 139, 60, 0.18); border: 1px solid rgba(197,139,60,0.24); }
+.menu-tile[data-mod="stok"] .tile-icon { background: rgba(123, 82, 201, 0.14); border: 1px solid rgba(123,82,201,0.18); }
+.menu-tile[data-mod="hareketler"] .tile-icon { background: rgba(14, 134, 150, 0.14); border: 1px solid rgba(14,134,150,0.18); }
+.menu-tile[data-mod="takvim"] .tile-icon { background: rgba(217, 107, 39, 0.15); border: 1px solid rgba(217,107,39,0.2); }
+.menu-tile[data-mod="istakibi"] .tile-icon { background: rgba(190, 46, 46, 0.14); border: 1px solid rgba(190,46,46,0.18); }
+.menu-tile[data-mod="teklif"] .tile-icon { background: rgba(45, 118, 185, 0.14); border: 1px solid rgba(45,118,185,0.18); }
+.menu-tile[data-mod="settings"] .tile-icon { background: rgba(71, 85, 105, 0.14); border: 1px solid rgba(71,85,105,0.18); }
+body.theme-dark .tile-icon { box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+
+.q-pill {
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition: transform 0.12s;
+}
+.q-pill:active { transform: scale(0.96); }
+.hero-summary {
+  background: linear-gradient(135deg, var(--header) 0%, #3d2b20 100%);
+  border: 1px solid rgba(200,145,58,0.45);
+  box-shadow: 0 4px 14px rgba(24,16,10,0.18);
+}
+
+/* 3x3 Pattern Lock UI */
+.lock-mode-switch {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 999px;
+  padding: 3px;
+  margin-bottom: 12px;
+}
+.lock-mode-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.75);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.lock-mode-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+.pattern-wrap {
+  position: relative;
+  width: 234px;
+  height: 234px;
+  margin: 0 auto 14px;
+  touch-action: none;
+  user-select: none;
+}
+.pattern-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pattern-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-items: center;
+}
+.pattern-node {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pattern-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.52);
+  background: rgba(255,255,255,0.06);
+  transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.pattern-node.active .pattern-dot {
+  background: #f4d078;
+  border-color: #fff;
+  transform: scale(1.22);
+  box-shadow: 0 0 14px rgba(244,208,120,0.85);
+}
+.pattern-wrap.shake { animation: lockShake 0.34s ease; }
+
+/* === V42: 5 Signature "15 Numara" Bespoke Horology Clocks & Clock Picker === */
+@keyframes gearSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes gearSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+.gear-cw { transform-box: view-box; animation: gearSpinCW 14s linear infinite; }
+.gear-ccw { transform-box: view-box; animation: gearSpinCCW 9s linear infinite; }
+.tourb-cage { transform-box: view-box; animation: gearSpinCW 6s linear infinite; }
+
+.clock-card.style-tourbillon {
+  background: radial-gradient(circle at 30% 20%, #2a221c 0%, #14110f 58%, #090807 100%);
+  border-color: #b8864b;
+  color: #f8ecd8;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.44), inset 0 1px 0 rgba(244,208,120,0.28);
+}
+.clock-card.style-tourbillon .clock-brand-top { color: #e8be74; opacity: 0.92; }
+.clock-card.style-tourbillon::after { background: linear-gradient(120deg, rgba(244,208,120,0.09) 0%, transparent 56%); }
+
+.clock-card.style-cockpit {
+  background: linear-gradient(155deg, #1b2126 0%, #0d1114 60%, #07090b 100%);
+  border: 2px solid #49545e;
+  color: #e6f7ee;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.clock-card.style-cockpit .clock-brand-top { color: #7ef2b8; opacity: 0.9; }
+.clock-card.style-cockpit::after { background: linear-gradient(120deg, rgba(126,242,184,0.06) 0%, transparent 52%); }
+.cockpit-screw {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8a96a3, #2b323a);
+  border: 1px solid #181c21;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.35);
+  pointer-events: none;
+}
+.cockpit-screw::after {
+  content: "";
+  position: absolute;
+  left: 1px; right: 1px; top: 50%;
+  height: 1px;
+  background: #101418;
+  transform: rotate(-35deg);
+}
+.cockpit-hud-box {
+  background: #07120d;
+  border: 1.5px solid #2b6e50;
+  border-radius: 9px;
+  padding: 5px 10px 4px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.85), 0 0 12px rgba(72,245,170,0.14);
+}
+
+.clock-card.style-wordclock {
+  background: linear-gradient(150deg, #1a181b 0%, #0d0d0f 65%, #060608 100%);
+  border-color: #9e764d;
+  color: #f5efe6;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(230,190,140,0.2);
+}
+.clock-card.style-wordclock .clock-brand-top { color: #deb887; opacity: 0.88; }
+.clock-card.style-wordclock::after { background: linear-gradient(120deg, rgba(255,255,255,0.06) 0%, transparent 50%); }
+.qword-panel {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: #09090b;
+  border: 1.5px solid #594430;
+  border-radius: 11px;
+  padding: 6px 14px 5px;
+  min-width: 214px;
+  box-shadow: inset 0 3px 12px rgba(0,0,0,0.9), 0 2px 10px rgba(0,0,0,0.45);
+}
+.qword-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  line-height: 1.42;
+}
+.qw-dim { color: rgba(255,255,255,0.14); }
+.qw-on {
+  color: #fffcf5;
+  text-shadow: 0 0 7px rgba(255,235,190,0.95), 0 0 16px rgba(244,196,110,0.55);
+}
+.qword-dot {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.14);
+}
+.qword-dot.on {
+  background: #ffd98a;
+  box-shadow: 0 0 6px #ffbe4f;
+}
+
+.clock-card.style-orbital {
+  background: radial-gradient(circle at 24% 25%, #192659 0%, #0b1029 55%, #050712 100%);
+  border-color: #4f67b8;
+  color: #eef3ff;
+  box-shadow: 0 12px 28px rgba(6,10,34,0.5), inset 0 1px 0 rgba(160,195,255,0.22);
+}
+.clock-card.style-orbital .clock-brand-top { color: #9ec0ff; opacity: 0.9; }
+.clock-card.style-orbital::after { background: linear-gradient(120deg, rgba(130,180,255,0.08) 0%, transparent 54%); }
+
+.clock-card.style-tachometer {
+  background-color: #0e1013;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 6px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 6px),
+    radial-gradient(circle at 50% 0%, #262930 0%, #0b0d10 72%);
+  border: 1.5px solid #992222;
+  color: #f8fafc;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,100,100,0.25);
+}
+.clock-card.style-tachometer .clock-brand-top { color: #ff6b6b; opacity: 0.92; }
+.clock-card.style-tachometer::after { background: linear-gradient(120deg, rgba(255,90,90,0.08) 0%, transparent 52%); }
+
+.clock-label-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.clock-label-btn:active { background: rgba(128,128,128,0.22); }
+.clock-pick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.clock-pick-item {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 8px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.clock-pick-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.clock-pick-item.featured {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--surface), var(--accent-soft));
+}
+
+
+/* === V43: Corner Clock Color Tick & 8-Color Clock Tint System === */
+.clock-color-btn {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  z-index: 5;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease;
+}
+.clock-color-btn:active { transform: scale(0.86); }
+.clock-color-btn::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 3px rgba(0,0,0,0.4);
+}
+.clock-card.style-cockpit .clock-color-btn { top: 8px; right: 20px; }
+
+.clock-card.cc-gold {
+  background: radial-gradient(circle at 50% 0%, #4a3518 0%, #24190c 60%, #140d06 100%) !important;
+  border-color: #e0b354 !important;
+  color: #fff6e2 !important;
+  box-shadow: 0 12px 28px rgba(45, 30, 8, 0.42), inset 0 1px 0 rgba(247, 218, 146, 0.35) !important;
+}
+.clock-card.cc-gold .clock-brand-top { color: #f7da92 !important; }
+.clock-card.cc-gold .clock-sec-fill { background: linear-gradient(90deg, #c58b3c, #ffe299) !important; }
+
+.clock-card.cc-emerald {
+  background: radial-gradient(circle at 50% 0%, #114739 0%, #08261f 60%, #041410 100%) !important;
+  border-color: #34d399 !important;
+  color: #e6fff7 !important;
+  box-shadow: 0 12px 28px rgba(4, 34, 26, 0.44), inset 0 1px 0 rgba(110, 231, 183, 0.32) !important;
+}
+.clock-card.cc-emerald .clock-brand-top { color: #6ee7b7 !important; }
+.clock-card.cc-emerald .clock-sec-fill { background: linear-gradient(90deg, #10b981, #6ee7b7) !important; }
+
+.clock-card.cc-ocean {
+  background: radial-gradient(circle at 50% 0%, #153b6e 0%, #0b2040 60%, #061224 100%) !important;
+  border-color: #60a5fa !important;
+  color: #eff6ff !important;
+  box-shadow: 0 12px 28px rgba(8, 24, 54, 0.45), inset 0 1px 0 rgba(147, 197, 253, 0.32) !important;
+}
+.clock-card.cc-ocean .clock-brand-top { color: #93c5fd !important; }
+.clock-card.cc-ocean .clock-sec-fill { background: linear-gradient(90deg, #2563eb, #7dd3fc) !important; }
+
+.clock-card.cc-ruby {
+  background: radial-gradient(circle at 50% 0%, #5e1526 0%, #300a14 60%, #1a050a 100%) !important;
+  border-color: #fb7185 !important;
+  color: #fff1f2 !important;
+  box-shadow: 0 12px 28px rgba(54, 8, 20, 0.45), inset 0 1px 0 rgba(253, 164, 175, 0.32) !important;
+}
+.clock-card.cc-ruby .clock-brand-top { color: #fda4af !important; }
+.clock-card.cc-ruby .clock-sec-fill { background: linear-gradient(90deg, #e11d48, #fda4af) !important; }
+
+.clock-card.cc-violet {
+  background: radial-gradient(circle at 50% 0%, #3d1d6b 0%, #1f0e3b 60%, #110721 100%) !important;
+  border-color: #c084fc !important;
+  color: #f5f3ff !important;
+  box-shadow: 0 12px 28px rgba(32, 12, 64, 0.45), inset 0 1px 0 rgba(216, 180, 254, 0.32) !important;
+}
+.clock-card.cc-violet .clock-brand-top { color: #d8b4fe !important; }
+.clock-card.cc-violet .clock-sec-fill { background: linear-gradient(90deg, #9333ea, #e879f9) !important; }
+
+.clock-card.cc-amber {
+  background: radial-gradient(circle at 50% 0%, #5c310d 0%, #2e1706 60%, #170b02 100%) !important;
+  border-color: #f59e0b !important;
+  color: #fffbeb !important;
+  box-shadow: 0 12px 28px rgba(54, 26, 4, 0.45), inset 0 1px 0 rgba(252, 211, 77, 0.32) !important;
+}
+.clock-card.cc-amber .clock-brand-top { color: #fcd34d !important; }
+.clock-card.cc-amber .clock-sec-fill { background: linear-gradient(90deg, #d97706, #fde68a) !important; }
+
+.clock-card.cc-obsidian {
+  background: radial-gradient(circle at 50% 0%, #20242c 0%, #0d0f13 60%, #050608 100%) !important;
+  border-color: #525b68 !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+.clock-card.cc-obsidian .clock-brand-top { color: #cbd5e1 !important; }
+.clock-card.cc-obsidian .clock-sec-fill { background: linear-gradient(90deg, #64748b, #e2e8f0) !important; }
+
+.clock-color-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.cc-swatch-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+  transition: transform 0.12s;
+}
+.cc-swatch-btn:active { transform: scale(0.9); }
+.cc-swatch-btn.active {
+  border-color: var(--text);
+  transform: scale(1.14);
+}
+
 </style>
 </head>
 <body>
@@ -2353,7 +2953,7 @@ body.theme-dark .b-amber { color: #f4c678; }
       <button class="icon-btn" id="btnQuickMic" onclick="App.triggerQuickMic()" title="Tek Dokunuşla Sesli Komut">🎤</button>
       <button class="icon-btn" onclick="App.openAiModal()" title="Yapay Zeka Asistanı">🤖</button>
       <button class="icon-btn" onclick="App.quickBackup()" title="Tek Tıkla Tarih-Saat Yedek">💾</button>
-      <button class="icon-btn" onclick="App.quickWhatsAppBackup()" title="Tek Tıkla WhatsApp Yedek">📤</button>
+      <button class="icon-btn" id="btnPrivacyEye" onclick="App.toggleHideBalances()" title="Bakiyeleri Gizle / Göster">👁️</button>
       <button class="icon-btn" onclick="App.cycleTheme()" title="Tema Değiştir">🎨</button>
       <button class="icon-btn" onclick="App.navigate('settings')" title="Ayarlar">⚙️</button>
     </div>
@@ -2371,6 +2971,26 @@ body.theme-dark .b-amber { color: #f4c678; }
 
   <!-- Main Dynamic View -->
   <main class="page" id="mainView"></main>
+
+  <!-- Floating Glass Dock (No '+' button; smart '← Geri' on sub-pages) -->
+  <nav class="floating-dock" id="floatingDock" aria-label="Hızlı Gezinme">
+    <button type="button" class="fdock-btn" id="dockPrimaryBtn" data-dock="home" onclick="App.onDockPrimary()">
+      <span class="fdock-ico" id="dockPrimaryIco">🏠</span>
+      <span class="fdock-lbl" id="dockPrimaryLbl">Ana</span>
+    </button>
+    <button type="button" class="fdock-btn" data-dock="cari" onclick="App.navigate('cari')">
+      <span class="fdock-ico">👥</span>
+      <span class="fdock-lbl">Cari</span>
+    </button>
+    <button type="button" class="fdock-btn" data-dock="kasa" onclick="App.navigate('kasa')">
+      <span class="fdock-ico">💵</span>
+      <span class="fdock-lbl">Kasa</span>
+    </button>
+    <button type="button" class="fdock-btn" data-dock="istakibi" onclick="App.navigate('istakibi')">
+      <span class="fdock-ico">🛠️</span>
+      <span class="fdock-lbl">İşler</span>
+    </button>
+  </nav>
 </div>
 
 <!-- Universal Modal -->
@@ -2393,9 +3013,19 @@ body.theme-dark .b-amber { color: #f4c678; }
   <div class="lock-firm" id="lockFirmName">ERTÜRK BİLGİSAYAR</div>
   <div class="lock-title">🔒 Uygulama Kilitli</div>
   <div class="lock-sub" id="lockSub">Devam etmek için şifrenizi girin</div>
+  <div class="lock-mode-switch" id="lockModeSwitch" style="display:none">
+    <button type="button" class="lock-mode-btn" id="lockModePinBtn" onclick="App.switchLockMode('pin')">PIN</button>
+    <button type="button" class="lock-mode-btn" id="lockModePatBtn" onclick="App.switchLockMode('pattern')">Desen</button>
+  </div>
   <div class="lock-dots" id="lockDots"></div>
   <div class="lock-err" id="lockErr"></div>
-  <div class="lock-pad">
+  <div class="pattern-wrap" id="lockPatternWrap" style="display:none">
+    <svg class="pattern-svg" id="lockPatternSvg" viewBox="0 0 234 234"></svg>
+    <div class="pattern-grid" id="lockPatternGrid">
+      <div class="pattern-node" data-idx="1"><span class="pattern-dot"></span></div><div class="pattern-node" data-idx="2"><span class="pattern-dot"></span></div><div class="pattern-node" data-idx="3"><span class="pattern-dot"></span></div><div class="pattern-node" data-idx="4"><span class="pattern-dot"></span></div><div class="pattern-node" data-idx="5"><span class="pattern-dot"></span></div><div class="pattern-node" data-idx="6"><span class="pattern-dot"></span></div><div class="pattern-node" data-idx="7"><span class="pattern-dot"></span></div><div class="pattern-node" data-idx="8"><span class="pattern-dot"></span></div><div class="pattern-node" data-idx="9"><span class="pattern-dot"></span></div>
+    </div>
+  </div>
+  <div class="lock-pad" id="lockPinPad">
     <button type="button" class="lock-key" onclick="App.pinDigit('1')">1</button>
     <button type="button" class="lock-key" onclick="App.pinDigit('2')">2</button>
     <button type="button" class="lock-key" onclick="App.pinDigit('3')">3</button>
@@ -2453,7 +3083,22 @@ window.onerror = function(msg, src, line) {
     'Bordo Retro LCD',
     'Nixie Tüp Lamba',
     'Dalgıç Kronograf',
-    'Matris Studio LED'
+    'Matris Studio LED',
+    'İskelet Tourbillon',
+    'Kokpit Altimetre',
+    'QLOCKTWO Kelime',
+    'Astronomik Yörünge',
+    'GT Turbo Kadran'
+  ];
+  const CLOCK_COLORS = [
+    { key: 'auto', name: 'Orijinal', swatch: 'conic-gradient(#f4d078, #38bdf8, #4ff5be, #ff5c72, #a855f7, #f4d078)' },
+    { key: 'gold', name: 'Altın', swatch: 'linear-gradient(135deg, #f7da92, #b88628)' },
+    { key: 'emerald', name: 'Zümrüt', swatch: 'linear-gradient(135deg, #4ff5be, #0f766e)' },
+    { key: 'ocean', name: 'Okyanus', swatch: 'linear-gradient(135deg, #60a5fa, #1d4ed8)' },
+    { key: 'ruby', name: 'Yakut', swatch: 'linear-gradient(135deg, #fb7185, #be123c)' },
+    { key: 'violet', name: 'Mor', swatch: 'linear-gradient(135deg, #c084fc, #6d28d9)' },
+    { key: 'amber', name: 'Kehribar', swatch: 'linear-gradient(135deg, #fbbf24, #b45309)' },
+    { key: 'obsidian', name: 'Gece Siyah', swatch: 'linear-gradient(135deg, #475569, #090b0f)' }
   ];
 
   function uid(prefix) {
@@ -2520,6 +3165,7 @@ window.onerror = function(msg, src, line) {
       currency: 'TRY',
       theme: 'cream',
       clockIndex: 1, // 2. Eski Zaman Gri LCD varsayılan
+      clockColor: 'auto',
       tileScale: 96, // Tam kare ölçeği (%75-%135)
       tileFontScale: 100, // Kutu içi yazı & ikon (%85-%135)
       v6SlimApplied: true,
@@ -2549,6 +3195,9 @@ window.onerror = function(msg, src, line) {
       pinLength: 4,
       pinAutoLockMinutes: 0,
       pinRecoveryHash: '',
+      patternHash: '',
+      preferredLockMode: 'pin',
+      hideBalances: false,
       aiHistory: [
         { role: 'bot', text: 'Merhaba! "Müşteri Adı 5000 tahsilat", "Müşteri Adı 1500 borç yaz" veya "250 TL kargo masrafı" gibi komutları yazabilir ya da konuşabilirsin.' }
       ],
@@ -2599,9 +3248,12 @@ window.onerror = function(msg, src, line) {
         if (typeof fm.logoData !== 'string') fm.logoData = '';
       });
       if (typeof merged.pinEnabled !== 'boolean') merged.pinEnabled = false;
-      if (!merged.pinHash) merged.pinEnabled = false;
+      if (!merged.pinHash && !merged.patternHash) merged.pinEnabled = false;
       if (!merged.pinLength || merged.pinLength < 4 || merged.pinLength > 6) merged.pinLength = 4;
       if (typeof merged.pinAutoLockMinutes !== 'number') merged.pinAutoLockMinutes = 0;
+      if (typeof merged.patternHash !== 'string') merged.patternHash = '';
+      if (merged.preferredLockMode !== 'pattern') merged.preferredLockMode = 'pin';
+      if (typeof merged.hideBalances !== 'boolean') merged.hideBalances = false;
       if (!parsed.spGidaSeedCleaned) {
         merged.firms.forEach(fm => {
           const demoCust = fm.customers.find(c => c.id === 'cust_spgida' && c.phone === '0532 111 22 33');
@@ -3465,7 +4117,7 @@ window.onerror = function(msg, src, line) {
   }
 
   function showLockScreen() {
-    if (!state.pinEnabled || !state.pinHash) return;
+    if (!state.pinEnabled || (!state.pinHash && !state.patternHash)) return;
     isAppLocked = true;
     pinBuffer = '';
     pinForgotOpen = false;
@@ -3486,6 +4138,10 @@ window.onerror = function(msg, src, line) {
     if (qb) qb.classList.remove('open');
     if (isListening && recognition) { try { recognition.stop(); } catch (e) {} }
     updateLockDots();
+    const sw = document.getElementById('lockModeSwitch');
+    if (sw) sw.style.display = (state.pinHash && state.patternHash) ? 'inline-flex' : 'none';
+    const startMode = (state.patternHash && (!state.pinHash || state.preferredLockMode === 'pattern')) ? 'pattern' : 'pin';
+    if (window.App && window.App.switchLockMode) window.App.switchLockMode(startMode);
     if (ov) ov.classList.add('open');
     if (root) root.style.visibility = 'hidden';
   }
@@ -3506,6 +4162,11 @@ window.onerror = function(msg, src, line) {
 
   function curSym(cur) {
     return (cur || state.currency) === 'USD' ? '$' : '₺';
+  }
+
+  function fmtUI(n, cur) {
+    if (state.hideBalances) return curSym(cur) + '••••••';
+    return fmtMoney(n, cur);
   }
 
   function fmtMoney(n, cur) {
@@ -3634,6 +4295,103 @@ window.onerror = function(msg, src, line) {
     return s;
   }
 
+  const SEG7_MAP = {
+    '0': [1,1,1,1,1,1,0], '1': [0,1,1,0,0,0,0], '2': [1,1,0,1,1,0,1],
+    '3': [1,1,1,1,0,0,1], '4': [0,1,1,0,0,1,1], '5': [1,0,1,1,0,1,1],
+    '6': [1,0,1,1,1,1,1], '7': [1,1,1,0,0,0,0], '8': [1,1,1,1,1,1,1],
+    '9': [1,1,1,1,0,1,1]
+  };
+  const SEG7_POLYS = [
+    '5,2 19,2 17,5 7,5',       // a (top)
+    '20,3 22,5 21,17 19,19 17,17 18,5', // b (top-right)
+    '19,21 21,23 20,35 18,37 16,35 17,23', // c (bot-right)
+    '5,38 17,38 15,35 7,35',   // d (bottom)
+    '3,23 5,21 6,35 4,37 2,35 3,23', // e (bot-left)
+    '4,5 6,3 7,17 5,19 3,17 4,5', // f (top-left)
+    '6,18.5 18,18.5 19.5,20 18,21.5 6,21.5 4.5,20' // g (mid)
+  ];
+  function build7SegTimeSvg(hh, mm, ss, onCol, offCol, glowCol, blinkOn) {
+    const drawDigit = (ch, x, scale) => {
+      const bits = SEG7_MAP[ch] || [0,0,0,0,0,0,0];
+      const yOff = scale < 1 ? (40 * (1 - scale)) : 0;
+      let g = `<g transform="translate(${x},${yOff.toFixed(1)}) scale(${scale}) skewX(-5)">`;
+      for (let i = 0; i < 7; i++) {
+        g += `<polygon points="${SEG7_POLYS[i]}" fill="${bits[i] ? onCol : offCol}"/>`;
+      }
+      return g + '</g>';
+    };
+    const colonCol = blinkOn ? onCol : offCol;
+    const flt = glowCol ? `style="filter:drop-shadow(0 0 3.5px ${glowCol})"` : '';
+    let body = '';
+    body += drawDigit(hh[0], 6, 1);
+    body += drawDigit(hh[1], 34, 1);
+    body += `<circle cx="64" cy="14" r="2.6" fill="${colonCol}"/><circle cx="63" cy="27" r="2.6" fill="${colonCol}"/>`;
+    body += drawDigit(mm[0], 72, 1);
+    body += drawDigit(mm[1], 100, 1);
+    body += drawDigit(ss[0], 132, 0.72);
+    body += drawDigit(ss[1], 152, 0.72);
+    return `<div class="lcd-svg-wrap"><svg width="192" height="42" viewBox="0 0 176 42" ${flt}>${body}</svg></div>`;
+  }
+
+  function buildGearSvgPath(cx, cy, rOuter, rInner, teeth) {
+    const pts = [];
+    const step = (Math.PI * 2) / teeth;
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.22;
+      const a2 = a0 + step * 0.50;
+      const a3 = a0 + step * 0.72;
+      pts.push(`${(cx + rInner * Math.cos(a0)).toFixed(1)},${(cy + rInner * Math.sin(a0)).toFixed(1)}`);
+      pts.push(`${(cx + rOuter * Math.cos(a1)).toFixed(1)},${(cy + rOuter * Math.sin(a1)).toFixed(1)}`);
+      pts.push(`${(cx + rOuter * Math.cos(a2)).toFixed(1)},${(cy + rOuter * Math.sin(a2)).toFixed(1)}`);
+      pts.push(`${(cx + rInner * Math.cos(a3)).toFixed(1)},${(cy + rInner * Math.sin(a3)).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  }
+
+  function getTurkishWordClock(hNum, mNum) {
+    const hBase = ['ON İKİ', 'BİR', 'İKİ', 'ÜÇ', 'DÖRT', 'BEŞ', 'ALTI', 'YEDİ', 'SEKİZ', 'DOKUZ', 'ON', 'ON BİR'];
+    const hAcc = ['ON İKİYİ', 'BİRİ', 'İKİYİ', 'ÜÇÜ', 'DÖRDÜ', 'BEŞİ', 'ALTIYI', 'YEDİYİ', 'SEKİZİ', 'DOKUZU', 'ONU', 'ON BİRİ'];
+    const hDat = ['ON İKİYE', 'BİRE', 'İKİYE', 'ÜÇE', 'DÖRDE', 'BEŞE', 'ALTIYA', 'YEDİYE', 'SEKİZE', 'DOKUZA', 'ONA', 'ON BİRE'];
+    const h12 = hNum % 12;
+    const hNext = (h12 + 1) % 12;
+    const m5 = Math.floor(mNum / 5) * 5;
+    const rem = mNum % 5; // 0..4 corner minute dots
+
+    let r1 = [['SAAT', true], ['TAM', m5 === 0]];
+    let r2 = [];
+    let r3 = [];
+    if (m5 === 0) {
+      r2 = [[hBase[h12], true], ['BUÇUK', false]];
+      r3 = [['GEÇİYOR', false], ['VAR', false]];
+    } else if (m5 === 30) {
+      r2 = [[hBase[h12], true], ['BUÇUK', true]];
+      r3 = [['ÇEYREK', false], ['GEÇİYOR', false]];
+    } else if (m5 < 30) {
+      const mWords = { 5: 'BEŞ', 10: 'ON', 15: 'ÇEYREK', 20: 'YİRMİ', 25: 'YİRMİ BEŞ' };
+      r2 = [[hAcc[h12], true], [mWords[m5], true]];
+      r3 = [['GEÇİYOR', true], ['VAR', false]];
+    } else {
+      const mWords = { 35: 'YİRMİ BEŞ', 40: 'YİRMİ', 45: 'ÇEYREK', 50: 'ON', 55: 'BEŞ' };
+      r2 = [[hDat[hNext], true], [mWords[m5], true]];
+      r3 = [['GEÇİYOR', false], ['VAR', true]];
+    }
+    return { rows: [r1, r2, r3], rem };
+  }
+
+  function getMoonPhaseInfo(dt) {
+    const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const synodic = 29.53058867;
+    const days = (dt.getTime() - knownNewMoon) / 86400000;
+    const phase = ((days % synodic) + synodic) % synodic;
+    const idx = Math.floor((phase / synodic) * 8 + 0.5) % 8;
+    const names = [
+      ['🌑', 'Yeni Ay'], ['🌒', 'Hilal'], ['🌓', 'İlk Dördün'], ['🌔', 'Şişkin Ay'],
+      ['🌕', 'Dolunay'], ['🌖', 'Azalan Ay'], ['🌗', 'Son Dördün'], ['🌘', 'Son Hilal']
+    ];
+    return names[idx];
+  }
+
   function renderClockHTML() {
     const now = new Date();
     const hNum = now.getHours();
@@ -3659,16 +4417,18 @@ window.onerror = function(msg, src, line) {
     if (idx === 0) {
       cardClass += ' style-defter';
       showSecBar = true;
-      inner = `<div style="display:inline-flex;align-items:baseline;gap:2px;font-family:Georgia,serif">
-          <span style="font-size:27px;font-weight:700;letter-spacing:1.5px;color:#fdf6e9;font-variant-numeric:tabular-nums">${hh}:${mm}</span>
-          <span style="font-size:15px;font-weight:700;color:#e6bc6a;font-variant-numeric:tabular-nums">:${ss}</span>
-        </div>
-        <div style="font-size:9.5px;color:#d6be96;letter-spacing:1.6px;font-weight:800;margin-top:1px">${esc(firm().name)} • ${daysShort[now.getDay()]}</div>`;
+      inner = `<div class="defter-plaque">
+          <div style="display:inline-flex;align-items:baseline;gap:2px;font-family:Georgia,serif;line-height:1.05">
+            <span style="font-size:30px;font-weight:700;letter-spacing:2px;color:#fff9ee;text-shadow:0 2px 10px rgba(230,188,106,0.28);font-variant-numeric:tabular-nums">${hh}:${mm}</span>
+            <span style="font-size:16px;font-weight:700;color:#f0c774;font-variant-numeric:tabular-nums">:${ss}</span>
+          </div>
+          <div style="font-size:8.5px;color:#dfc392;letter-spacing:2px;font-weight:800;margin-top:2px">${daysShort[now.getDay()]} • ${dStr}</div>
+        </div>`;
     } else if (idx === 1) {
       cardClass += ' style-lcd';
       inner = `<div class="lcd-bezel">
           <div class="lcd-top-tags"><span>24H</span><span>● ALM</span><span>SIG</span></div>
-          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          ${build7SegTimeSvg(hh, mm, ss, '#102016', 'rgba(16,32,22,0.11)', '', sNum % 2 === 0)}
           <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp;•&nbsp; ${dStr}</div>
         </div>`;
     } else if (idx === 2) {
@@ -3697,17 +4457,17 @@ window.onerror = function(msg, src, line) {
         <div style="display:flex;justify-content:center;gap:6px;margin-top:4px;flex-wrap:wrap">
           <span class="market-chip" style="color:#69f0ae">USD ${usd}₺</span>
           <span class="market-chip" style="color:#80d8ff">EUR ${eur}₺</span>
-          <span class="market-chip" style="color:#ffd54f">KASA ${fmtMoney(tot.cashNet)}</span>
+          <span class="market-chip" style="color:#ffd54f">KASA ${fmtUI(tot.cashNet)}</span>
         </div>`;
     } else if (idx === 4) {
       cardClass += ' style-pulse';
       inner = `<div style="display:inline-flex;align-items:center;gap:8px">
-          <svg width="42" height="24" viewBox="0 0 60 28"><polyline fill="none" stroke="#ff6b81" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="2,16 14,16 19,5 25,24 31,10 36,16 58,16"/></svg>
+          <svg width="42" height="24" viewBox="0 0 60 28"><polyline class="ekg-line" fill="none" stroke="#ff5c72" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="2,16 14,16 19,4 25,25 31,9 36,16 58,16"/></svg>
           <span style="font-size:24px;font-weight:900;font-variant-numeric:tabular-nums"><span class="heartbeat-dot"></span>${hh}:${mm}:${ss}</span>
         </div>
         <div style="display:flex;justify-content:center;gap:6px;margin-top:4px">
-          <span class="market-chip">Kasa <b>${fmtMoney(tot.cashNet)}</b></span>
-          <span class="market-chip" style="color:#ffccd5">Alacak <b>${fmtMoney(tot.totalAlacak)}</b></span>
+          <span class="market-chip">Kasa <b>${fmtUI(tot.cashNet)}</b></span>
+          <span class="market-chip" style="color:#ffccd5">Alacak <b>${fmtUI(tot.totalAlacak)}</b></span>
         </div>`;
     } else if (idx === 5) {
       cardClass += ' style-flip';
@@ -3723,8 +4483,10 @@ window.onerror = function(msg, src, line) {
       const sAng = sNum * 6;
       const ticks = buildSvgTicks(50, 50, 44, 34, '#181a1f', '#5f6672', true);
       inner = `<div style="display:flex;align-items:center;justify-content:center;gap:14px">
-        <svg width="56" height="56" viewBox="0 0 100 100" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.22))">
-          <circle cx="50" cy="50" r="48" fill="#fdfdfd" stroke="#2c313a" stroke-width="3.5"/>
+        <svg width="72" height="72" viewBox="0 0 100 100" style="filter:drop-shadow(0 5px 10px rgba(0,0,0,0.28))">
+          <defs><linearGradient id="swBez" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#606875"/><stop offset="50%" stop-color="#1e2229"/><stop offset="100%" stop-color="#8b94a3"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="48" fill="#fdfdfd" stroke="url(#swBez)" stroke-width="4.2"/>
+          <path d="M 16 34 A 40 40 0 0 1 78 22" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round"/>
           ${ticks}
           <line x1="50" y1="54" x2="50" y2="25" stroke="#16181c" stroke-width="4.4" stroke-linecap="round" transform="rotate(${hAng} 50 50)"/>
           <line x1="50" y1="56" x2="50" y2="12" stroke="#16181c" stroke-width="3" stroke-linecap="round" transform="rotate(${mAng} 50 50)"/>
@@ -3742,7 +4504,7 @@ window.onerror = function(msg, src, line) {
     } else if (idx === 7) {
       cardClass += ' style-neon';
       showSecBar = true;
-      inner = `<div class="neon-time">${hh}:${mm}<span class="neon-sec">:${ss}</span></div>`;
+      inner = `<div class="neon-hud"><div class="neon-time">${hh}:${mm}<span class="neon-sec">:${ss}</span></div></div>`;
     } else if (idx === 8) {
       cardClass += ' style-gold';
       showSecBar = true;
@@ -3754,28 +4516,28 @@ window.onerror = function(msg, src, line) {
       cardClass += ' style-lcd-black';
       inner = `<div class="lcd-bezel">
           <div class="lcd-top-tags"><span>24H</span><span>STEALTH</span><span>G-PRO</span></div>
-          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          ${build7SegTimeSvg(hh, mm, ss, '#eff8ff', 'rgba(205,225,245,0.08)', 'rgba(130,205,255,0.65)', sNum % 2 === 0)}
           <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp;•&nbsp; ${dStr}</div>
         </div>`;
     } else if (idx === 10) {
       cardClass += ' style-lcd-amber';
       inner = `<div class="lcd-bezel">
           <div class="lcd-top-tags"><span>AMBER</span><span>24H</span><span>DEFTER</span></div>
-          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          ${build7SegTimeSvg(hh, mm, ss, '#ffc857', 'rgba(255,200,95,0.09)', 'rgba(255,180,50,0.72)', sNum % 2 === 0)}
           <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp;•&nbsp; ${dStr}</div>
         </div>`;
     } else if (idx === 11) {
       cardClass += ' style-lcd-emerald';
       inner = `<div class="lcd-bezel">
           <div class="lcd-top-tags"><span>INDIGLO</span><span>24H</span><span>SYNC</span></div>
-          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          ${build7SegTimeSvg(hh, mm, ss, '#4ff5be', 'rgba(72,245,190,0.09)', 'rgba(72,245,190,0.7)', sNum % 2 === 0)}
           <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp;•&nbsp; ${dStr}</div>
         </div>`;
     } else if (idx === 12) {
       cardClass += ' style-lcd-bordo';
       inner = `<div class="lcd-bezel">
           <div class="lcd-top-tags"><span>RUBY</span><span>24H</span><span>LED</span></div>
-          <div class="lcd-digits-wrap"><span class="lcd-ghost">88:88:88</span><span class="lcd-real">${hh}:${mm}:${ss}</span></div>
+          ${build7SegTimeSvg(hh, mm, ss, '#ff7a93', 'rgba(255,120,145,0.09)', 'rgba(255,100,130,0.72)', sNum % 2 === 0)}
           <div class="lcd-sub">${daysShort[now.getDay()]} &nbsp;•&nbsp; ${dStr}</div>
         </div>`;
     } else if (idx === 13) {
@@ -3794,9 +4556,10 @@ window.onerror = function(msg, src, line) {
       const sAng = sNum * 6;
       const ticks = buildSvgTicks(50, 50, 40, 33, '#88ffe0', '#5a6b82', true);
       inner = `<div style="display:flex;align-items:center;justify-content:center;gap:14px">
-        <svg width="56" height="56" viewBox="0 0 100 100" style="filter:drop-shadow(0 3px 8px rgba(0,0,0,0.55))">
-          <defs><radialGradient id="diverBg" cx="50%" cy="38%" r="60%"><stop offset="0%" stop-color="#173854"/><stop offset="100%" stop-color="#060d17"/></radialGradient></defs>
-          <circle cx="50" cy="50" r="48" fill="#18202c" stroke="#8a96a8" stroke-width="2.5"/>
+        <svg width="72" height="72" viewBox="0 0 100 100" style="filter:drop-shadow(0 5px 12px rgba(0,0,0,0.68))">
+          <defs><radialGradient id="diverBg" cx="50%" cy="36%" r="62%"><stop offset="0%" stop-color="#1d496e"/><stop offset="100%" stop-color="#050b14"/></radialGradient></defs>
+          <circle cx="50" cy="50" r="48" fill="#18202c" stroke="#9aa7ba" stroke-width="3"/>
+          <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="2 3"/>
           <circle cx="50" cy="50" r="42" fill="url(#diverBg)" stroke="#3e536e" stroke-width="1"/>
           <polygon points="50,6 46,12 54,12" fill="#f7da92"/>
           ${ticks}
@@ -3812,19 +4575,191 @@ window.onerror = function(msg, src, line) {
           <div style="font-size:9px;color:#93aec9;font-weight:800;letter-spacing:1.2px">DIVER 300M • ${daysShort[now.getDay()]} ${dd}</div>
         </div>
       </div>`;
-    } else {
+    } else if (idx === 15) {
       cardClass += ' style-matrix';
       let dots = '';
+      const lit = Math.ceil((sNum + 1) / 2);
       for (let i = 0; i < 30; i++) {
-        dots += `<span class="matrix-dot${i < Math.ceil((sNum + 1) / 2) ? ' on' : ''}"></span>`;
+        const cls = i < lit ? (i >= 25 ? ' on-red' : (i >= 18 ? ' on-amber' : ' on')) : '';
+        dots += `<span class="matrix-dot${cls}"></span>`;
       }
       inner = `<div class="matrix-box">
           <div class="matrix-time">${hh}:${mm}:${ss}</div>
           <div class="matrix-ticks">${dots}</div>
         </div>`;
+    } else if (idx === 16) {
+      cardClass += ' style-tourbillon';
+      const hAng = (hNum % 12) * 30 + mNum * 0.5;
+      const mAng = mNum * 6 + sNum * 0.1;
+      const sAng = sNum * 6;
+      const tSec = Date.now() / 1000;
+      const d1 = -(tSec % 14);
+      const d2 = -(tSec % 9);
+      const d3 = -(tSec % 6);
+      const g1 = buildGearSvgPath(36, 39, 17, 13.5, 12);
+      const g2 = buildGearSvgPath(64, 41, 13.5, 10.5, 10);
+      const g3 = buildGearSvgPath(50, 68, 12, 9.2, 9);
+      const ticks = buildSvgTicks(50, 50, 44, 38, '#f0c774', '#6e5736', true);
+      inner = `<div style="display:flex;align-items:center;justify-content:center;gap:12px">
+        <svg width="74" height="74" viewBox="0 0 100 100" style="filter:drop-shadow(0 5px 12px rgba(0,0,0,0.65))">
+          <defs>
+            <linearGradient id="tbRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5d58e"/><stop offset="50%" stop-color="#8c5e28"/><stop offset="100%" stop-color="#e8bd6b"/></linearGradient>
+            <radialGradient id="tbBg" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#221d1a"/><stop offset="100%" stop-color="#0a0807"/></radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="47.5" fill="url(#tbBg)" stroke="url(#tbRim)" stroke-width="3.6"/>
+          <g class="gear-cw" style="transform-origin:36px 39px;animation-delay:${d1.toFixed(2)}s">
+            <polygon points="${g1}" fill="#c99546" opacity="0.86" stroke="#f4d078" stroke-width="0.6"/>
+            <circle cx="36" cy="39" r="7.5" fill="#13100e" stroke="#e5b864" stroke-width="1"/>
+            <line x1="29" y1="39" x2="43" y2="39" stroke="#d8a654" stroke-width="1.4"/>
+            <line x1="36" y1="32" x2="36" y2="46" stroke="#d8a654" stroke-width="1.4"/>
+            <circle cx="36" cy="39" r="2.6" fill="#e11d48"/>
+          </g>
+          <g class="gear-ccw" style="transform-origin:64px 41px;animation-delay:${d2.toFixed(2)}s">
+            <polygon points="${g2}" fill="#9fa8b5" opacity="0.85" stroke="#e2e8f0" stroke-width="0.5"/>
+            <circle cx="64" cy="41" r="5.5" fill="#13100e" stroke="#cbd5e1" stroke-width="0.9"/>
+            <circle cx="64" cy="41" r="2.2" fill="#e11d48"/>
+          </g>
+          <g class="tourb-cage" style="transform-origin:50px 68px;animation-delay:${d3.toFixed(2)}s">
+            <polygon points="${g3}" fill="#e6b65c" opacity="0.9" stroke="#fff3c4" stroke-width="0.5"/>
+            <circle cx="50" cy="68" r="5.5" fill="none" stroke="#f7da92" stroke-width="1.2"/>
+            <line x1="43" y1="68" x2="57" y2="68" stroke="#f7da92" stroke-width="1.4"/>
+            <circle cx="50" cy="68" r="2.2" fill="#e11d48"/>
+          </g>
+          <path d="M22,50 Q50,42 78,50" fill="none" stroke="url(#tbRim)" stroke-width="1.6" opacity="0.72"/>
+          ${ticks}
+          <line x1="50" y1="53" x2="50" y2="27" stroke="#60a5fa" stroke-width="3.8" stroke-linecap="round" transform="rotate(${hAng} 50 50)"/>
+          <line x1="50" y1="55" x2="50" y2="15" stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round" transform="rotate(${mAng} 50 50)"/>
+          <line x1="50" y1="59" x2="50" y2="12" stroke="#f4d078" stroke-width="1.3" transform="rotate(${sAng} 50 50)"/>
+          <circle cx="50" cy="50" r="3.4" fill="#f4d078" stroke="#1a1410" stroke-width="1"/>
+        </svg>
+        <div style="text-align:left">
+          <div style="font-family:Georgia,serif;font-size:25px;font-weight:700;color:#fff6e5;letter-spacing:1.2px;line-height:1.05;font-variant-numeric:tabular-nums">${hh}:${mm}<span style="font-size:14px;color:#f0c774">:${ss}</span></div>
+          <div style="font-size:8.2px;color:#d8b372;font-weight:800;letter-spacing:1.3px;margin-top:3px">TOURBILLON • 28.800 VPH</div>
+          <div style="font-size:8px;color:rgba(255,255,255,0.58);font-weight:700;margin-top:1px">${daysShort[now.getDay()]} • ${dStr}</div>
+        </div>
+      </div>`;
+    } else if (idx === 17) {
+      cardClass += ' style-cockpit';
+      const sAng = sNum * 6;
+      const rollAng = Math.sin(sNum * 0.25) * 9;
+      inner = `<span class="cockpit-screw" style="top:7px;left:7px"></span>
+        <span class="cockpit-screw" style="top:7px;right:7px"></span>
+        <span class="cockpit-screw" style="bottom:7px;left:7px"></span>
+        <span class="cockpit-screw" style="bottom:7px;right:7px"></span>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+          <svg width="72" height="72" viewBox="0 0 100 100" style="filter:drop-shadow(0 4px 10px rgba(0,0,0,0.65))">
+            <defs><clipPath id="cpClip"><circle cx="50" cy="50" r="37"/></clipPath></defs>
+            <rect x="4" y="4" width="92" height="92" rx="18" fill="#181e24" stroke="#53606c" stroke-width="2.5"/>
+            <circle cx="13" cy="13" r="2.6" fill="#6b7785"/><circle cx="87" cy="13" r="2.6" fill="#6b7785"/>
+            <circle cx="13" cy="87" r="2.6" fill="#6b7785"/><circle cx="87" cy="87" r="2.6" fill="#6b7785"/>
+            <g clip-path="url(#cpClip)">
+              <g transform="rotate(${rollAng.toFixed(1)} 50 50)">
+                <rect x="0" y="0" width="100" height="50" fill="#1b4d7a"/>
+                <rect x="0" y="50" width="100" height="50" fill="#4d321c"/>
+                <line x1="8" y1="50" x2="92" y2="50" stroke="#ffffff" stroke-width="1.4"/>
+                <line x1="36" y1="38" x2="64" y2="38" stroke="rgba(255,255,255,0.65)" stroke-width="1"/>
+                <line x1="41" y1="28" x2="59" y2="28" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+                <line x1="36" y1="62" x2="64" y2="62" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+              </g>
+            </g>
+            <circle cx="50" cy="50" r="37" fill="none" stroke="#8b98a5" stroke-width="2"/>
+            <g transform="rotate(${sAng} 50 50)">
+              <polygon points="50,12 46.5,19 53.5,19" fill="#ff7b29"/>
+            </g>
+            <path d="M26,50 L43,50 L46,54 M74,50 L57,50 L54,54" fill="none" stroke="#4ff5a8" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="2.6" fill="#ff7b29"/>
+          </svg>
+          <div class="cockpit-hud-box" style="text-align:left">
+            <div style="font-size:7.2px;font-family:monospace;color:#74d8a5;letter-spacing:1.1px;font-weight:800">ALT • GZT 37°N • HDG ${String(Math.round(sAng)).padStart(3,'0')}°</div>
+            <div style="font-family:ui-monospace,monospace;font-size:22px;font-weight:900;color:#5effb0;text-shadow:0 0 10px rgba(94,255,176,0.55);letter-spacing:1.2px;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums">${hh}:${mm}<span style="color:#ff944d;font-size:15px">:${ss}</span></div>
+            <div style="font-size:8px;font-family:monospace;color:#93c5ae;margin-top:2px;font-weight:700">${daysShort[now.getDay()]} • ${dStr} • 24H</div>
+          </div>
+        </div>`;
+    } else if (idx === 18) {
+      cardClass += ' style-wordclock';
+      const wc = getTurkishWordClock(hNum, mNum);
+      const rowsHtml = wc.rows.map(row => `<div class="qword-row">${row.map(([w, on]) => `<span class="${on ? 'qw-on' : 'qw-dim'}">${w}</span>`).join('')}</div>`).join('');
+      inner = `<div class="qword-panel">
+          <span class="qword-dot${wc.rem >= 1 ? ' on' : ''}" style="top:5px;left:6px"></span>
+          <span class="qword-dot${wc.rem >= 2 ? ' on' : ''}" style="top:5px;right:6px"></span>
+          <span class="qword-dot${wc.rem >= 3 ? ' on' : ''}" style="bottom:5px;right:6px"></span>
+          <span class="qword-dot${wc.rem >= 4 ? ' on' : ''}" style="bottom:5px;left:6px"></span>
+          ${rowsHtml}
+          <div style="font-family:ui-monospace,monospace;font-size:9px;color:#d6b07c;letter-spacing:1.8px;margin-top:3px;font-weight:800;font-variant-numeric:tabular-nums">${hh}:${mm}:${ss} • ${daysShort[now.getDay()]}</div>
+        </div>`;
+    } else if (idx === 19) {
+      cardClass += ' style-orbital';
+      const hRad = ((hNum % 12) * 30 + mNum * 0.5 - 90) * Math.PI / 180;
+      const mRad = (mNum * 6 + sNum * 0.1 - 90) * Math.PI / 180;
+      const sRad = (sNum * 6 - 90) * Math.PI / 180;
+      const hx = (50 + 18 * Math.cos(hRad)).toFixed(1), hy = (50 + 18 * Math.sin(hRad)).toFixed(1);
+      const mx = (50 + 30 * Math.cos(mRad)).toFixed(1), my = (50 + 30 * Math.sin(mRad)).toFixed(1);
+      const sx = (50 + 42 * Math.cos(sRad)).toFixed(1), sy = (50 + 42 * Math.sin(sRad)).toFixed(1);
+      const [moonIco, moonLbl] = getMoonPhaseInfo(now);
+      inner = `<div style="display:flex;align-items:center;justify-content:center;gap:12px">
+        <svg width="74" height="74" viewBox="0 0 100 100" style="filter:drop-shadow(0 4px 12px rgba(0,0,0,0.65))">
+          <defs>
+            <radialGradient id="sunCore" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff8d6"/><stop offset="55%" stop-color="#f5b942"/><stop offset="100%" stop-color="#d97706"/></radialGradient>
+          </defs>
+          <circle cx="14" cy="18" r="1" fill="#fff" opacity="0.7"/><circle cx="86" cy="20" r="1.2" fill="#9ec0ff" opacity="0.8"/>
+          <circle cx="84" cy="82" r="1" fill="#fff" opacity="0.65"/><circle cx="18" cy="80" r="1.1" fill="#f7da92" opacity="0.75"/>
+          <circle cx="50" cy="50" r="18" fill="none" stroke="rgba(245,185,66,0.34)" stroke-width="1"/>
+          <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(79,224,255,0.3)" stroke-width="1" stroke-dasharray="2 2"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(167,139,250,0.32)" stroke-width="1"/>
+          <circle cx="50" cy="50" r="8.5" fill="url(#sunCore)"/>
+          <circle cx="${hx}" cy="${hy}" r="4.3" fill="#fbbf24" stroke="#fff7d6" stroke-width="1"/>
+          <circle cx="${mx}" cy="${my}" r="4.2" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
+          <circle cx="${sx}" cy="${sy}" r="3.1" fill="#e9d5ff" stroke="#ffffff" stroke-width="1"/>
+        </svg>
+        <div style="text-align:left">
+          <div style="font-size:24px;font-weight:900;color:#f5f8ff;letter-spacing:1px;line-height:1.05;font-variant-numeric:tabular-nums">${hh}:${mm}<span style="font-size:14px;color:#38bdf8">:${ss}</span></div>
+          <div style="font-size:9.5px;color:#b8ccff;font-weight:800;margin-top:3px">${moonIco} ${moonLbl}</div>
+          <div style="font-size:8px;color:rgba(184,204,255,0.65);letter-spacing:1.1px;font-weight:700;margin-top:1px">ORBİT • ${daysShort[now.getDay()]} ${dd}</div>
+        </div>
+      </div>`;
+    } else {
+      cardClass += ' style-tachometer';
+      const needleAng = -120 + (sNum / 60) * 240;
+      const ledColors = ['#22c55e', '#22c55e', '#f59e0b', '#ef4444', '#ef4444'];
+      const ledsLit = sNum >= 55 ? 5 : (sNum >= 48 ? 4 : (sNum >= 38 ? 3 : (sNum >= 24 ? 2 : (sNum >= 10 ? 1 : 0))));
+      let shiftLeds = '';
+      for (let i = 0; i < 5; i++) {
+        const on = i < ledsLit;
+        shiftLeds += `<circle cx="${36 + i * 7}" cy="10" r="2.2" fill="${on ? ledColors[i] : 'rgba(255,255,255,0.14)'}"/>`;
+      }
+      let rpmTicks = '';
+      for (let i = 0; i <= 12; i++) {
+        const ang = -120 + i * 20;
+        const isRed = i >= 10;
+        rpmTicks += `<line x1="50" y1="15" x2="50" y2="${i % 2 === 0 ? 22 : 19}" stroke="${isRed ? '#ef4444' : '#e2e8f0'}" stroke-width="${i % 2 === 0 ? 2.2 : 1.1}" stroke-linecap="round" transform="rotate(${ang} 50 54)"/>`;
+      }
+      inner = `<div style="display:flex;align-items:center;justify-content:center;gap:11px">
+        <svg width="78" height="74" viewBox="0 0 100 94" style="filter:drop-shadow(0 4px 10px rgba(0,0,0,0.72))">
+          ${shiftLeds}
+          <circle cx="50" cy="54" r="39" fill="#0c0e12" stroke="#525b68" stroke-width="2.6"/>
+          <path d="M 18 73 A 37 37 0 1 1 82 73" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 79 34 A 37 37 0 0 1 82 73" fill="none" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round"/>
+          ${rpmTicks}
+          <g transform="rotate(${needleAng.toFixed(1)} 50 54)">
+            <polygon points="50,20 48,57 52,57" fill="#ef4444"/>
+          </g>
+          <circle cx="50" cy="54" r="5" fill="#1f242c" stroke="#ef4444" stroke-width="1.8"/>
+          <rect x="33" y="67" width="34" height="14" rx="3" fill="#181c22" stroke="#3b434f" stroke-width="1"/>
+          <text x="50" y="77" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="900" fill="#ff6b6b">${ss}s</text>
+        </svg>
+        <div style="text-align:left">
+          <div style="font-size:8px;color:#ff6b6b;font-weight:900;letter-spacing:1.4px">GT SPORT CHRONO</div>
+          <div style="font-family:ui-monospace,monospace;font-size:25px;font-weight:900;color:#ffffff;letter-spacing:1px;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums">${hh}:${mm}<span style="font-size:14px;color:#ef4444">:${ss}</span></div>
+          <div style="font-size:8.5px;color:#94a3b8;font-weight:800;margin-top:2px">${daysShort[now.getDay()]} • ${dStr}</div>
+        </div>
+      </div>`;
     }
 
+    const ccObj = CLOCK_COLORS.find(c => c.key === state.clockColor) || CLOCK_COLORS[0];
+    if (ccObj.key !== 'auto') cardClass += ' cc-' + ccObj.key;
+
     return `<div class="${cardClass}" id="clockWidget">
+      <button type="button" class="clock-color-btn" style="background:${ccObj.swatch}" onclick="event.stopPropagation(); App.cycleClockColor()" title="Saat Rengi: ${ccObj.name} (Değiştir)" aria-label="Saat Rengini Değiştir"></button>
       <div class="clock-brand-top">ERTÜRK BİLGİSAYAR</div>
       <div class="clock-stage">
         <button class="clock-nav" onclick="App.shiftClock(-1)" aria-label="Önceki Saat">◀</button>
@@ -3832,8 +4767,10 @@ window.onerror = function(msg, src, line) {
           ${inner}
           ${showSecBar ? `<div class="clock-sec-bar"><div class="clock-sec-fill" style="width:${secPct}%"></div></div>` : ''}
           <div class="clock-label-row">
-            <span class="clock-idx-pill">${idx + 1}/${CLOCK_NAMES.length}</span>
-            <span class="clock-label">${CLOCK_NAMES[idx]}</span>
+            <button type="button" class="clock-label-btn" onclick="event.stopPropagation(); App.openClockPicker()" title="Tüm saatlerden seç">
+              <span class="clock-idx-pill">${idx + 1}/${CLOCK_NAMES.length}</span>
+              <span class="clock-label">${CLOCK_NAMES[idx]} ▾</span>
+            </button>
           </div>
         </div>
         <button class="clock-nav" onclick="App.shiftClock(1)" aria-label="Sonraki Saat">▶</button>
@@ -3929,52 +4866,52 @@ window.onerror = function(msg, src, line) {
       </div>
       ${state.showHeroSummary ? `<div class="hero-summary" onclick="App.navigate('cari')">
         <div class="hero-summary-title">${f.customers.length} Müşteri</div>
-        <div class="hero-summary-sub">Alacak <span class="c-green">${fmtMoney(tot.totalAlacak)}</span> &nbsp;•&nbsp; Borç <span class="c-red">${fmtMoney(tot.totalBorc)}</span></div>
+        <div class="hero-summary-sub">Alacak <span class="c-green">${fmtUI(tot.totalAlacak)}</span> &nbsp;•&nbsp; Borç <span class="c-red">${fmtUI(tot.totalBorc)}</span></div>
       </div>` : ''}
       <div class="menu-grid">
-        <button class="menu-tile" onclick="App.navigate('cari')">
+        <button class="menu-tile" data-mod="cari" onclick="App.navigate('cari')">
           <div class="tile-icon">👥</div>
           <div class="tile-title">Cari Hesap</div>
           <div class="tile-sub">Borç / Alacak</div>
         </button>
-        <button class="menu-tile" onclick="App.navigate('fatura')">
+        <button class="menu-tile" data-mod="fatura" onclick="App.navigate('fatura')">
           <div class="tile-icon">🧾</div>
           <div class="tile-title">Fatura</div>
           <div class="tile-sub">Satış &amp; Alış (${invCount})</div>
         </button>
-        <button class="menu-tile" onclick="App.navigate('kasa')">
+        <button class="menu-tile" data-mod="kasa" onclick="App.navigate('kasa')">
           <div class="tile-icon">💵</div>
           <div class="tile-title">KASA</div>
-          <div class="tile-sub">${fmtMoney(tot.cashNet)}</div>
+          <div class="tile-sub">${fmtUI(tot.cashNet)}</div>
         </button>
-        <button class="menu-tile" onclick="App.navigate('stok')">
+        <button class="menu-tile" data-mod="stok" onclick="App.navigate('stok')">
           <div class="tile-icon">📦</div>
           <div class="tile-title">Stok &amp; Fiyat</div>
           <div class="tile-sub">${f.products.length} ürün</div>
         </button>
-        <button class="menu-tile" onclick="App.navigate('hareketler')">
+        <button class="menu-tile" data-mod="hareketler" onclick="App.navigate('hareketler')">
           <div class="tile-icon">📊</div>
           <div class="tile-title">Son Hareketler</div>
           <div class="tile-sub">${movCount} kayıt</div>
         </button>
-        <button class="menu-tile" onclick="App.navigate('takvim')">
+        <button class="menu-tile" data-mod="takvim" onclick="App.navigate('takvim')">
           ${al.dueNotes.length ? `<span class="tile-badge-dot amber">${al.dueNotes.length}</span>` : ''}
           <div class="tile-icon">📅</div>
           <div class="tile-title">Takvim &amp; Not</div>
           <div class="tile-sub">${openNotes} hatırlatıcı</div>
         </button>
-        <button class="menu-tile" onclick="App.navigate('istakibi')">
+        <button class="menu-tile" data-mod="istakibi" onclick="App.navigate('istakibi')">
           ${al.dueJobs.length ? `<span class="tile-badge-dot">${al.dueJobs.length}</span>` : ''}
           <div class="tile-icon">🛠️</div>
           <div class="tile-title">İş Takibi</div>
           <div class="tile-sub">${openJobs ? openJobs + ' açık iş' : 'Servis &amp; İşler'}</div>
         </button>
-        <button class="menu-tile" onclick="App.navigate('teklif')">
+        <button class="menu-tile" data-mod="teklif" onclick="App.navigate('teklif')">
           <div class="tile-icon">📝</div>
           <div class="tile-title">Teklif Hazırla</div>
           <div class="tile-sub">PDF Teklif</div>
         </button>
-        <button class="menu-tile" onclick="App.navigate('settings')">
+        <button class="menu-tile" data-mod="settings" onclick="App.navigate('settings')">
           <div class="tile-icon">⚙️</div>
           <div class="tile-title">Ayarlar</div>
           <div class="tile-sub">Şifre, Çöp, Yedek</div>
@@ -3987,12 +4924,7 @@ window.onerror = function(msg, src, line) {
         </div>
         <span style="font-size:12px;font-weight:900;color:var(--accent)">Aç →</span>
       </div>` : ''}
-      <div class="card">
-        <div class="card-title">ÖZET (${curSym()} ${cur})</div>
-        <div class="kv-row"><span>Gerçek Net Kâr</span><span class="kv-val ${tot.netProfit >= 0 ? 't-green' : 't-red'}">${fmtMoney(tot.netProfit)}</span></div>
-        <div class="kv-row"><span>İşletme Giderleri</span><span class="kv-val t-red">${fmtMoney(tot.cashOut)}</span></div>
-        <div class="kv-row"><span>Tahsilat (Nakit Giriş)</span><span class="kv-val t-green">${fmtMoney(tot.cashIn)}</span></div>
-      </div>
+
     `;
   }
 
@@ -4201,7 +5133,7 @@ window.onerror = function(msg, src, line) {
     return `
       <div class="hero-summary" style="cursor:default">
         <div style="font-size:11px;opacity:0.78;letter-spacing:0.8px">KASA MEVCUDU</div>
-        <div style="font-size:20px;font-weight:900;margin:4px 0">${fmtMoney(tot.cashNet)}</div>
+        <div style="font-size:20px;font-weight:900;margin:4px 0">${fmtUI(tot.cashNet)}</div>
         <div class="hero-summary-sub">Giriş: <span class="c-green">${fmtMoney(tot.cashIn)}</span> &nbsp;•&nbsp; Çıkış: <span class="c-red">${fmtMoney(tot.cashOut)}</span></div>
       </div>
       <div class="btn-row">
@@ -5144,7 +6076,7 @@ window.onerror = function(msg, src, line) {
 
       <div class="card">
         <div class="card-title">🔒 ŞİFRE &amp; GİRİŞ KİLİDİ</div>
-        ${state.pinEnabled && state.pinHash ? `
+        ${state.pinEnabled && (state.pinHash || state.patternHash) ? `
           <div style="font-size:11.5px;color:var(--green);font-weight:800;margin-bottom:8px">
             ✅ Aktif (${Number(state.pinLength) || 4} haneli PIN) ${state.pinRecoveryHash ? '• Kurtarma kelimesi ayarlı' : '• Kurtarma kelimesi yok'}
           </div>
@@ -5159,14 +6091,18 @@ window.onerror = function(msg, src, line) {
           </div>
           <div class="btn-row" style="margin-bottom:0">
             <button class="btn btn-primary" onclick="App.lockNow()">🔒 Şimdi Kilitle</button>
-            <button class="btn" onclick="App.openPinSetupModal('change')">✏️ Değiştir</button>
+            <button class="btn" onclick="App.openPinSetupModal('change')">✏️ PIN</button>
+            <button class="btn" onclick="App.openPatternSetupModal()">${state.patternHash ? '🔄 Desen' : '✦ Desen Ekle'}</button>
             <button class="btn" style="color:var(--red)" onclick="App.openPinSetupModal('disable')">🔓 Kaldır</button>
           </div>
         ` : `
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.35">
-            Kapalı — Uygulama şifresiz açılıyor. İstersen 4–6 haneli giriş şifresi (PIN) belirleyebilirsin.
+            Kapalı — İstersen 4–6 haneli <b>PIN</b> veya parmağını kaydırarak <b>3×3 Desen Kilidi</b> oluşturabilirsin.
           </div>
-          <button class="btn btn-primary" style="width:100%" onclick="App.openPinSetupModal('set')">🔐 Şifre / PIN Oluştur</button>
+          <div class="btn-row" style="margin-bottom:0">
+            <button class="btn btn-primary" onclick="App.openPinSetupModal('set')">🔐 PIN Oluştur</button>
+            <button class="btn btn-accent" onclick="App.openPatternSetupModal()">✦ Desen Oluştur</button>
+          </div>
         `}
       </div>
 
@@ -5190,8 +6126,7 @@ window.onerror = function(msg, src, line) {
         </div>
         <div class="btn-row">
           <button class="btn btn-accent" onclick="App.exportJSON()">💾 Tarih-Saat Yedek Al</button>
-          <button class="btn btn-green" onclick="App.quickWhatsAppBackup()">📲 WhatsApp Yedek</button>
-          <button class="btn" onclick="App.shareBackupFile()">📤 Drive</button>
+          <button class="btn" onclick="App.shareBackupFile()">📤 Paylaş / Drive</button>
           <button class="btn" onclick="document.getElementById('importJsonInput').click()">⬆️ Yedek Yükle</button>
           <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="App.importJSON(this)">
         </div>
@@ -5228,6 +6163,26 @@ window.onerror = function(msg, src, line) {
       settings: renderSettings
     };
     view.innerHTML = (views[currentView] || renderHome)();
+    const eyeBtn = document.getElementById('btnPrivacyEye');
+    if (eyeBtn) eyeBtn.textContent = state.hideBalances ? '🙈' : '👁️';
+    const dock = document.getElementById('floatingDock');
+    if (dock) {
+      const pBtn = document.getElementById('dockPrimaryBtn');
+      const pIco = document.getElementById('dockPrimaryIco');
+      const pLbl = document.getElementById('dockPrimaryLbl');
+      const isHome = currentView === 'home';
+      if (pBtn && pIco && pLbl) {
+        pIco.textContent = isHome ? '🏠' : '←';
+        pLbl.textContent = isHome ? 'Ana' : 'Geri';
+        pBtn.classList.toggle('is-back', !isHome);
+      }
+      const activeKey = currentView === 'ekstre' ? 'cari' : currentView;
+      dock.querySelectorAll('.fdock-btn').forEach(b => {
+        if (b.id === 'dockPrimaryBtn') b.classList.toggle('active', isHome);
+        else b.classList.toggle('active', b.dataset.dock === activeKey);
+      });
+    }
+
   }
 
   // Modal helpers
@@ -6596,6 +7551,10 @@ window.onerror = function(msg, src, line) {
       window.scrollTo(0, 0);
       render();
     },
+    onDockPrimary() {
+      if (currentView === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      this.goHome();
+    },
     onHeaderTitleClick() {
       if (currentView === 'home') this.openFirmModal();
     },
@@ -6619,6 +7578,63 @@ window.onerror = function(msg, src, line) {
       state.clockIndex = (state.clockIndex + delta + CLOCK_NAMES.length) % CLOCK_NAMES.length;
       saveState();
       render();
+    },
+    openClockPicker() {
+      const curIdx = ((state.clockIndex % CLOCK_NAMES.length) + CLOCK_NAMES.length) % CLOCK_NAMES.length;
+      const featured = [
+        [16, '⚙️ İskelet Tourbillon', 'Dönen altın dişliler'],
+        [17, '✈️ Kokpit Altimetre', 'Uçak ufuk & HUD ekran'],
+        [18, '🔤 QLOCKTWO Kelime', 'Türkçe ışıklı kelime saati'],
+        [19, '🌌 Astronomik Yörünge', 'Gezegenler & ay evresi'],
+        [20, '🏎️ GT Turbo Kadran', 'Karbon & kırmızı devir']
+      ];
+      const others = CLOCK_NAMES.slice(0, 16);
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">⌚ Saat Koleksiyonu (${CLOCK_NAMES.length} Kadran)</div>
+          <button class="modal-x" onclick="App.closeModal()">✕</button>
+        </div>
+        <div class="card-title">🎨 SAAT RENGİ</div>
+        <div class="clock-color-strip">
+          ${CLOCK_COLORS.map(c => `<button type="button" class="cc-swatch-btn ${(state.clockColor||'auto')===c.key?'active':''}" style="background:${c.swatch}" onclick="App.setClockColor('${c.key}', true)" title="${c.name}" aria-label="${c.name}"></button>`).join('')}
+        </div>
+        <div class="card-title" style="color:var(--accent)">⭐ YENİ — 15 NUMARA ÖZEL SERİ</div>
+        <div class="clock-pick-grid">
+          ${featured.map(([i, title, sub]) => `<button type="button" class="clock-pick-item featured ${curIdx===i?'active':''}" onclick="App.selectClock(${i})">
+            <span style="font-size:12px;font-weight:900">${title}</span>
+            <span style="font-size:9.8px;color:var(--muted);font-weight:700">${sub}</span>
+          </button>`).join('')}
+        </div>
+        <div class="card-title">KLASİK &amp; RETRO SERİ (1–16)</div>
+        <div class="clock-pick-grid" style="margin-bottom:0">
+          ${others.map((nm, i) => `<button type="button" class="clock-pick-item ${curIdx===i?'active':''}" onclick="App.selectClock(${i})">
+            <span style="font-size:11.5px;font-weight:800">${i + 1}. ${esc(nm)}</span>
+          </button>`).join('')}
+        </div>
+      `);
+    },
+    selectClock(i) {
+      state.clockIndex = ((Number(i) || 0) % CLOCK_NAMES.length + CLOCK_NAMES.length) % CLOCK_NAMES.length;
+      saveState();
+      closeModal();
+      render();
+      showToast('⌚ Saat seçildi: ' + CLOCK_NAMES[state.clockIndex]);
+    },
+    cycleClockColor() {
+      const curIdx = CLOCK_COLORS.findIndex(c => c.key === state.clockColor);
+      const next = CLOCK_COLORS[(curIdx + 1) % CLOCK_COLORS.length];
+      state.clockColor = next.key;
+      saveState();
+      tickClock();
+      showToast('🎨 Saat Rengi: ' + next.name);
+    },
+    setClockColor(key, reopenPicker) {
+      const found = CLOCK_COLORS.find(c => c.key === key) || CLOCK_COLORS[0];
+      state.clockColor = found.key;
+      saveState();
+      tickClock();
+      if (reopenPicker) this.openClockPicker();
+      showToast('🎨 Saat Rengi: ' + found.name);
     },
     setCurrency(cur) {
       state.currency = cur;
@@ -8375,34 +9391,6 @@ ${iban}`;
       const file = generateIbanCardPdfFile(customerId);
       await sharePdfFile(file, 'IBAN Ödeme Kartı');
     },
-    async quickWhatsAppBackup() {
-      const fileName = this.buildBackupFileName();
-      const jsonStr = JSON.stringify(state, null, 2);
-      try {
-        const file = new File([jsonStr], fileName, { type: 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: 'Defter Yedek', text: `${firm().name} Yedek (${fmtDateTR(todayISO())})`, files: [file] });
-          state.lastBackupAt = new Date().toISOString();
-          saveState();
-          showToast("✅ Yedek paylaşıldı (WhatsApp'ı seçin)");
-          return;
-        }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-      // Desktop / fallback: download file and open WhatsApp Web
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = fileName;
-      a.click();
-      state.lastBackupAt = new Date().toISOString();
-      saveState();
-      showToast('Yedek indirildi — WhatsApp açılıyor, dosyayı ekleyip gönderin');
-      setTimeout(() => {
-        openWhatsAppDirect('', `${firm().name} Defter Yedeği: ${fileName}`);
-      }, 350);
-    },
     async quickBackup() {
       // If user picked a local folder (desktop), write directly there
       if (pickedDirHandle) {
@@ -8662,8 +9650,171 @@ ${iban}`;
     },
 
     // Uygulama Şifre / PIN Kilidi
+    toggleHideBalances() {
+      state.hideBalances = !state.hideBalances;
+      saveState();
+      render();
+      showToast(state.hideBalances ? '🙈 Bakiyeler gizlendi' : '👁️ Bakiyeler gösteriliyor');
+    },
+    openQuickFabMenu() {
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">⚡ Hızlı İşlem</div>
+          <button class="modal-x" onclick="App.closeModal()">✕</button>
+        </div>
+        <div class="grid-2" style="gap:8px;margin-bottom:8px">
+          <button type="button" class="btn btn-red" style="padding:12px 8px" onclick="App.closeModal(); App.openQuickTxModal('borc')">⚡ Borç Yaz</button>
+          <button type="button" class="btn btn-green" style="padding:12px 8px" onclick="App.closeModal(); App.openQuickTxModal('tahsilat')">💰 Tahsilat Al</button>
+          <button type="button" class="btn btn-accent" style="padding:12px 8px" onclick="App.closeModal(); App.openCashModal('out')">💸 Masraf Gir</button>
+          <button type="button" class="btn btn-primary" style="padding:12px 8px" onclick="App.closeModal(); App.openDocStudio('teklif')">📝 Teklif Hazırla</button>
+        </div>
+        <button type="button" class="btn" style="width:100%" onclick="App.closeModal(); App.openJobModal()">🛠️ Yeni İş Takibi Ekle</button>
+      `, true);
+    },
+    switchLockMode(mode) {
+      const m = (mode === 'pattern' && state.patternHash) ? 'pattern' : 'pin';
+      state.preferredLockMode = m;
+      const dots = document.getElementById('lockDots');
+      const pinPad = document.getElementById('lockPinPad');
+      const patWrap = document.getElementById('lockPatternWrap');
+      const sub = document.getElementById('lockSub');
+      const pinBtn = document.getElementById('lockModePinBtn');
+      const patBtn = document.getElementById('lockModePatBtn');
+      if (pinBtn) pinBtn.classList.toggle('active', m === 'pin');
+      if (patBtn) patBtn.classList.toggle('active', m === 'pattern');
+      if (m === 'pattern') {
+        if (dots) dots.style.display = 'none';
+        if (pinPad) pinPad.style.display = 'none';
+        if (patWrap) patWrap.style.display = 'block';
+        if (sub) sub.textContent = 'Parmağınızı kaydırarak deseninizi çizin';
+        this.bindPatternPad('lockPatternWrap', 'lockPatternSvg', (seq) => {
+          if (hashPin(seq.join('-')) === state.patternHash) {
+            hideLockScreen();
+            setTimeout(() => triggerDueAlertsOnOpen(false), 300);
+          } else {
+            const err = document.getElementById('lockErr');
+            if (err) err.textContent = 'Hatalı desen, tekrar deneyin';
+            const pw = document.getElementById('lockPatternWrap');
+            if (pw) { pw.classList.remove('shake'); void pw.offsetWidth; pw.classList.add('shake'); }
+          }
+        });
+      } else {
+        if (dots) dots.style.display = 'flex';
+        if (pinPad) pinPad.style.display = 'grid';
+        if (patWrap) patWrap.style.display = 'none';
+        if (sub) sub.textContent = `Devam etmek için ${Number(state.pinLength) || 4} haneli şifrenizi girin`;
+      }
+    },
+    bindPatternPad(wrapId, svgId, onComplete) {
+      const wrap = document.getElementById(wrapId);
+      const svg = document.getElementById(svgId);
+      if (!wrap || !svg || wrap.dataset.bound === '1') return;
+      wrap.dataset.bound = '1';
+      let dragging = false;
+      let seq = [];
+      const coords = (idx) => {
+        const col = (idx - 1) % 3;
+        const row = Math.floor((idx - 1) / 3);
+        return { x: 39 + col * 78, y: 39 + row * 78 };
+      };
+      const draw = (curX, curY) => {
+        wrap.querySelectorAll('.pattern-node').forEach(nd => {
+          nd.classList.toggle('active', seq.includes(Number(nd.dataset.idx)));
+        });
+        if (!seq.length) { svg.innerHTML = ''; return; }
+        let d = '';
+        seq.forEach((id, i) => {
+          const p = coords(id);
+          d += (i === 0 ? `M ${p.x} ${p.y}` : ` L ${p.x} ${p.y}`);
+        });
+        if (typeof curX === 'number' && typeof curY === 'number') {
+          d += ` L ${curX} ${curY}`;
+        }
+        svg.innerHTML = `<path d="${d}" fill="none" stroke="#f4d078" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
+      };
+      const hitNode = (clientX, clientY) => {
+        const rect = wrap.getBoundingClientRect();
+        const x = (clientX - rect.left) * (234 / rect.width);
+        const y = (clientY - rect.top) * (234 / rect.height);
+        for (let i = 1; i <= 9; i++) {
+          const p = coords(i);
+          if (Math.hypot(x - p.x, y - p.y) < 30) return { id: i, x, y };
+        }
+        return { id: 0, x, y };
+      };
+      const start = (ev) => {
+        dragging = true;
+        seq = [];
+        const pt = ev.touches ? ev.touches[0] : ev;
+        const h = hitNode(pt.clientX, pt.clientY);
+        if (h.id) seq.push(h.id);
+        draw(h.x, h.y);
+      };
+      const move = (ev) => {
+        if (!dragging) return;
+        ev.preventDefault();
+        const pt = ev.touches ? ev.touches[0] : ev;
+        const h = hitNode(pt.clientX, pt.clientY);
+        if (h.id && !seq.includes(h.id)) seq.push(h.id);
+        draw(h.x, h.y);
+      };
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        const finalSeq = seq.slice();
+        seq = [];
+        setTimeout(() => draw(), 160);
+        if (finalSeq.length >= 2 && typeof onComplete === 'function') onComplete(finalSeq);
+      };
+      wrap.addEventListener('mousedown', start);
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      wrap.addEventListener('touchstart', start, { passive: true });
+      wrap.addEventListener('touchmove', move, { passive: false });
+      wrap.addEventListener('touchend', end);
+    },
+    openPatternSetupModal() {
+      const staticNodes = [1,2,3,4,5,6,7,8,9].map(d => `<div class="pattern-node" data-idx="${d}"><span class="pattern-dot"></span></div>`).join('');
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">✦ 3×3 Desen Kilidi Oluştur</div>
+          <button class="modal-x" onclick="App.closeModal()">✕</button>
+        </div>
+        <div style="background:var(--header);border-radius:14px;padding:12px;text-align:center;color:#fff;margin-bottom:8px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;opacity:0.9" id="patSetupHint">En az 4 noktayı birleştirerek deseninizi çizin</div>
+          <div class="pattern-wrap" id="setupPatternWrap" style="margin-bottom:2px">
+            <svg class="pattern-svg" id="setupPatternSvg" viewBox="0 0 234 234"></svg>
+            <div class="pattern-grid">${staticNodes}</div>
+          </div>
+        </div>
+        <button type="button" class="btn" style="width:100%" onclick="App.closeModal()">İptal</button>
+      `, true);
+      let firstPattern = null;
+      this.bindPatternPad('setupPatternWrap', 'setupPatternSvg', (seq) => {
+        const hint = document.getElementById('patSetupHint');
+        if (seq.length < 4) {
+          if (hint) hint.textContent = 'En az 4 nokta seçin, tekrar deneyin';
+          return;
+        }
+        if (!firstPattern) {
+          firstPattern = seq.join('-');
+          if (hint) hint.textContent = 'Doğrulamak için aynı deseni tekrar çizin';
+        } else if (seq.join('-') === firstPattern) {
+          state.patternHash = hashPin(firstPattern);
+          state.pinEnabled = true;
+          state.preferredLockMode = 'pattern';
+          saveState();
+          closeModal();
+          render();
+          showToast('✅ 3×3 Desen kilidi kaydedildi');
+        } else {
+          firstPattern = null;
+          if (hint) hint.textContent = 'Desenler eşleşmedi, baştan çizin';
+        }
+      });
+    },
     lockNow() {
-      if (!state.pinEnabled || !state.pinHash) return showToast('Önce şifre oluşturun');
+      if (!state.pinEnabled || (!state.pinHash && !state.patternHash)) return showToast('Önce şifre veya desen oluşturun');
       showLockScreen();
     },
     setPinAutoLock(val) {
@@ -9469,7 +10620,7 @@ ${iban}`;
     if (document.hidden) {
       lastHiddenAt = Date.now();
     } else {
-      if (state.pinEnabled && state.pinHash && !isAppLocked) {
+      if (state.pinEnabled && (state.pinHash || state.patternHash) && !isAppLocked) {
         const waitMs = (Number(state.pinAutoLockMinutes) || 0) * 60000;
         if (waitMs === 0 || (lastHiddenAt > 0 && (Date.now() - lastHiddenAt) >= waitMs)) {
           showLockScreen();
@@ -9488,9 +10639,37 @@ ${iban}`;
     else if (e.key === 'Enter') { App.pinSubmit(); e.preventDefault(); }
   });
 
+  // Left-edge swipe right gesture to go back smoothly
+  (function initEdgeSwipeBack() {
+    let sx = 0, sy = 0, tracking = false;
+    document.addEventListener('touchstart', (e) => {
+      if (isAppLocked || currentView === 'home') return;
+      const mb = document.getElementById('modalBackdrop');
+      if (mb && mb.classList.contains('open')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX <= 30) {
+        sx = t.clientX; sy = t.clientY; tracking = true;
+      } else {
+        tracking = false;
+      }
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - sx;
+      const dy = Math.abs(t.clientY - sy);
+      if (dx > 68 && dy < 48) {
+        App.goHome();
+      }
+    }, { passive: true });
+  })();
+
   restoreSavedBackupDir();
   render();
-  if (state.pinEnabled && state.pinHash) {
+  if (state.pinEnabled && (state.pinHash || state.patternHash)) {
     showLockScreen();
   }
   setTimeout(() => {
