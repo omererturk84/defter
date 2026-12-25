@@ -2935,6 +2935,94 @@ body.theme-dark .tile-icon { box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
   transform: scale(1.14);
 }
 
+
+/* === V44: Locked Header & Dock, Inner-Only Scroll (Zero Overlap) === */
+html, body {
+  height: 100%;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0 !important;
+  padding-bottom: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.topbar {
+  position: relative !important;
+  top: auto !important;
+  flex-shrink: 0;
+}
+.quick-cmd-bar {
+  flex-shrink: 0;
+}
+.logo-badge {
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.16s, background 0.16s;
+}
+.logo-badge:active { transform: scale(0.92); }
+.logo-badge.logo-home-link {
+  background: rgba(197, 139, 60, 0.28);
+  box-shadow: 0 0 0 1px rgba(244, 208, 120, 0.45);
+}
+main.page {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 6px 8px 14px !important;
+}
+.dock-bar {
+  flex-shrink: 0;
+  padding: 6px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  z-index: 65;
+}
+.floating-dock {
+  position: relative !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 452px !important;
+  margin: 0 auto !important;
+  box-shadow: 0 6px 18px rgba(15, 10, 7, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+.toast { bottom: 72px !important; }
+@media print {
+  html, body, .app-shell, main.page {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .dock-bar { display: none !important; }
+}
+
+
+/* === V45: Sleek Circular Top Back Button === */
+.back-btn {
+  width: 31px !important;
+  height: 31px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(223, 177, 95, 0.58) !important;
+  background: rgba(223, 177, 95, 0.18) !important;
+  color: #f9df9e !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.12s, background 0.16s;
+}
+.back-btn:active {
+  transform: scale(0.9);
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
+
 </style>
 </head>
 <body>
@@ -2942,8 +3030,8 @@ body.theme-dark .tile-icon { box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
   <!-- Sticky Topbar -->
   <header class="topbar">
     <div class="brand-left">
-      <button class="back-btn" id="btnBack" style="display:none" onclick="App.goHome()" aria-label="Geri">←</button>
-      <div class="logo-badge" id="hdrLogo" onclick="App.openFirmModal()">EB</div>
+      <button class="back-btn" id="btnBack" style="display:none" onclick="App.goHome()" aria-label="Geri" title="Geri Dön"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="logo-badge" id="hdrLogo" onclick="App.onLogoClick()" title="Ana Sayfa / Firma">EB</div>
       <div class="brand-meta" onclick="App.onHeaderTitleClick()">
         <div class="brand-title" id="hdrTitle">ERTÜRK BİLGİSAYAR ▾</div>
         <div class="brand-sub" id="hdrSub">erturkbilgisayar.com.tr</div>
@@ -2972,7 +3060,8 @@ body.theme-dark .tile-icon { box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
   <!-- Main Dynamic View -->
   <main class="page" id="mainView"></main>
 
-  <!-- Floating Glass Dock (No '+' button; smart '← Geri' on sub-pages) -->
+  <!-- Dedicated Bottom Dock Area (Never overlaps list items!) -->
+  <div class="dock-bar" id="dockBar">
   <nav class="floating-dock" id="floatingDock" aria-label="Hızlı Gezinme">
     <button type="button" class="fdock-btn" id="dockPrimaryBtn" data-dock="home" onclick="App.onDockPrimary()">
       <span class="fdock-ico" id="dockPrimaryIco">🏠</span>
@@ -2991,6 +3080,7 @@ body.theme-dark .tile-icon { box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
       <span class="fdock-lbl">İşler</span>
     </button>
   </nav>
+  </div>
 </div>
 
 <!-- Universal Modal -->
@@ -4804,8 +4894,9 @@ window.onerror = function(msg, src, line) {
     if (currentView === 'home') {
       back.style.display = 'none';
       logo.style.display = 'flex';
-      logo.textContent = 'EB';
-      logo.title = 'ERTÜRK BİLGİSAYAR';
+      logo.classList.remove('logo-home-link');
+      logo.textContent = f.short || 'EB';
+      logo.title = 'Firma Değiştir / Yönet';
       title.textContent = f.name + ' ▾';
       sub.textContent = f.sub || 'Defter Muhasebe';
     } else {
@@ -6172,9 +6263,9 @@ window.onerror = function(msg, src, line) {
       const pLbl = document.getElementById('dockPrimaryLbl');
       const isHome = currentView === 'home';
       if (pBtn && pIco && pLbl) {
-        pIco.textContent = isHome ? '🏠' : '←';
-        pLbl.textContent = isHome ? 'Ana' : 'Geri';
-        pBtn.classList.toggle('is-back', !isHome);
+        pIco.textContent = '🏠';
+        pLbl.textContent = 'Ana';
+        pBtn.classList.remove('is-back');
       }
       const activeKey = currentView === 'ekstre' ? 'cari' : currentView;
       dock.querySelectorAll('.fdock-btn').forEach(b => {
@@ -7538,22 +7629,33 @@ window.onerror = function(msg, src, line) {
 
   // Public API
   window.App = {
+    scrollMainTop(smooth) {
+      const mv = document.getElementById('mainView');
+      if (mv) {
+        if (smooth && mv.scrollTo) mv.scrollTo({ top: 0, behavior: 'smooth' });
+        else mv.scrollTop = 0;
+      }
+    },
     navigate(view) {
       currentView = view;
-      window.scrollTo(0, 0);
       render();
+      this.scrollMainTop(false);
     },
     goHome() {
       if (currentView === 'ekstre') currentView = 'cari';
       else if (currentView === 'trash') currentView = trashBackView || 'settings';
       else if (currentView === 'karzarar') currentView = kzBackView || 'kasa';
       else currentView = 'home';
-      window.scrollTo(0, 0);
       render();
+      this.scrollMainTop(false);
+    },
+    onLogoClick() {
+      if (currentView === 'home') this.openFirmModal();
+      else this.navigate('home');
     },
     onDockPrimary() {
-      if (currentView === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      this.goHome();
+      if (currentView === 'home') { this.scrollMainTop(true); return; }
+      this.navigate('home');
     },
     onHeaderTitleClick() {
       if (currentView === 'home') this.openFirmModal();
@@ -9654,7 +9756,6 @@ ${iban}`;
       state.hideBalances = !state.hideBalances;
       saveState();
       render();
-      showToast(state.hideBalances ? '🙈 Bakiyeler gizlendi' : '👁️ Bakiyeler gösteriliyor');
     },
     openQuickFabMenu() {
       openModal(`
