@@ -3271,6 +3271,13 @@ window.onerror = function(msg, src, line) {
       defaultKdvRate: 20,
       geminiApiKey: '',
       geminiModel: 'gemini-3-flash-preview',
+      aiProvider: 'auto',
+      grokApiKey: '',
+      grokModel: 'grok-4.7',
+      elevenlabsApiKey: '',
+      elevenlabsVoiceId: '',
+      elevenlabsModel: 'eleven_multilingual_v2',
+      voiceEngine: 'auto',
       aiVoiceEnabled: true,
       backupFolderName: 'DefterYedek',
       lastBackupAt: '',
@@ -3306,6 +3313,13 @@ window.onerror = function(msg, src, line) {
       if (!merged.firms.some(f => f.id === merged.activeFirmId)) merged.activeFirmId = merged.firms[0].id;
       if (!parsed.v6SlimApplied) { merged.tileScale = 100; merged.tileFontScale = 100; merged.v6SlimApplied = true; }
       if (typeof merged.aiVoiceEnabled === 'undefined') merged.aiVoiceEnabled = true;
+      if (typeof merged.elevenlabsApiKey !== 'string') merged.elevenlabsApiKey = '';
+      if (typeof merged.elevenlabsVoiceId !== 'string') merged.elevenlabsVoiceId = '';
+      if (!merged.elevenlabsModel) merged.elevenlabsModel = 'eleven_multilingual_v2';
+      if (!['auto', 'elevenlabs', 'browser'].includes(merged.voiceEngine)) merged.voiceEngine = 'auto';
+      if (!['auto', 'gemini', 'grok'].includes(merged.aiProvider)) merged.aiProvider = 'auto';
+      if (typeof merged.grokApiKey !== 'string') merged.grokApiKey = '';
+      if (!merged.grokModel) merged.grokModel = 'grok-4.7';
       if (!merged.backupFolderName) merged.backupFolderName = 'DefterYedek';
       if (typeof merged.lastBackupAt !== 'string') merged.lastBackupAt = '';
       if (typeof merged.notificationsEnabled !== 'boolean') merged.notificationsEnabled = false;
@@ -6075,6 +6089,13 @@ window.onerror = function(msg, src, line) {
           </label>
           <span id="setRateStatus" style="font-size:9.8px;color:var(--muted);font-weight:700">${state.rateUpdatedAt ? ('Son: ' + fmtSyncTime(state.rateUpdatedAt) + ' (' + esc(state.rateSource || 'Canlı') + ')') : 'Henüz çekilmedi'}</span>
         </div>
+        <div class="field"><label>Yapay Zeka Sağlayıcısı</label>
+          <select class="input" id="setAiProvider">
+            <option value="auto" ${(state.aiProvider||'auto')==='auto'?'selected':''}>Otomatik (Gemini → Yedek Grok)</option>
+            <option value="gemini" ${state.aiProvider==='gemini'?'selected':''}>Yalnızca Gemini</option>
+            <option value="grok" ${state.aiProvider==='grok'?'selected':''}>Yalnızca Grok (xAI)</option>
+          </select>
+        </div>
         <div class="field"><label>Gemini API Anahtarı (İsteğe Bağlı)</label><input type="password" class="input" id="setGeminiKey" value="${esc(state.geminiApiKey || '')}" placeholder="AIza..."></div>
         <div class="field"><label>Gemini Modeli</label>
           <select class="input" id="setGeminiModel">
@@ -6085,7 +6106,39 @@ window.onerror = function(msg, src, line) {
             <option value="gemini-2.0-flash" ${state.geminiModel==='gemini-2.0-flash'?'selected':''}>gemini-2.0-flash</option>
           </select>
         </div>
+        <div class="field"><label>Grok API Anahtarı (İsteğe Bağlı)</label><input type="password" class="input" id="setGrokKey" value="${esc(state.grokApiKey || '')}" placeholder="xai-..."></div>
+        <div class="field"><label>Grok Modeli</label>
+          <select class="input" id="setGrokModel">
+            <option value="grok-4.7" ${(state.grokModel||'grok-4.7')==='grok-4.7'?'selected':''}>grok-4.7</option>
+            <option value="grok-4.3" ${state.grokModel==='grok-4.3'?'selected':''}>grok-4.3</option>
+          </select>
+        </div>
         <button class="btn btn-primary" style="width:100%" onclick="App.saveGeneralSettings()">💾 Ayarları Kaydet</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎙️ ELEVENLABS SESLİ YANIT (TELEFONDA KALIR)</div>
+        <div class="field"><label>Ses Motoru</label>
+          <select class="input" id="setVoiceEngine">
+            <option value="auto" ${(state.voiceEngine||'auto')==='auto'?'selected':''}>Otomatik (ElevenLabs → Yedek Tarayıcı)</option>
+            <option value="elevenlabs" ${state.voiceEngine==='elevenlabs'?'selected':''}>Yalnızca ElevenLabs</option>
+            <option value="browser" ${state.voiceEngine==='browser'?'selected':''}>Yalnızca Tarayıcı Sesi</option>
+          </select>
+        </div>
+        <div class="field"><label>ElevenLabs API Anahtarı (İsteğe Bağlı)</label><input type="password" class="input" id="setElevenKey" value="${esc(state.elevenlabsApiKey || '')}" placeholder="sk_..."></div>
+        <div class="grid-2">
+          <div class="field"><label>Voice ID</label><input class="input" id="setElevenVoiceId" value="${esc(state.elevenlabsVoiceId || '')}" placeholder="Örn: 21m00Tcm4TlvDq8ikWAM"></div>
+          <div class="field"><label>Model</label>
+            <select class="input" id="setElevenModel">
+              <option value="eleven_multilingual_v2" ${(state.elevenlabsModel||'eleven_multilingual_v2')==='eleven_multilingual_v2'?'selected':''}>Multilingual v2</option>
+              <option value="eleven_turbo_v2_5" ${state.elevenlabsModel==='eleven_turbo_v2_5'?'selected':''}>Turbo v2.5 (Hızlı)</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:10.5px;color:var(--muted);margin-bottom:8px;line-height:1.35">
+          Anahtarlar GitHub'daki dosyaya yazılmaz; yalnızca bu cihazın tarayıcı hafızasında (<b>localStorage</b>) tutulur.
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="App.saveGeneralSettings()">💾 Ses Ayarlarını Kaydet</button>
       </div>
 
       <div class="card">
@@ -7449,21 +7502,10 @@ window.onerror = function(msg, src, line) {
     return `Firma: ${f.name}, Para Birimi: ${state.currency}, Kasa: ${fmtMoney(tot.cashNet)}, Toplam Alacak: ${fmtMoney(tot.totalAlacak)}, Net Kâr: ${fmtMoney(tot.netProfit)}. Müşteriler: ${custs || 'yok'}.`;
   }
 
-  function speakText(text, onDone) {
-    let called = false;
-    const finish = () => {
-      if (called) return;
-      called = true;
-      if (typeof onDone === 'function') setTimeout(onDone, 300);
-    };
-    if (!state.aiVoiceEnabled || !('speechSynthesis' in window)) {
-      finish();
-      return;
-    }
+  function speakWithBrowserTTS(clean, finish) {
+    if (!('speechSynthesis' in window)) { finish(); return; }
     try {
       window.speechSynthesis.cancel();
-      const clean = String(text || '').replace(/[*_#`•]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!clean) { finish(); return; }
       const utt = new SpeechSynthesisUtterance(clean);
       utt.lang = 'tr-TR';
       utt.rate = 1.02;
@@ -7476,6 +7518,65 @@ window.onerror = function(msg, src, line) {
     } catch (e) {
       finish();
     }
+  }
+
+  function speakText(text, onDone) {
+    let called = false;
+    const finish = () => {
+      if (called) return;
+      called = true;
+      if (typeof onDone === 'function') setTimeout(onDone, 300);
+    };
+    if (!state.aiVoiceEnabled) { finish(); return; }
+    const clean = String(text || '').replace(/[*_#`•]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean) { finish(); return; }
+
+    const engine = state.voiceEngine || 'auto';
+    const hasEleven = !!(state.elevenlabsApiKey && state.elevenlabsVoiceId);
+    if ((engine === 'auto' || engine === 'elevenlabs') && hasEleven) {
+      const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(state.elevenlabsVoiceId)}/stream`;
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'xi-api-key': state.elevenlabsApiKey,
+          'Accept': 'audio/mpeg'
+        },
+        body: JSON.stringify({
+          text: clean.slice(0, 1200),
+          model_id: state.elevenlabsModel || 'eleven_multilingual_v2'
+        })
+      }).then(resp => {
+        if (!resp.ok) throw new Error('ElevenLabs HTTP ' + resp.status);
+        return resp.blob();
+      }).then(blob => {
+        if (!blob || !blob.size) throw new Error('Empty audio');
+        const objUrl = URL.createObjectURL(blob);
+        const audio = new Audio(objUrl);
+        const cleanup = () => { try { URL.revokeObjectURL(objUrl); } catch (e) {} finish(); };
+        audio.onended = cleanup;
+        audio.onerror = () => {
+          try { URL.revokeObjectURL(objUrl); } catch (e) {}
+          if (engine === 'auto') speakWithBrowserTTS(clean, finish);
+          else finish();
+        };
+        audio.play().catch(() => {
+          try { URL.revokeObjectURL(objUrl); } catch (e) {}
+          if (engine === 'auto') speakWithBrowserTTS(clean, finish);
+          else finish();
+        });
+      }).catch(() => {
+        if (engine === 'auto') speakWithBrowserTTS(clean, finish);
+        else finish();
+      });
+      return;
+    }
+
+    if (engine === 'elevenlabs' && !hasEleven) {
+      finish();
+      return;
+    }
+    speakWithBrowserTTS(clean, finish);
   }
 
   async function askAiAssistant(promptText) {
@@ -7593,21 +7694,71 @@ window.onerror = function(msg, src, line) {
       return;
     }
 
-    if (state.geminiApiKey) {
-      state.aiHistory.push({ role: 'bot', text: '⏳ Gemini düşünüyor...' });
+    const provider = state.aiProvider || 'auto';
+    const sysPrompt = `Sen ERTÜRK BİLGİSAYAR muhasebe asistanısın. Kısa ve net Türkçe yanıt ver. ÖNEMLİ: Sen doğrudan kayıt ekleyemezsin; kullanıcı borç/tahsilat/masraf yazdırmak isterse asla 'işlendi' deme, bunun yerine 'Müşteri Adı + Tutar + borç/tahsilat' formatında söylemesini iste.\nGüncel Veriler: ${buildLiveContextForGemini()}\nSoru: ${text}`;
+
+    async function callGeminiAPI() {
+      if (!state.geminiApiKey) throw new Error('Gemini anahtarı yok');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: sysPrompt }] }]
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || (data && data.error)) throw new Error((data && data.error && data.error.message) || ('Gemini HTTP ' + resp.status));
+      const reply = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) || '';
+      if (!reply) throw new Error('Gemini boş yanıt döndü');
+      return reply;
+    }
+
+    async function callGrokAPI() {
+      if (!state.grokApiKey) throw new Error('Grok anahtarı yok');
+      const resp = await fetch('https://api.x.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + state.grokApiKey
+        },
+        body: JSON.stringify({
+          model: state.grokModel || 'grok-4.7',
+          messages: [{ role: 'user', content: sysPrompt }]
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || (data && data.error)) throw new Error((data && data.error && data.error.message) || ('Grok HTTP ' + resp.status));
+      const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+      if (!reply) throw new Error('Grok boş yanıt döndü');
+      return reply;
+    }
+
+    const canGemini = !!state.geminiApiKey && provider !== 'grok';
+    const canGrok = !!state.grokApiKey && provider !== 'gemini';
+
+    if (canGemini || canGrok) {
+      const firstLabel = (provider === 'grok' || (!canGemini && canGrok)) ? 'Grok' : 'Gemini';
+      state.aiHistory.push({ role: 'bot', text: `⏳ ${firstLabel} düşünüyor...` });
       App.openAiModal();
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: `Sen ERTÜRK BİLGİSAYAR muhasebe asistanısın. Kısa ve net Türkçe yanıt ver. ÖNEMLİ: Sen doğrudan kayıt ekleyemezsin; kullanıcı borç/tahsilat/masraf yazdırmak isterse asla 'işlendi' deme, bunun yerine 'Müşteri Adı + Tutar + borç/tahsilat' formatında söylemesini iste.\nGüncel Veriler: ${buildLiveContextForGemini()}\nSoru: ${text}` }] }]
-          })
-        });
-        const data = await resp.json();
-        const reply = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text)
-          || (data.error && data.error.message) || 'Yanıt alınamadı.';
+        let reply = '';
+        if (provider === 'grok') {
+          reply = await callGrokAPI();
+        } else if (provider === 'gemini') {
+          reply = await callGeminiAPI();
+        } else {
+          if (canGemini) {
+            try {
+              reply = await callGeminiAPI();
+            } catch (gErr) {
+              if (canGrok) reply = await callGrokAPI();
+              else throw gErr;
+            }
+          } else {
+            reply = await callGrokAPI();
+          }
+        }
         state.aiHistory[state.aiHistory.length - 1] = { role: 'bot', text: reply };
         speakText(reply);
       } catch (err) {
@@ -9335,6 +9486,20 @@ window.onerror = function(msg, src, line) {
         const clean = (el('setBackupFolder').value || 'DefterYedek').replace(/[^a-zA-Z0-9_-]/g, '') || 'DefterYedek';
         state.backupFolderName = clean;
       }
+      const veEl = document.getElementById('setVoiceEngine');
+      const ekEl = document.getElementById('setElevenKey');
+      const evEl = document.getElementById('setElevenVoiceId');
+      const emEl = document.getElementById('setElevenModel');
+      if (veEl) state.voiceEngine = veEl.value || 'auto';
+      if (ekEl) state.elevenlabsApiKey = ekEl.value.trim();
+      if (evEl) state.elevenlabsVoiceId = evEl.value.trim();
+      if (emEl) state.elevenlabsModel = emEl.value || 'eleven_multilingual_v2';
+      const apEl = document.getElementById('setAiProvider');
+      const gkEl = document.getElementById('setGrokKey');
+      const gmEl = document.getElementById('setGrokModel');
+      if (apEl) state.aiProvider = apEl.value || 'auto';
+      if (gkEl) state.grokApiKey = gkEl.value.trim();
+      if (gmEl) state.grokModel = gmEl.value || 'grok-4.7';
       saveState();
       render();
       showToast('✅ Tüm ayarlar kaydedildi');
@@ -9355,6 +9520,20 @@ window.onerror = function(msg, src, line) {
       }
       state.geminiApiKey = document.getElementById('setGeminiKey').value.trim();
       state.geminiModel = document.getElementById('setGeminiModel').value;
+      const veEl = document.getElementById('setVoiceEngine');
+      const ekEl = document.getElementById('setElevenKey');
+      const evEl = document.getElementById('setElevenVoiceId');
+      const emEl = document.getElementById('setElevenModel');
+      if (veEl) state.voiceEngine = veEl.value || 'auto';
+      if (ekEl) state.elevenlabsApiKey = ekEl.value.trim();
+      if (evEl) state.elevenlabsVoiceId = evEl.value.trim();
+      if (emEl) state.elevenlabsModel = emEl.value || 'eleven_multilingual_v2';
+      const apEl = document.getElementById('setAiProvider');
+      const gkEl = document.getElementById('setGrokKey');
+      const gmEl = document.getElementById('setGrokModel');
+      if (apEl) state.aiProvider = apEl.value || 'auto';
+      if (gkEl) state.grokApiKey = gkEl.value.trim();
+      if (gmEl) state.grokModel = gmEl.value || 'grok-4.7';
       saveState(); render();
       showToast('Genel ayarlar kaydedildi');
     },
