@@ -3023,6 +3023,23 @@ main.page {
   color: #ffffff !important;
 }
 
+
+/* === V48: Truly Hidden Toast (Zero Peek Under Dock) === */
+.toast {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  bottom: 76px !important;
+  transform: translateX(-50%) translateY(16px) !important;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease !important;
+}
+.toast.show {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateX(-50%) translateY(0) !important;
+}
+
 </style>
 </head>
 <body>
@@ -3272,6 +3289,8 @@ window.onerror = function(msg, src, line) {
       geminiApiKey: '',
       geminiModel: 'gemini-3-flash-preview',
       aiProvider: 'auto',
+      groqApiKey: '',
+      groqModel: 'llama-3.3-70b-versatile',
       grokApiKey: '',
       grokModel: 'grok-4.7',
       elevenlabsApiKey: '',
@@ -3285,6 +3304,7 @@ window.onerror = function(msg, src, line) {
       startupAlertsEnabled: true,
       licensesEnabled: false,
       showHeroSummary: true,
+      cariSort: 'debt_desc',
       lastNotifiedMap: {},
       spGidaSeedCleaned: true,
       pinEnabled: false,
@@ -3317,7 +3337,9 @@ window.onerror = function(msg, src, line) {
       if (typeof merged.elevenlabsVoiceId !== 'string') merged.elevenlabsVoiceId = '';
       if (!merged.elevenlabsModel) merged.elevenlabsModel = 'eleven_multilingual_v2';
       if (!['auto', 'elevenlabs', 'browser'].includes(merged.voiceEngine)) merged.voiceEngine = 'auto';
-      if (!['auto', 'gemini', 'grok'].includes(merged.aiProvider)) merged.aiProvider = 'auto';
+      if (!['auto', 'gemini', 'groq', 'grok'].includes(merged.aiProvider)) merged.aiProvider = 'auto';
+      if (typeof merged.groqApiKey !== 'string') merged.groqApiKey = '';
+      if (!merged.groqModel) merged.groqModel = 'llama-3.3-70b-versatile';
       if (typeof merged.grokApiKey !== 'string') merged.grokApiKey = '';
       if (!merged.grokModel) merged.grokModel = 'grok-4.7';
       if (!merged.backupFolderName) merged.backupFolderName = 'DefterYedek';
@@ -3326,6 +3348,7 @@ window.onerror = function(msg, src, line) {
       if (typeof merged.startupAlertsEnabled !== 'boolean') merged.startupAlertsEnabled = true;
       if (typeof merged.licensesEnabled !== 'boolean') merged.licensesEnabled = false;
       if (typeof merged.showHeroSummary !== 'boolean') merged.showHeroSummary = true;
+      if (!['default', 'alpha', 'debt_desc', 'debt_asc'].includes(merged.cariSort)) merged.cariSort = 'debt_desc';
       if (!merged.lastNotifiedMap || typeof merged.lastNotifiedMap !== 'object') merged.lastNotifiedMap = {};
       if (typeof merged.autoRateEnabled !== 'boolean') merged.autoRateEnabled = true;
       if (!merged.eurRate || isNaN(Number(merged.eurRate))) merged.eurRate = Math.round((Number(merged.usdRate) || 51.44) * 1.07 * 100) / 100;
@@ -4294,23 +4317,21 @@ window.onerror = function(msg, src, line) {
   }
 
   function showToast(msg, undoFn) {
+    // Only show actionable Undo toasts; hide all passive bottom notifications
+    if (typeof undoFn !== 'function') return;
     const box = document.getElementById('toastBox');
     const txt = document.getElementById('toastText');
     const btn = document.getElementById('toastUndoBtn');
+    if (!box || !txt || !btn) return;
     txt.textContent = msg;
-    if (typeof undoFn === 'function') {
-      undoPayload = undoFn;
-      btn.style.display = 'inline-block';
-    } else {
-      undoPayload = null;
-      btn.style.display = 'none';
-    }
+    undoPayload = undoFn;
+    btn.style.display = 'inline-block';
     box.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       box.classList.remove('show');
       undoPayload = null;
-    }, undoFn ? 6000 : 2800);
+    }, 5500);
   }
 
   // Calculations
@@ -4881,7 +4902,11 @@ window.onerror = function(msg, src, line) {
       </div>
       <div class="clock-footer">
         <span>${fullDate}</span>
-        <button class="usd-chip" onclick="App.openRateModal()" title="Döviz kurlarını görüntüle / güncelle"><span class="rate-live-dot ${state.rateSource && state.rateSource !== 'Manuel' ? '' : 'manual'}"></span>$ ${Number(state.usdRate).toFixed(2).replace('.', ',')} <span class="${isFetchingRates ? 'rate-spin' : ''}">↻</span></button>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button type="button" class="usd-chip" onclick="App.openDailyBriefModal()" title="Sesli Günlük Özet">☀️</button>
+          <button type="button" class="usd-chip" onclick="App.openQuickCalcModal()" title="Hızlı KDV & Döviz Hesaplayıcı">🧮</button>
+          <button class="usd-chip" onclick="App.openRateModal()" title="Döviz kurlarını görüntüle / güncelle"><span class="rate-live-dot ${state.rateSource && state.rateSource !== 'Manuel' ? '' : 'manual'}"></span>$ ${Number(state.usdRate).toFixed(2).replace('.', ',')} <span class="${isFetchingRates ? 'rate-spin' : ''}">↻</span></button>
+        </div>
       </div>
     </div>`;
   }
@@ -5033,37 +5058,52 @@ window.onerror = function(msg, src, line) {
     `;
   }
 
-  function renderCari() {
+  function buildCariListHTML() {
     const f = firm();
     const q = searchQuery.trim().toLowerCase();
-    const list = f.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q));
+    const list = f.customers
+      .filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))
+      .map(c => ({ c, st: getCustomerBalance(c.id) }));
+
+    const sortMode = state.cariSort || 'debt_desc';
+    if (sortMode === 'alpha') {
+      list.sort((a, b) => (a.c.name || '').localeCompare(b.c.name || '', 'tr', { sensitivity: 'base' }));
+    } else if (sortMode === 'debt_desc') {
+      list.sort((a, b) => (b.st.balance - a.st.balance) || (a.c.name || '').localeCompare(b.c.name || '', 'tr', { sensitivity: 'base' }));
+    } else if (sortMode === 'debt_asc') {
+      list.sort((a, b) => (a.st.balance - b.st.balance) || (a.c.name || '').localeCompare(b.c.name || '', 'tr', { sensitivity: 'base' }));
+    }
+
+    if (!list.length) return '<div class="empty-state">Kayıtlı cari bulunamadı.</div>';
+    return list.map(({ c, st }) => {
+      const badge = st.balance > 0 ? '<span class="badge b-green">ALACAKLIYIZ</span>' : (st.balance < 0 ? '<span class="badge b-red">BORÇLUYUZ</span>' : '<span class="badge b-amber">HESAP KAPALI</span>');
+      return `<div class="item-card" style="cursor:pointer" onclick="App.openEkstre('${c.id}')">
+        <div class="item-top">
+          <div class="item-main">
+            <div class="item-customer">${esc(c.name)} ${badge}</div>
+            <div class="item-meta">${c.phone ? '📞 ' + esc(c.phone) : 'Telefon yok'}${c.note ? ' • ' + esc(c.note) : ''}</div>
+          </div>
+          <div class="item-amount ${st.balance > 0 ? 't-green' : (st.balance < 0 ? 't-red' : '')}">${fmtMoney(Math.abs(st.balance))}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderCari() {
+    const f = firm();
+    const delCustCount = ensureTrash(f).filter(x => x.kind === 'customer' || x.kind === 'merged_customer').length;
     return `
       <div class="btn-row">
         <button class="btn btn-primary" onclick="App.openCustomerModal()">+ Yeni Müşteri / Cari Ekle</button>
       </div>
       <div class="field">
-        <input class="input" type="search" value="${esc(searchQuery)}" placeholder="🔍 Müşteri veya telefon ara..." oninput="App.setCariSearch(this.value)">
+        <input class="input" id="cariSearchInput" type="search" value="${esc(searchQuery)}" placeholder="🔍 Müşteri veya telefon ara..." oninput="App.setCariSearch(this.value)">
       </div>
-      ${(() => {
-        const delCustCount = ensureTrash(f).filter(x => x.kind === 'customer' || x.kind === 'merged_customer').length;
-        return delCustCount ? `<div class="trash-banner" onclick="App.openTrash('customer', 'cari')">
-          <span>🗑️ Çöp kutusunda ${delCustCount} silinmiş / birleştirilmiş cari var</span>
-          <span style="color:var(--accent);white-space:nowrap">Gör →</span>
-        </div>` : '';
-      })()}
-      ${list.length ? list.map(c => {
-        const st = getCustomerBalance(c.id);
-        const badge = st.balance > 0 ? '<span class="badge b-green">ALACAKLIYIZ</span>' : (st.balance < 0 ? '<span class="badge b-red">BORÇLUYUZ</span>' : '<span class="badge b-amber">HESAP KAPALI</span>');
-        return `<div class="item-card" style="cursor:pointer" onclick="App.openEkstre('${c.id}')">
-          <div class="item-top">
-            <div class="item-main">
-              <div class="item-customer">${esc(c.name)} ${badge}</div>
-              <div class="item-meta">${c.phone ? '📞 ' + esc(c.phone) : 'Telefon yok'}${c.note ? ' • ' + esc(c.note) : ''}</div>
-            </div>
-            <div class="item-amount ${st.balance > 0 ? 't-green' : (st.balance < 0 ? 't-red' : '')}">${fmtMoney(Math.abs(st.balance))}</div>
-          </div>
-        </div>`;
-      }).join('') : '<div class="empty-state">Kayıtlı cari bulunamadı.</div>'}
+      ${delCustCount ? `<div class="trash-banner" onclick="App.openTrash('customer', 'cari')">
+        <span>🗑️ Çöp kutusunda ${delCustCount} silinmiş / birleştirilmiş cari var</span>
+        <span style="color:var(--accent);white-space:nowrap">Gör →</span>
+      </div>` : ''}
+      <div id="cariListWrap">${buildCariListHTML()}</div>
     `;
   }
 
@@ -6091,8 +6131,9 @@ window.onerror = function(msg, src, line) {
         </div>
         <div class="field"><label>Yapay Zeka Sağlayıcısı</label>
           <select class="input" id="setAiProvider">
-            <option value="auto" ${(state.aiProvider||'auto')==='auto'?'selected':''}>Otomatik (Gemini → Yedek Grok)</option>
+            <option value="auto" ${(state.aiProvider||'auto')==='auto'?'selected':''}>Otomatik (Gemini → Groq → Grok)</option>
             <option value="gemini" ${state.aiProvider==='gemini'?'selected':''}>Yalnızca Gemini</option>
+            <option value="groq" ${state.aiProvider==='groq'?'selected':''}>Yalnızca Groq (Hızlı / Ücretsiz)</option>
             <option value="grok" ${state.aiProvider==='grok'?'selected':''}>Yalnızca Grok (xAI)</option>
           </select>
         </div>
@@ -6106,7 +6147,14 @@ window.onerror = function(msg, src, line) {
             <option value="gemini-2.0-flash" ${state.geminiModel==='gemini-2.0-flash'?'selected':''}>gemini-2.0-flash</option>
           </select>
         </div>
-        <div class="field"><label>Grok API Anahtarı (İsteğe Bağlı)</label><input type="password" class="input" id="setGrokKey" value="${esc(state.grokApiKey || '')}" placeholder="xai-..."></div>
+        <div class="field"><label>Groq API Anahtarı (İsteğe Bağlı — Ücretsiz/Hızlı)</label><input type="password" class="input" id="setGroqKey" value="${esc(state.groqApiKey || '')}" placeholder="gsk_..."></div>
+        <div class="field"><label>Groq Modeli</label>
+          <select class="input" id="setGroqModel">
+            <option value="llama-3.3-70b-versatile" ${(state.groqModel||'llama-3.3-70b-versatile')==='llama-3.3-70b-versatile'?'selected':''}>llama-3.3-70b-versatile (Önerilen)</option>
+            <option value="llama-3.1-8b-instant" ${state.groqModel==='llama-3.1-8b-instant'?'selected':''}>llama-3.1-8b-instant (Çok Hızlı)</option>
+          </select>
+        </div>
+        <div class="field"><label>Grok (xAI) API Anahtarı (İsteğe Bağlı)</label><input type="password" class="input" id="setGrokKey" value="${esc(state.grokApiKey || '')}" placeholder="xai-..."></div>
         <div class="field"><label>Grok Modeli</label>
           <select class="input" id="setGrokModel">
             <option value="grok-4.7" ${(state.grokModel||'grok-4.7')==='grok-4.7'?'selected':''}>grok-4.7</option>
@@ -6170,6 +6218,19 @@ window.onerror = function(msg, src, line) {
         </div>
       </div>
 
+
+      <div class="card">
+        <div class="card-title">📋 CARİ LİSTESİ SIRALAMASI</div>
+        <div class="field" style="margin-bottom:0">
+          <label>Müşteriler Nasıl Sıralansın?</label>
+          <select class="input" id="setCariSort" onchange="App.setCariSort(this.value)">
+            <option value="debt_desc" ${(state.cariSort||'debt_desc')==='debt_desc'?'selected':''}>Müşteri Borcuna Göre (En Yüksek Alacak Üstte)</option>
+            <option value="alpha" ${state.cariSort==='alpha'?'selected':''}>Alfabeye Göre (A → Z)</option>
+            <option value="debt_asc" ${state.cariSort==='debt_asc'?'selected':''}>Borçlu Olduklarımız Üstte</option>
+            <option value="default" ${state.cariSort==='default'?'selected':''}>Kayıt Sırasına Göre</option>
+          </select>
+        </div>
+      </div>
 
       <div class="card">
         <div class="card-title">🧩 EK MODÜL GÖRÜNÜRLÜĞÜ</div>
@@ -7734,31 +7795,54 @@ window.onerror = function(msg, src, line) {
       return reply;
     }
 
-    const canGemini = !!state.geminiApiKey && provider !== 'grok';
-    const canGrok = !!state.grokApiKey && provider !== 'gemini';
+    async function callGroqAPI() {
+      if (!state.groqApiKey) throw new Error('Groq anahtarı yok');
+      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + state.groqApiKey
+        },
+        body: JSON.stringify({
+          model: state.groqModel || 'llama-3.3-70b-versatile',
+          messages: [{ role: 'user', content: sysPrompt }]
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || (data && data.error)) throw new Error((data && data.error && data.error.message) || ('Groq HTTP ' + resp.status));
+      const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+      if (!reply) throw new Error('Groq boş yanıt döndü');
+      return reply;
+    }
 
-    if (canGemini || canGrok) {
-      const firstLabel = (provider === 'grok' || (!canGemini && canGrok)) ? 'Grok' : 'Gemini';
-      state.aiHistory.push({ role: 'bot', text: `⏳ ${firstLabel} düşünüyor...` });
+    const canGemini = !!state.geminiApiKey && (provider === 'auto' || provider === 'gemini');
+    const canGroq = !!state.groqApiKey && (provider === 'auto' || provider === 'groq');
+    const canGrok = !!state.grokApiKey && (provider === 'auto' || provider === 'grok');
+
+    if (canGemini || canGroq || canGrok) {
+      const chain = [];
+      if (provider === 'groq') chain.push(['Groq', callGroqAPI]);
+      else if (provider === 'grok') chain.push(['Grok', callGrokAPI]);
+      else if (provider === 'gemini') chain.push(['Gemini', callGeminiAPI]);
+      else {
+        if (canGemini) chain.push(['Gemini', callGeminiAPI]);
+        if (canGroq) chain.push(['Groq', callGroqAPI]);
+        if (canGrok) chain.push(['Grok', callGrokAPI]);
+      }
+      state.aiHistory.push({ role: 'bot', text: `⏳ ${chain[0][0]} düşünüyor...` });
       App.openAiModal();
       try {
         let reply = '';
-        if (provider === 'grok') {
-          reply = await callGrokAPI();
-        } else if (provider === 'gemini') {
-          reply = await callGeminiAPI();
-        } else {
-          if (canGemini) {
-            try {
-              reply = await callGeminiAPI();
-            } catch (gErr) {
-              if (canGrok) reply = await callGrokAPI();
-              else throw gErr;
-            }
-          } else {
-            reply = await callGrokAPI();
+        let lastErr = null;
+        for (const [, fn] of chain) {
+          try {
+            reply = await fn();
+            if (reply) break;
+          } catch (e) {
+            lastErr = e;
           }
         }
+        if (!reply) throw (lastErr || new Error('Yanıt alınamadı'));
         state.aiHistory[state.aiHistory.length - 1] = { role: 'bot', text: reply };
         speakText(reply);
       } catch (err) {
@@ -7896,6 +7980,133 @@ window.onerror = function(msg, src, line) {
     },
     editUsdRate() {
       this.openRateModal();
+    },
+    openDailyBriefModal() {
+      const f = firm();
+      const tot = getTotals();
+      const al = getDueAlerts();
+      const briefLines = [
+        `Günaydın ${f.name}.`,
+        `Kasa mevcudu ${fmtMoney(tot.cashNet)}, toplam alacak ${fmtMoney(tot.totalAlacak)}.`,
+        al.dueJobs.length ? `Bugün veya geciken ${al.dueJobs.length} açık işiniz var.` : 'Bugün için bekleyen açık işiniz yok.',
+        al.dueNotes.length ? `${al.dueNotes.length} hatırlatıcı notunuz bulunuyor.` : ''
+      ].filter(Boolean);
+      const speechStr = briefLines.join(' ');
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">☀️ Günlük Özet</div>
+          <button class="modal-x" onclick="App.closeModal()">✕</button>
+        </div>
+        <div class="ekstre-stats" style="margin-top:0">
+          <div class="ekstre-stat">
+            <div class="ekstre-stat-lbl">Kasa</div>
+            <div class="ekstre-stat-val">${fmtUI(tot.cashNet)}</div>
+          </div>
+          <div class="ekstre-stat">
+            <div class="ekstre-stat-lbl">Alacak</div>
+            <div class="ekstre-stat-val t-green">${fmtUI(tot.totalAlacak)}</div>
+          </div>
+          <div class="ekstre-stat">
+            <div class="ekstre-stat-lbl">Günü Gelen İş</div>
+            <div class="ekstre-stat-val ${al.dueJobs.length ? 't-red' : ''}">${al.dueJobs.length}</div>
+          </div>
+        </div>
+        <div style="font-size:12.5px;line-height:1.45;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;margin-bottom:9px">
+          ${esc(speechStr)}
+        </div>
+        ${al.dueJobs.length ? `<div style="margin-bottom:9px;font-size:11.5px">
+          <div class="card-title">BUGÜN / GECİKEN İŞLER</div>
+          ${al.dueJobs.slice(0, 5).map(j => `<div style="padding:3px 0;border-bottom:1px dashed var(--border)">• <b>${esc(j.title)}</b>${j.customerName ? ' (' + esc(j.customerName) + ')' : ''}</div>`).join('')}
+        </div>` : ''}
+        <div class="btn-row" style="margin-bottom:0">
+          <button type="button" class="btn btn-accent" onclick="App.speakDailyBrief()">🔊 Sesli Oku</button>
+          <button type="button" class="btn btn-primary" onclick="App.closeModal()">Kapat</button>
+        </div>
+      `, true);
+    },
+    speakDailyBrief() {
+      const f = firm();
+      const tot = getTotals();
+      const al = getDueAlerts();
+      const parts = [
+        `Merhaba ${f.name}.`,
+        `Kasa mevcudu ${fmtMoney(tot.cashNet)}, toplam alacak ${fmtMoney(tot.totalAlacak)}.`,
+        al.dueJobs.length ? `Günü gelen ${al.dueJobs.length} açık işiniz var.` : 'Bugün için bekleyen açık işiniz yok.',
+        al.dueNotes.length ? `${al.dueNotes.length} hatırlatıcı notunuz bulunuyor.` : ''
+      ].filter(Boolean);
+      const prev = state.aiVoiceEnabled;
+      state.aiVoiceEnabled = true;
+      speakText(parts.join(' '));
+      state.aiVoiceEnabled = prev;
+    },
+    openQuickCalcModal() {
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">🧮 Hızlı KDV &amp; Döviz Hesaplayıcı</div>
+          <button class="modal-x" onclick="App.closeModal()">✕</button>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Tutar</label><input type="number" step="0.01" class="input" id="qcAmt" placeholder="1000" oninput="App.updateQuickCalc()"></div>
+          <div class="field"><label>Para Birimi</label>
+            <select class="input" id="qcCur" onchange="App.updateQuickCalc()">
+              <option value="TRY">₺ TL</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>KDV Oranı</label>
+            <select class="input" id="qcRate" onchange="App.updateQuickCalc()">
+              <option value="20" ${state.defaultKdvRate==20?'selected':''}>%20</option>
+              <option value="10" ${state.defaultKdvRate==10?'selected':''}>%10</option>
+              <option value="1" ${state.defaultKdvRate==1?'selected':''}>%1</option>
+              <option value="0">%0 (KDV Yok)</option>
+            </select>
+          </div>
+          <div class="field"><label>Hesaplama</label>
+            <select class="input" id="qcMode" onchange="App.updateQuickCalc()">
+              <option value="haric">KDV Hariç (+KDV)</option>
+              <option value="dahil">KDV Dahil (İçinden)</option>
+            </select>
+          </div>
+        </div>
+        <div id="qcResultBox" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:12.5px">
+          Tutar girin, anında KDV ve TL / USD / EUR karşılığını görün.
+        </div>
+      `, true);
+      const inp = document.getElementById('qcAmt');
+      if (inp) inp.focus();
+    },
+    updateQuickCalc() {
+      const box = document.getElementById('qcResultBox');
+      if (!box) return;
+      const amt = parseFloat((document.getElementById('qcAmt') || {}).value) || 0;
+      const cur = (document.getElementById('qcCur') || {}).value || 'TRY';
+      const rate = Number((document.getElementById('qcRate') || {}).value) || 0;
+      const mode = (document.getElementById('qcMode') || {}).value || 'haric';
+      if (amt <= 0) {
+        box.innerHTML = 'Tutar girin, anında KDV ve TL / USD / EUR karşılığını görün.';
+        return;
+      }
+      const usd = Number(state.usdRate) || 51.44;
+      const eur = Number(state.eurRate) || (usd * 1.07);
+      const calc = calcKdv(amt, rate > 0, mode, rate);
+      const sym = cur === 'USD' ? '$' : (cur === 'EUR' ? '€' : '₺');
+      const fmtC = (v, s) => s + (Number(v) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const totalTry = cur === 'USD' ? calc.total * usd : (cur === 'EUR' ? calc.total * eur : calc.total);
+      const totalUsd = totalTry / usd;
+      const totalEur = totalTry / eur;
+      box.innerHTML = `
+        <div class="kv-row"><span>Ara Toplam</span><span class="kv-val">${fmtC(calc.subtotal, sym)}</span></div>
+        <div class="kv-row"><span>KDV (%${rate})</span><span class="kv-val">${fmtC(calc.kdv, sym)}</span></div>
+        <div class="kv-row"><span><b>Genel Toplam</b></span><span class="kv-val t-green" style="font-size:14px">${fmtC(calc.total, sym)}</span></div>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--muted)">
+          <span>${fmtC(totalTry, '₺')}</span>
+          <span>${fmtC(totalUsd, '$')}</span>
+          <span>${fmtC(totalEur, '€')}</span>
+        </div>
+      `;
     },
     openRateModal() {
       openModal(`
@@ -8331,7 +8542,20 @@ window.onerror = function(msg, src, line) {
     },
 
     // Cari & Ekstre
-    setCariSearch(val) { searchQuery = val; render(); },
+    setCariSearch(val) {
+      searchQuery = val;
+      const wrap = document.getElementById('cariListWrap');
+      if (wrap) wrap.innerHTML = buildCariListHTML();
+      else render();
+    },
+    setCariSort(val) {
+      state.cariSort = ['default', 'alpha', 'debt_desc', 'debt_asc'].includes(val) ? val : 'debt_desc';
+      saveState();
+      if (currentView === 'cari') {
+        const wrap = document.getElementById('cariListWrap');
+        if (wrap) wrap.innerHTML = buildCariListHTML();
+      }
+    },
     openEkstre(id) {
       activeCustomerId = id;
       ekstreSearch = ''; ekstreFrom = ''; ekstreTo = '';
@@ -9495,9 +9719,13 @@ window.onerror = function(msg, src, line) {
       if (evEl) state.elevenlabsVoiceId = evEl.value.trim();
       if (emEl) state.elevenlabsModel = emEl.value || 'eleven_multilingual_v2';
       const apEl = document.getElementById('setAiProvider');
+      const gqEl = document.getElementById('setGroqKey');
+      const gqmEl = document.getElementById('setGroqModel');
       const gkEl = document.getElementById('setGrokKey');
       const gmEl = document.getElementById('setGrokModel');
       if (apEl) state.aiProvider = apEl.value || 'auto';
+      if (gqEl) state.groqApiKey = gqEl.value.trim();
+      if (gqmEl) state.groqModel = gqmEl.value || 'llama-3.3-70b-versatile';
       if (gkEl) state.grokApiKey = gkEl.value.trim();
       if (gmEl) state.grokModel = gmEl.value || 'grok-4.7';
       saveState();
@@ -9529,9 +9757,13 @@ window.onerror = function(msg, src, line) {
       if (evEl) state.elevenlabsVoiceId = evEl.value.trim();
       if (emEl) state.elevenlabsModel = emEl.value || 'eleven_multilingual_v2';
       const apEl = document.getElementById('setAiProvider');
+      const gqEl = document.getElementById('setGroqKey');
+      const gqmEl = document.getElementById('setGroqModel');
       const gkEl = document.getElementById('setGrokKey');
       const gmEl = document.getElementById('setGrokModel');
       if (apEl) state.aiProvider = apEl.value || 'auto';
+      if (gqEl) state.groqApiKey = gqEl.value.trim();
+      if (gqmEl) state.groqModel = gqmEl.value || 'llama-3.3-70b-versatile';
       if (gkEl) state.grokApiKey = gkEl.value.trim();
       if (gmEl) state.grokModel = gmEl.value || 'grok-4.7';
       saveState(); render();
